@@ -4,6 +4,27 @@ The executable example was checked from outer source commit `63e5cdf`.
 Subsequent edits add teaching notes and this verification record, not
 changes to the computational pipeline.
 
+## Participant-facing lesson expansion
+
+The preface, setup and seven core lessons were expanded without changing
+the three-hour schedule or executable example. The additions explain
+mechanisms before commands, interpret expected results, distinguish live
+activities from background, and provide troubleshooting and transfer
+questions.
+
+Checks after this expansion:
+
+- `quarto render site`: all ten chapters rendered.
+- Local HTML links and fragment targets: checked across all ten pages.
+- Example syntax in the nine revised pages: 41 shell blocks checked with
+  `bash -n`, three R blocks parsed without execution, and one JSON block
+  parsed successfully.
+- `git diff --check`: passed.
+
+These are rendering, link and syntax checks, not a new execution of every
+example or a classroom timing trial. The computational verification below
+still applies to the unchanged executable example.
+
 ## Completed checks
 
 - `quarto render site`: all ten chapters rendered successfully.

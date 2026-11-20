@@ -5,6 +5,62 @@ title: "Git as the review boundary"
 **Live exercise: 25 minutes.** The goal is not to memorise Git commands.
 It is to accept exactly the change you intended, with evidence.
 
+## Why review the change, rather than the explanation?
+
+An agent may return a confident summary such as “added the requested test;
+everything passes”. That summary is useful navigation, but it is not the
+change itself. The agent may also have altered the metric, relaxed a test
+threshold or rewritten an unrelated function. You are responsible for
+deciding what enters the shared project.
+
+Git helps by making a proposed change visible as a **diff**: the
+differences between two file states. Reviewing the diff answers “what
+changed?” more reliably than rereading an entire file or remembering how
+it used to look. Acceptance criteria then help answer the separate
+question, “does this change belong?”
+
+## Git's three places: working tree, staging area, history
+
+Before using selective staging, distinguish these states:
+
+```text
+Working tree           Staging area (index)        Committed history
+files you edit   --add--> proposed next snapshot --commit--> recorded snapshot
+```
+
+The **working tree** is the collection of files you can open and edit.
+The **staging area**, also called the **index**, is Git's proposed content
+for the next commit. A **commit** records that staged snapshot. You can
+stage one file, several files, or selected parts of a file.
+
+`git add` does not mean “track all future edits to this file”. It copies
+the file's current content into the index. If you edit it afterwards, the
+working copy and the staged copy differ. This is useful for separating
+changes, but it means you must inspect what is actually staged.
+
+| Command | Comparison or purpose |
+|---|---|
+| `git status --short` | Overview of staged, unstaged and untracked files |
+| `git diff` | Working copy versus index, for tracked files |
+| `git diff --cached` | Index versus the current commit |
+| `git diff HEAD` | Tracked working files versus the current commit |
+| `git commit` | Record the index as a new commit |
+
+`--cached` is Git's historical name for viewing the staged state;
+`git diff --staged` is an equivalent spelling. It is unrelated to the R
+package cache or cached analysis results.
+
+A commit is **local**. It does not upload your work or create an off-machine
+backup; publishing involves a separate push to a remote repository.
+Neither committing nor pushing establishes that a change is correct.
+
+Git also distinguishes **tracked** files, which it knows about through
+the index or recorded snapshots, from **untracked** files that currently
+exist only on disk. A `.gitignore` file suppresses matching untracked
+files from the normal status and add workflow—for example, generated
+reports or an installed package library. It does not delete files, remove
+already tracked content from history, or make sensitive material safe.
+
 ## Inspect an apparently successful change
 
 Start with a clean working tree. The fixture refuses to run otherwise:
@@ -17,10 +73,54 @@ git diff --stat
 git diff
 ```
 
+`git switch -c practice-mape-test` creates and checks out a **branch**:
+a name for a line of work starting at your current commit. It lets us keep
+the practice commits separate from `main`. If setup left you at the
+`workshop-start` tag rather than on a branch, this command also gives your
+new work a branch name.
+
+`seed-review.R` is a prepared teaching **fixture**: a script that creates
+the same example change for everyone. It does not call a model. Using a
+fixed example means we can discuss review decisions without depending on
+what a live agent happens to generate.
+
 The fixture simulates an agent responding to the MAPE-test request. It adds
 a useful test, but also makes unrelated production and documentation edits.
 Do not ask another agent to accept or repair the whole diff without first
 forming your own view.
+
+### Read the status and the diff
+
+The short status should show changes to these three tracked files:
+
+```text
+ M R/train.R
+ M README.md
+ M tests/testthat/test-train.R
+```
+
+The two status columns represent the index and the working tree,
+respectively. A space followed by `M` means a working file has been
+modified but not staged. `M ` means a staged modification; `MM` means there
+are staged changes *and* further unstaged changes. `??` means an untracked
+file that Git is not yet proposing to commit.
+
+`git diff --stat` gives a file-level overview. `git diff` gives the detail.
+In an ordinary textual diff, `-` lines are removed and `+` lines are added;
+nearby unchanged lines provide context. For example, the model change
+contains:
+
+```diff
+-    lm(pedestriancount ~ dow + month + location_id, data = _)
++    lm(pedestriancount ~ is_weekend + month + location_id, data = _)
+```
+
+That small textual change replaces day-of-week effects with a weekend
+indicator. It is a substantive modelling change, not a formatting fix,
+and the request did not authorise it.
+
+If a long diff opens in a pager, use the arrow keys or space to navigate
+and `q` to return to the shell. Quitting the pager does not discard changes.
 
 Work in pairs:
 
@@ -31,6 +131,24 @@ Work in pairs:
 
 Run `make test` and compare the failure with the baseline. A failure is
 useful evidence, but passing tests would not make unrelated edits acceptable.
+
+The fixture should make the existing model-accuracy guard fail while the
+new MAPE test passes. The guard detects a consequence of the model change;
+it does not detect the unrelated README suggestion. No single check
+substitutes for reviewing scope.
+
+::: {.callout-note collapse="true"}
+## After your discussion: what should you have found?
+
+The new unit test checks the requested zero exclusion and percentage
+units. The model edit is outside scope and degrades the guarded accuracy
+result. The README adds an unrelated neural-network suggestion without
+evidence. The new test's layout also needs formatting.
+
+Keep the test, remove the two unrelated edits, and format the retained
+change. Do not raise the accuracy threshold to make the unintended model
+change pass.
+:::
 
 ## Keep only the intended change
 
@@ -45,6 +163,21 @@ git diff --cached --stat
 git diff --cached
 ```
 
+`make format` rewrites supported R files into the project's standard
+layout. It should not change the calculation. Inspect its changes too:
+an automated tool is not a reason to skip the diff.
+
+`git add -p` asks about one **hunk**, or group of nearby changes, at a
+time. Use `y` to stage the displayed hunk, `n` to leave it unstaged, and
+`q` to stop. If Git offers `s`, it can split a hunk into smaller pieces.
+Type `?` at the prompt for help. You do not have to stage everything
+before quitting.
+
+The intended staged result here is a single test addition in
+`tests/testthat/test-train.R`. Check the *content*, not just that one file
+appears in the summary. A file can contain both requested and unrelated
+changes.
+
 `git diff` shows unstaged tracked changes; `git diff --cached` shows what
 the next commit will contain. New untracked files do not appear in either
 diff until staged. To include a new file in patch staging, first use
@@ -53,12 +186,36 @@ diff until staged. To include a new file in patch staging, first use
 If you stage too much, `git restore --staged path/to/file` removes it from
 the index without discarding its working copy.
 
+::: {.callout-note collapse="true"}
+## Optional: try unstaging without losing the edit
+
+Unstaging is different from undoing an edit. If you want to try it on
+your staged test, run:
+
+```sh
+git restore --staged tests/testthat/test-train.R
+git diff
+git add -p
+```
+
+The first command leaves your test in the working file but removes it
+from the proposed commit. The diff lets you see it again; the final
+command restages it before you continue. By contrast, restoring a
+*working file* can discard edits, so do not experiment with that operation
+on unfamiliar work.
+:::
+
 ::: {.callout-important}
 Do not use `git add .` as a substitute for deciding what belongs in a commit.
 Do not discard an unfamiliar change until you know whose work it is.
 :::
 
 ## Verify and commit
+
+Before committing, ask yourself: can I describe this change in one sentence,
+and can the reviewer see the evidence for that sentence? A focused commit
+groups a coherent change and its tests, rather than every edit made in an
+agent session.
 
 ```sh
 make verify
@@ -68,9 +225,46 @@ git show --stat HEAD
 git status --short
 ```
 
+`git diff --cached --check` detects certain whitespace errors and introduced
+conflict markers in the staged diff. It does not run the analysis.
+`git show --stat HEAD` confirms which files the new commit recorded.
+The final status should be empty after you have dealt with all three
+fixture edits. If it is not, inspect what remains.
+
+`make verify` runs against your **working files**. In this exercise the
+working tree and proposed commit should agree. Later, the hook checks the
+index for mechanical problems and CI checks the committed version; do not
+assume local test success proves that some different staged snapshot works.
+
 The fixture's three files were already tracked, so selective staging can
 separate their changes. In real work, also inspect untracked files and
 generated outputs. A focused commit makes review, diagnosis and a later
 `git revert` easier; it does not prove the analysis is correct.
 
 The next chapter automates some of the checks you just performed.
+
+## Troubleshooting
+
+- **The fixture refuses to run:** inspect `git status --short`. The refusal
+  protects existing work. Do not disable it or rerun the script over edits.
+- **The branch already exists:** you may have started the exercise before.
+  Inspect `git branch` and `git status` before switching or choose a new
+  branch name from the intended baseline. Do not delete a branch blindly.
+- **A new file is missing from the diff:** check for `??` in the status.
+  Inspect it in your editor, then stage it explicitly if it belongs.
+- **The commit says “nothing added”:** the edits may still be unstaged.
+  Check both diffs; editing alone does not add content to the index.
+- **The accuracy test still fails:** inspect the formula in `R/train.R`
+  and compare with the original diff. Do not weaken the test to get a
+  green summary.
+
+## Check your understanding
+
+Why can `git diff` be empty even when the next commit contains changes?
+Why does unstaging not remove your test from the editor? Explain which
+snapshot `make verify` checked and which snapshot `git commit` records.
+
+Before accepting an agent-generated change in your own project, review
+the file list, inspect the hunks, run the checks, inspect the staged
+snapshot and make a focused commit. This routine does not depend on
+worktrees, specialist agents or a particular model provider.

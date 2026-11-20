@@ -6,9 +6,60 @@ An agent can complete the wrong task very efficiently. Before asking for a
 change, establish what the repository currently does and what evidence
 would make the proposed change acceptable.
 
-## Inspect before delegating
+**Live lesson: 20 minutes.** By the end, you should be able to explain
+what the starting version does, distinguish an instruction from a check,
+and turn a small request into evidence you can inspect.
 
-From the example repository, run:
+## Why start with a baseline?
+
+Imagine asking an agent to add a test. Afterwards, an accuracy check fails.
+Did the agent introduce the failure, reveal an existing problem, or run
+the analysis differently from you? Without a recorded starting point,
+these explanations are difficult to distinguish.
+
+A **baseline** is the version and observed behaviour against which we
+assess a change. It consists of more than a folder that “seemed to work”:
+we need an identifiable source version, known inputs and environment, and
+the results of named checks. We establish it *before* editing so that later
+comparisons do not depend on our memory or the agent's summary.
+
+A passing baseline is a useful starting condition, not proof that the
+whole analysis is correct. Our tests may omit an important assumption.
+Equally, a failing baseline should not simply be relabelled as acceptable:
+identify the failure and agree how it will be handled before attributing
+subsequent results to a new change.
+
+## Find the parts of the analysis
+
+A **repository** contains the project's version-controlled files and Git
+history. Our repository is an analytical project, rather than an installed
+R package. Its main components are:
+
+| Location | Role | Question to ask |
+|---|---|---|
+| `data/raw/` | Frozen input snapshot | Which observations are we reproducing? |
+| `R/ingest.R` | Reads hourly data and creates daily counts | What information is retained or discarded? |
+| `R/features.R` | Constructs model features and the split | Which rows are used for training and evaluation? |
+| `R/train.R` | Fits and evaluates the baseline | What quantity does the accuracy metric measure? |
+| `tests/testthat/` | Executable checks | Which mistakes would we actually detect? |
+| `reports/` | Stakeholder-facing output | Do the words and figures match the calculation? |
+| `renv.lock` | Recorded R package versions | Which package environment should we restore? |
+| `AGENTS.md` | Shared project instructions | What must a proposed change preserve? |
+| `Makefile` | Named commands for common tasks | How can another person run the same steps? |
+
+The train/holdout split separates observations used to fit a model from
+observations used to assess it. Altering the split can change reported
+accuracy without improving the model. That is why “preserve the split” is
+an analytical constraint, not merely a coding preference.
+
+You do not need to read every function before working. First find the
+entry points and constraints; then follow the code relevant to the task.
+
+## Guided exercise: establish the starting point
+
+Use the prepared **example repository**, not the workshop website's
+repository. Open a terminal in its `melb-pedestrian-forecasts` directory,
+then run these commands one at a time:
 
 ```sh
 git status --short
@@ -18,15 +69,41 @@ make verify
 git rev-parse HEAD
 ```
 
-`make verify` checks formatting and source conventions, rebuilds the data
-and model, runs tests and renders the weekly report. Record the commit and
-the result. A known failure is a baseline finding to resolve, not something
-to silently carry into every subsequent task.
+Read the output rather than treating a zero exit code as the only result:
 
-Identify the frozen inputs in `data/raw/`, the dependency lockfile, the
-scripted entry points in `Makefile`, and the train/holdout definition.
+- `git status --short` shows files that differ from Git's recorded state.
+  No output is the expected starting condition here. It does **not** mean
+  the directory is empty.
+- `git log --oneline -5` shows the five most recent commits. A **commit**
+  is a recorded source snapshot with a message and history.
+- `cat AGENTS.md` displays the project briefing in the terminal. Opening
+  it in your editor is equivalent.
+- `git rev-parse HEAD` prints the identifier of the checked-out commit.
+  `HEAD` is Git's name for your current position in the history. Save the
+  actual identifier from your machine, not a hash printed in these notes.
+
+### What is Make doing?
+
+`make verify` is not a built-in Git or R command. `make` reads a
+**Makefile**, where the project defines named tasks called *targets*.
+The `verify` target coordinates several smaller targets so humans, agents
+and CI do not have to remember separate recipes.
+
+Here it checks formatting and source conventions, rebuilds the data and
+model, runs tests and renders the weekly report. You should see Air's
+check, an R source-check message, data and model output, a test summary
+with no failures, and a successful report render. The supplied baseline
+currently has nine passing assertions.
+
+Package startup messages are not test failures; a stopped command, failed
+assertion or skipped required check needs investigation. Open `Makefile`
+and connect each part of the terminal output to its target. Which steps
+rebuild files, and which inspect them? This is why we read a repository's
+commands before giving an agent permission to execute them.
+
 Notice that generated data are ignored by Git: a clean Git status does
-not mean there are no local files influencing a run.
+not mean there are no local files influencing a run. We return to that
+distinction in the clean-checkout lesson.
 
 ::: {.callout-note}
 ## A passing baseline is not a validated report
@@ -41,17 +118,24 @@ to repair it.
 
 ## Instructions are not checks
 
-Pick three requirements from `AGENTS.md`. For each, identify whether it is:
+“Use our style” is a request to whoever edits the code. A formatter is
+an executable mechanism that can apply some of that style consistently.
+The distinction matters because an agent can acknowledge a requirement
+and still fail to follow it.
 
-- an instruction the agent is expected to follow;
-- an executable check that can detect a violation; or
-- a judgement a reviewer must make.
+| Requirement | Possible evidence | What still needs judgement? |
+|---|---|---|
+| Use the project's R layout | Formatter check passes | Is the code unnecessarily complicated? |
+| Do not edit frozen inputs | Proposed diff contains no raw-data changes | Is the snapshot appropriate for this question? |
+| Preserve meaningful holdout evaluation | Split tests and diff review | Does the evaluation reflect the intended use? |
 
-For example, a formatter can enforce layout. It cannot decide whether a
-holdout period is appropriate. A lockfile records package versions; it does
-not freeze the data obtained from a changing API.
+Pick three requirements from `AGENTS.md`. For each, identify whether it is
+an instruction, an executable check, or a judgement a reviewer must make.
+Some requirements need all three. For example, documenting a holdout split,
+testing its implementation and reviewing its appropriateness serve
+different purposes.
 
-## Write a bounded request
+## Worked example: turn a request into acceptance criteria
 
 Our practice task is deliberately small:
 
@@ -59,7 +143,28 @@ Our practice task is deliberately small:
 > reported as a percentage. Preserve the existing metric definition,
 > model specification, holdout split and dependencies.
 
-Acceptance criteria:
+### Work out the expected result before asking for code
+
+MAPE is mean absolute percentage error: for positive actual counts, take
+the absolute error divided by the actual count, average those ratios, and
+multiply by 100. This project's `mape()` excludes actual counts of zero.
+We are testing that existing definition, not deciding that it is the best
+metric for every use.
+
+For actual counts `c(0, 100)` and predictions `c(999, 90)`, the zero-count
+pair is excluded. The remaining error is `abs(100 - 90) / 100 = 0.1`,
+or **10%**. The expected value is therefore `10`, not `0.1`.
+
+A **unit test** checks a small piece of behaviour with controlled inputs.
+Here it needs neither the full dataset nor a newly fitted model. If a test
+calculates its expected answer by calling `mape()` again, it merely checks
+that the function agrees with itself.
+
+### Make “done” observable
+
+**Acceptance criteria** describe observations that would support accepting
+a change. “Improve the tests” is open-ended; “these two input pairs produce
+10, without production changes” is reviewable. Our criteria are:
 
 1. A deterministic unit test exercises both a zero actual and a positive actual.
 2. The expected percentage is calculated independently of `mape()`.
@@ -67,16 +172,51 @@ Acceptance criteria:
    are unchanged.
 4. The focused test and full verification pass.
 
-Ask the agent to identify relevant files and explain its plan before
-editing. The next chapter uses a prepared flawed response to this request,
+Explicit exclusions stop a helpful-looking model rewrite from becoming
+part of a test-only task. In a live delegation, you would ask the agent to
+identify relevant files and explain its plan before editing. For the next
+exercise, we use a prepared flawed response rather than launch an agent,
 so everyone can practise reviewing the same change.
 
 ## Keep a short evidence record
 
 Use `evidence/TEMPLATE.md` throughout the workshop. Record acceptance
 criteria, the baseline commit, commands and outcomes, review findings and
-checks not performed. Include the final commit identifier in the handover
-or review record; do not try to embed a commit's own hash inside itself.
+checks not performed. A useful initial entry would say:
 
-Prompt logs can support an audit, but are not required to rerun the analysis.
-Review logs before sharing them: they may contain sensitive data or credentials.
+```text
+Task: test existing zero-count handling and percentage units in MAPE.
+Baseline: [the actual commit identifier].
+Observed: make verify passed; report rendered.
+Known limitation: the rolling-average wording is not checked by the suite.
+Out of scope: model, split, raw inputs and dependency changes.
+```
+
+“Tests passed” alone is weak evidence: which tests, on which version, and
+were any checks omitted? Conversely, you do not need a transcript of every
+thought. Keep enough information for another analyst to check the claim.
+
+Include the final commit identifier in the handover or review record;
+do not try to embed a commit's own hash inside itself. Prompt logs can
+support an audit, but are not required to rerun the analysis. Review logs
+before sharing them: they may contain sensitive data or credentials.
+
+## Troubleshooting
+
+- **`make verify` is not a recognised target:** confirm you are in the
+  prepared participant repository, not the older public repository or
+  the website checkout.
+- **An R package is missing:** restore the project library as described in
+  setup. Do not install an arbitrary latest version to silence the error.
+- **A formatter or report tool is missing:** return to the Air and Pandoc
+  checks on the [Setup](../setup/index.qmd) page.
+- **The starting tree is not clean:** inspect the files and identify their
+  owner. Save legitimate work before proceeding; do not discard it to
+  make the exercise match the notes.
+
+## Check your understanding
+
+Explain to a partner why the expected MAPE is 10, why a passing baseline
+can contain a reporting defect, and which files a test-only change should
+need. You can apply this baseline-and-criteria routine to your own analysis
+even if you never use parallel agents.

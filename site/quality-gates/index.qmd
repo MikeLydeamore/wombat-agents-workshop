@@ -2,91 +2,283 @@
 title: "Automate the mechanical checks"
 ---
 
-**Live exercise: 20 minutes.** Instructions express intent. Checks provide
-repeatable evidence. Neither replaces reviewing the actual analytical change.
+**Live lesson: 20 minutes.** We have just inspected a change, removed
+unrelated edits, formatted the retained test and reviewed the proposed
+commit. This chapter automates some of that repeated work. By the end,
+you should be able to explain what a Git hook does, interpret a rejected
+commit and distinguish local feedback from an integration requirement.
 
-## A small, visible set of gates
+## The problem: good intentions are easy to forget
 
-| Gate | Workshop implementation | Limitation |
-|------|-------------------------|------------|
-| Formatting | Air 0.12.0, `make style` | Well-formatted code can still be wrong |
-| Source checks | R parsing and native-pipe check, `make lint` | Not a general-purpose static analyser |
-| Commit hygiene | Staged whitespace/conflict-marker checks; frozen-input and large-file checks | Not secret scanning or a security sandbox |
-| Computational checks | `make verify`: rebuild, tests and report rendering | Only establishes the properties actually checked |
-| Analytical review | Human + constrained reviewer against acceptance criteria | Requires judgement and domain knowledge |
+Suppose the team agrees to use one R style, leave raw data untouched and
+avoid committing large generated files. You could put these rules in a
+README and ask every person and agent to remember them. The rules would
+still be useful, but their application would depend on attention every
+time a change is made.
+
+A **quality gate** is a check at a defined point in the workflow, with an
+agreed consequence if it fails. Instead of “remember to check formatting”,
+we can arrange for a proposed commit to be checked automatically.
+
+This is especially valuable with agents: generating twenty changes is
+cheap, but manually checking twenty avoidable layout problems is not.
+Mechanical checks remove some repetitive review work, leaving more
+attention for the analytical meaning of the change.
+
+Automation needs a precise requirement. “Do not produce slop” is not an
+executable rule. “These files must match our formatter” is. We still need
+review for unnecessary complexity, weak assumptions and unsupported claims.
+
+## What is a Git hook?
+
+A **Git hook** is a program Git runs when a particular event occurs.
+Different hooks run at different points: before creating a commit,
+when preparing or checking a commit message, or before a push. They are
+ordinary programs, not another AI agent.
+
+We use a **pre-commit hook**. When you run `git commit`, Git runs this
+hook before creating the commit. If the hook finishes successfully, Git
+continues; if it returns a non-zero **exit status**, Git stops that commit
+attempt. An exit status is a program's numeric success/failure signal to
+the program that called it.
+
+```text
+Edit → stage → git commit → pre-commit checks
+                               │
+                  pass ────────┴────── fail
+                   ↓                    ↓
+             commit created       no commit created
+                                  inspect, fix, restage
+```
+
+A rejected commit does not normally erase your edits or unstage them.
+It means you still have a proposed change to repair. Always inspect the
+hook's behaviour: a hook *could* be written to modify files, even though
+ours deliberately does not.
+
+### Where does the hook live?
+
+Git normally looks for hooks in a repository's Git metadata directory.
+Our project instead keeps the hook in `.githooks/pre-commit`, alongside
+the source, so it can be versioned and reviewed. A Git setting,
+`core.hooksPath`, tells Git to use that directory.
+
+Committing a hook file and **enabling** it are different operations.
+Cloning the repository brings down the versioned script but does not
+automatically enable this project's hooks. This is an important trust
+boundary: downloading a repository should not silently opt you into
+running its programs on future commits.
+
+“Pre-commit” names Git's event here. You may also encounter the separate
+tool called *pre-commit*, or teams using tools such as *lefthook* to manage
+collections of hooks. Those tools can help distribute and configure
+checks, but they are not required for Git to run a hook. This workshop uses
+a small shell script so the mechanism is visible.
+
+## Decide what to automate, and where
+
+Not every check belongs before every commit. If a hook takes ten minutes,
+developers will be tempted to bypass it or make fewer, larger commits.
+Fast local checks provide feedback while the change is fresh in your mind;
+more expensive reconstruction can run before integration.
+
+| Layer | Workshop implementation | What it does not decide |
+|---|---|---|
+| Layout | Air 0.12.0, `make style` | Whether the code is useful or correct |
+| Source conventions | Parsing and native-pipe check, `make lint` | General code quality or statistical validity |
+| Commit hygiene | Staged whitespace/conflict-marker checks; frozen-input and large-file checks | Whether data are confidential or conclusions are defensible |
+| Computational checks | `make verify`: rebuild, tests and report rendering | Properties that no test or comparison examines |
+| Analytical review | Human + constrained reviewer against criteria | Certainty that every possible error has been excluded |
+
+A **formatter** changes layout consistently. A **linter** inspects source
+for specified problems without fitting the model. Our `make lint` is
+deliberately narrow: it checks that R source parses and uses the native
+pipe, not the full range of checks a tool such as `lintr` can provide.
+A **test** executes code and compares behaviour with an expectation.
 
 Air is a separate pinned developer tool, not an R package; it is not
 recorded in `renv.lock`. The source checker uses base R and adds no R
-dependencies. All checks are available as commands outside a hook.
+dependencies. All these checks are available as commands outside a hook,
+which makes failures easier to diagnose.
 
-## Enable the supplied hook
+## Worked example: read the hook before enabling it
 
-Inspect `.githooks/pre-commit` and `scripts/check-staged.sh`, then run:
+Open `.githooks/pre-commit`. Its main action is:
+
+```sh
+exec sh scripts/check-staged.sh
+```
+
+The hook delegates to a script we can also inspect. Open
+`scripts/check-staged.sh` and follow its sequence:
+
+1. Check the staged diff for whitespace errors and introduced conflict markers.
+2. Refuse changes to the frozen files under `data/raw/`.
+3. Check the sizes of added, copied or modified staged files against 5 MiB.
+4. Export the staged snapshot into a temporary directory.
+5. Run the pinned formatter in check-only mode and the source checker there.
+
+The export is a copy for inspection, not a commit. It is removed after the
+check. The script does not fit a model, run the full test suite, reformat
+your files or stage anything on your behalf.
+
+**Pause and predict:** if you stage an unformatted file and then format
+only your working copy, which version will this hook inspect?
+
+It inspects the **index**. This is the snapshot the next commit would
+record. A hook that checked only the working copy could approve content
+that was not actually being committed.
+
+## Guided exercise: enable the hook and encounter a failure
+
+Continue on your clean `practice-mape-test` branch after the preceding
+lesson. Enable the inspected hook:
 
 ```sh
 make hooks
 git config --get core.hooksPath
 ```
 
-This sets a repository-local hooks path. The installer refuses to replace
-an existing different hooks path; integrate the checks with that setup
-instead. Cloning does **not** automatically enable the hook.
+The second command should print:
 
-The hook checks an exported snapshot of the **index**, not just your
-working files. This matters when a formatted working copy differs from an
-unformatted staged copy. It never reformats or stages files for you.
+```text
+.githooks
+```
 
-## Deliberately fail, then repair
+This is a repository-local setting, not a change to every repository on
+your computer. The installer refuses to replace an existing *different*
+hooks path. If that happens, discuss integrating the check into the
+existing setup rather than overwriting it.
 
-Add this intentionally unformatted test to `tests/testthat/test-train.R`:
+### 1. Create a harmless style failure
+
+Add this intentionally unformatted test to the end of
+`tests/testthat/test-train.R`:
 
 ```r
 test_that("perfect predictions have zero MAPE",{expect_equal(mape(c(10,20),c(10,20)),0)})
 ```
 
-Then:
+The expectation itself is sensible: predictions equal the positive
+actual values, so the percentage error should be zero. We are deliberately
+making the layout unacceptable, not planting an analytical error.
 
 ```sh
 git add tests/testthat/test-train.R
 git commit -m "Test perfect predictions"
 ```
 
-The formatting gate should refuse the commit. Repair and restage:
+Expect Air to identify the file as needing formatting and the command to
+finish without creating the proposed commit. Exact diagnostic wording may
+vary; read the named file and the failed check rather than searching for
+one particular message.
+
+Use `git status --short` and `git diff --cached` to confirm that the
+addition is still staged. You have not lost the test.
+
+### 2. Repair the working copy, then inspect both states
 
 ```sh
 make format
 git diff
+git diff --cached
+```
+
+The working file is now formatted, but the index still contains the
+unformatted version. You may see `MM` in the short status: one set of
+changes is staged and another is unstaged. The hook would still refuse
+that index. This is not a broken formatter; it is Git preserving your
+earlier staging decision.
+
+### 3. Restage and commit the intended version
+
+```sh
 git add -p
 git diff --cached
 make verify
 git commit -m "Test perfect predictions"
+git status --short
 ```
 
-Discuss why formatting the working file without restaging it would still
-fail. Also inspect how the hook detects a staged raw-data edit or a newly
-added file larger than 5 MiB without modifying the frozen inputs to test it.
+Accept the formatting hunk for the test, then confirm the staged version
+is what you intended. The hook should pass and Git should create the
+commit. The status should then be empty.
 
-## Local feedback is not central enforcement
+**Discuss:** what would change if the hook ran the formatter automatically
+and staged the results without asking? That can be convenient, but it
+also changes the snapshot after your staging decision. Our workshop
+keeps that decision explicit.
 
-Hooks can be disabled or bypassed, including by an agent. They run code with
-your account's privileges, so inspect them before installation. They are
-feedback mechanisms, not a security boundary.
+You do not need to alter frozen inputs or create a huge file during the
+live lesson. Read those checks in the script; the supplied instructor
+smoke test exercises them in a disposable repository.
 
-The supplied GitHub Actions workflow restores dependencies and runs the
-same style, source and computational checks on a clean checkout. Its
-pull-request job also checks the proposed diff for raw-data edits and
-oversized additions. A container build is demonstrated separately.
+## How CI complements hooks
 
-CI only becomes an integration gate when the hosting platform's branch
-rules require its successful status. Merely committing a workflow file
-does not configure those rules. Reviewer approval should also be required
-where appropriate; changes to tests, hooks, CI and lockfiles deserve review
-because they can weaken the gates themselves.
+**Continuous integration (CI)** runs an agreed set of checks when changes
+are published or proposed for integration. Here GitHub Actions reads
+`.github/workflows/verify.yml`, checks out the committed source on a runner,
+restores dependencies and executes the commands.
 
-## What “slop” means operationally
+The supplied workflow repeats style and source checks, rebuilds the model,
+runs tests and renders the report through `make verify`. Its pull-request
+job also checks the proposed diff for raw-data edits and oversized files.
+A **pull request** is a hosted proposal to review and merge a branch; it
+is not required for using Git locally.
 
-Avoid a vague quality detector. Look for observable problems: unrelated
-edits, unnecessary abstractions, duplicate helpers, dependency churn,
-weakened tests, fabricated results or conclusions without evidence.
-Formatting removes layout arguments; tests catch specified failures;
-review assesses scope, meaning and necessity.
+| Local hook | CI |
+|---|---|
+| Feedback before a commit is created | Feedback on the published commit |
+| Runs on the developer's machine | Runs in the runner's environment |
+| Must be enabled locally | Configured in the hosted repository |
+| Kept fast for frequent use | Can support longer checks and clean reconstruction |
+| Can be bypassed | Can block merging if required by branch rules |
+
+Hooks are not enough because collaborators may not install them, and both
+humans and agents can bypass or edit them. CI is not enough because
+finding a trivial style issue only after publication is slow feedback.
+The two layers address different points in the same workflow.
+
+CI becomes an integration requirement only when the hosting platform's
+branch rules require its successful status. Merely committing a workflow
+does not configure those rules. Our workshop does not publish your local
+commits automatically.
+
+## Limits: checks do not make a repository trustworthy
+
+Hooks run programs with your account's privileges. They are not a
+security sandbox or a substitute for inspecting an unfamiliar repository.
+The supplied checks are not secret scanning: a small file can still
+contain a credential. `.gitignore` is not a confidentiality control either.
+
+Checks can also be weakened. An agent could raise an accuracy threshold,
+remove a test or change the workflow to skip verification. Tests, hooks,
+CI definitions and lockfiles therefore deserve review alongside the
+production code. A green status is evidence about the checks that ran,
+not an independent guarantee about the checks' adequacy.
+
+Operationally, look for concrete “slop”: unrelated edits, unnecessary
+abstractions, duplicate helpers, dependency churn, weakened tests,
+fabricated results and conclusions without evidence. Layout is only one
+part of that list.
+
+## Troubleshooting
+
+- **No hook seems to run:** check `git config --get core.hooksPath`, confirm
+  you ran `make hooks` in this repository and read any installer error.
+- **Air is missing or the wrong version:** use the version pinned in
+  [Setup](../setup/index.qmd); do not remove the check to proceed.
+- **The file looks formatted but the commit fails:** inspect
+  `git diff --cached`. You probably need to stage the corrected version.
+- **The script reports a frozen-data change:** inspect the diff and
+  separate a legitimate data-update process from this exercise. Do not
+  bypass the protection to smuggle it into an unrelated commit.
+- **The commit passes but the analysis fails:** the hook is intentionally
+  narrower than `make verify`. Run and interpret the computational checks.
+
+## Check your understanding
+
+Explain what happens to your files after a rejected commit, why a cloned
+hook is not automatically enabled, and why checking the index matters.
+For your own project, choose one fast check for a hook, one longer check
+for CI and one question that must remain in analytical review.

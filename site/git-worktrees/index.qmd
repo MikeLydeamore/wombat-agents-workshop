@@ -2,29 +2,114 @@
 title: "Delegate safely: separate the work"
 ---
 
-**Live segment: 20 minutes shared with the next chapter.** Worktrees are
-introduced only after diff review and quality gates. More agents are useful
-only when their tasks and results remain understandable.
+**Live segment: 20 minutes shared with the next chapter.** More agents
+are useful only when their tasks and results remain understandable.
+By the end of these two chapters, you should be able to assign a task to
+a separate checkout, explain what is and is not isolated, and review its
+result before combining it with another change.
 
-## One task, one branch, one worktree
+## Why a branch alone is not enough for concurrent agents
 
-A worktree gives another task a separate checkout while sharing the Git
-object database and branches. It prevents two sessions from editing the
-same working files; it does not prevent conflicting assumptions, merge
-conflicts or access to other files on the machine.
+A **branch** is a name pointing to a commit. As you commit on that branch,
+the name moves forward. Creating a branch does not duplicate all your
+files, start another R process or give another agent its own directory.
 
-Finish and check your practice branch, then return to the prepared baseline:
+In an ordinary checkout, `git switch` changes which branch the working
+files represent. That is convenient when *one* person is doing one task
+at a time. It becomes fragile when two agents operate in the same
+directory. One may switch branches while the other reads a file, overwrite
+the other's edits or commit both tasks together.
+
+A **worktree** is an additional working directory attached to the same
+repository. Each checkout has its own working files and staging area, and
+normally checks out a different branch. The checkouts share the Git object
+database and branch names, so commits made in either are visible from both.
+
+```text
+Shared repository history
+  ├── main                  → melb-pedestrian-forecasts/
+  ├── feature-thursday-late  → task-thursday/
+  └── audit-sensor-dropouts  → task-dropouts/
+```
+
+The branch records *which line of work*; the directory separates *where
+the files are being edited*. You can use worktrees for two human tasks,
+two agent sessions, or a long-running experiment beside a small bug fix.
+They are not intrinsically an AI feature.
+
+## Guided exercise: one task, one branch, one worktree
+
+A worktree prevents agents from editing the same working copy by accident;
+it does not guarantee compatible assumptions or stop a process from
+accessing another directory.
+
+### 1. Return to the starting branch
+
+Finish the previous exercises and inspect your status:
 
 ```sh
 git status --short
 git switch main
+```
+
+Read the first command's output before continuing. The expected state is
+clean after the earlier practice commits. `git switch main` returns this
+original checkout to the prepared baseline; it does not merge the practice
+branch's extra tests into `main`. Those commits remain on
+`practice-mape-test`.
+
+### 2. Create separate checkouts
+
+```sh
 git worktree add ../task-thursday -b feature-thursday-late
 git worktree add ../task-dropouts -b audit-sensor-dropouts
 git worktree list
 ```
 
-Do not continue with uncommitted work. The practice commits can remain on
-their branch; the capstone begins from `main`.
+For the first `worktree add` command:
+
+- `../task-thursday` is the new sibling directory; `..` means the parent
+  of your current directory.
+- `-b feature-thursday-late` creates the branch with that name.
+- With no separate starting commit supplied, the new branch starts at
+  the current `HEAD`, which should now be `main`.
+
+`git worktree list` should show three checkouts. The paths and hashes will
+differ on your machine, but the shape is:
+
+```text
+.../melb-pedestrian-forecasts  <commit> [main]
+.../task-thursday             <commit> [feature-thursday-late]
+.../task-dropouts             <commit> [audit-sensor-dropouts]
+```
+
+The repeated starting commit is expected: the tasks have not diverged yet.
+Each branch can subsequently acquire its own commits.
+
+### 3. Inspect the new checkout
+
+Open another terminal in `../task-thursday` and run:
+
+```sh
+pwd
+git branch --show-current
+git status --short
+Rscript -e 'renv::restore(prompt = FALSE)'
+```
+
+`pwd` prints the current directory; the branch command should print
+`feature-thursday-late`; the status should be clean. Repeat the environment
+restore in `../task-dropouts`.
+
+Tracked source files are available in both directories. Ignored generated
+data and R project libraries are not copied from the original checkout.
+Restoring in each directory establishes the intended library there; a
+shared renv package cache can reduce downloads without making the working
+directories the same. Later, run `make verify` in the checkout whose
+change you are assessing, not just in the original directory.
+
+Keep the two worktrees for the capstone. We are preparing the locations,
+not implementing the tasks during this short segment.
 
 ## Separate responsibility, not just filenames
 
@@ -39,33 +124,87 @@ For each task, state:
 - commands the agent should run and evidence it should return; and
 - changes that require stopping for approval.
 
-Launch an agent from each checkout in separate terminals. Each checkout
-has its own ignored generated data and R project library. Run
-`Rscript -e 'renv::restore(prompt = FALSE)'` there before using it.
-An existing renv cache can reduce downloads; do not assume the other
-checkout's generated files or library are available.
+For example, one agent could treat a missing hourly observation as zero
+while the other treats it as unavailable. Git might merge their files
+without complaint, yet their reported numbers would describe different
+things. Separation of files is not separation of analytical assumptions.
 
-The repository-local `core.hooksPath` setting is shared by these worktrees.
+Prefer tasks that produce small, coherent changes with explicit interfaces:
+which columns does ingestion output, and what meaning may the notebook
+assume for each? If both tasks require a broad rewrite of the same core
+function, sequential work may be easier to review than parallel work.
+
+## What remains shared?
+
+Worktrees are not independent clones or security sandboxes.
+
+| Separate in each checkout | Still shared or potentially shared |
+|---|---|
+| Working files and staging area | Commit database and branch names |
+| Ignored data products and project-library locations | Package cache and many repository settings |
+| Current task and branch | Host account, network and credentials accessible to processes |
+
+Our repository-local `core.hooksPath` setting is shared by these worktrees.
 The relative `.githooks` path resolves within each checkout, so inspect its
 version on the branch being used. A worktree is not a way to make hooks
 tamper-proof.
 
-## Review integration as another change
+A process can also write to an absolute path used by another process.
+Two isolated source checkouts can still collide if both write to one
+shared database, temporary filename or output folder. Include outputs and
+external services when deciding whether tasks are safe to run concurrently.
 
-Before merging, inspect each branch against its common base:
+## Background: combining branches is another change
+
+A **merge** incorporates another branch's history into the current branch.
+If Git cannot reconcile overlapping edits, it reports a conflict for you
+to resolve. A clean textual merge means only that Git could combine the
+files—not that the combined analysis makes sense.
+
+Once the capstone branches contain commits, these commands let you review
+each proposed change from the original checkout:
 
 ```sh
 git diff main...feature-thursday-late
 git diff main...audit-sensor-dropouts
 ```
 
-These commands are for later, once the branches contain changes. After
-merging, review the combined diff and rerun the gates. Two individually
-passing branches may still be incompatible.
+The three dots compare the branch tip with the branches' common ancestor,
+often called the **merge base**. This shows what that task proposes since
+the histories diverged. With no new commits yet, an empty diff is expected.
+Uncommitted work in another checkout is not included in this comparison.
 
-Worktrees provide mechanical isolation, not security isolation or
-statistical independence. The next chapter bounds the agent's actions;
-the capstone tests whether the integrated result remains coherent.
+After merging, inspect the combined diff and rerun the gates. For example,
+one branch might introduce a new column while another notebook selects a
+fixed list of old columns and drops it. Neither file needs a textual
+conflict for the integration to be wrong.
 
-Advanced Git techniques, including scripted bisection, are in
-[Further exercises](../optional/index.qmd).
+## Troubleshooting and cleanup
+
+- **“Branch already exists”:** inspect `git branch` and `git worktree list`.
+  You may have created it earlier. Reuse the intended checkout rather than
+  deleting its work.
+- **“Already checked out at …”:** Git normally prevents the same branch
+  being checked out in two worktrees. Use its existing checkout or create
+  a different task branch; do not force past the protection.
+- **Missing data or packages:** restore the library and rebuild outputs
+  inside this checkout. They may exist only in the original directory.
+- **You are unsure where an agent is working:** check the directory,
+  branch and status before authorising edits.
+
+After the capstone is committed and integrated, `git worktree remove
+../task-thursday` removes that checkout. It does **not** delete the branch
+or its commits. Run it from another checkout, save any local material you
+need first, and do not force removal of a directory with unexplained edits.
+Removing a checkout also removes its local generated files.
+
+## Check your understanding
+
+Why do two branches in one directory not provide two editing locations?
+Which files would you expect a new worktree to lack? Give one example of
+two changes that merge cleanly but disagree analytically.
+
+Worktrees provide mechanical isolation, not statistical independence or
+security isolation. The [next chapter](../opencode/index.qmd) bounds the
+agent's actions; the capstone tests the integrated result. Advanced Git
+techniques are in [Further exercises](../optional/index.qmd).

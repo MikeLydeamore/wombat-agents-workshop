@@ -13,6 +13,13 @@ workflow around a repeated sequence: **specify, change, inspect, check and
 reproduce**. Agents make changes cheaper; that makes disciplined review and
 reproducible checks more important, not less.
 
+A coding agent uses a language model to choose and propose actions and
+tools to carry out operations such as reading files, editing code or
+running tests. That makes it more capable than a chat response you copy
+manually, but also makes the consequences of a mistaken instruction more
+direct. We will inspect both the proposed work and the capabilities used
+to produce it.
+
 In this setting, reproducibility means more than rerunning the final script.
 Another analyst should be able to reconstruct what an agent was asked to
 do, what it changed, which tools it used, how its work was checked and why
@@ -21,6 +28,41 @@ the result was accepted. We will distinguish three related goals:
 - **reproducibility** — can we obtain the same result again?
 - **validity** — is the result statistically and substantively defensible?
 - **auditability** — can we reconstruct the work and the evidence supporting it?
+
+For example, a report may rerun successfully and reproduce exactly the
+same misleading label. That is computationally reproducible but not a
+valid description of the calculation. Conversely, an analyst may obtain
+a plausible result interactively but be unable to hand over the files and
+environment that produced it.
+
+The workshop's opening example is concrete: the sample report describes
+a “7-day rolling average”, while its plot uses a smoother rather than a
+calculated seven-day rolling mean. Rendering the report does not detect
+that mismatch. We use it to ask what evidence would be needed for a claim,
+not to suggest that successful execution is unimportant.
+
+We do not need a model to generate exactly the same edits on a second
+attempt to reproduce the *accepted analysis*. We need the accepted source,
+inputs, environment and execution procedure to be reconstructible.
+Recording the request and review supports the related auditability goal:
+why did we accept that particular version?
+
+## A workflow, not a collection of agent tricks {.unnumbered}
+
+Each stage answers a different question:
+
+| Stage | Question | Example evidence |
+|---|---|---|
+| Specify | What change would answer the request? | Acceptance criteria and exclusions |
+| Change | What implementation is proposed? | A small branch diff and relevant tests |
+| Inspect | Is that actually the change we wanted? | Scope, staged-diff and analytical review |
+| Check | Which stated properties hold? | Named checks and observed outcomes |
+| Reproduce | Can someone reconstruct the committed result? | Clean-checkout rerun and comparison |
+
+The sequence is a loop rather than a one-way approval conveyor belt.
+A review finding may send us back to the specification; a clean-rerun
+failure may reveal a missing dependency. Agents can help at several stages,
+but they do not decide on our behalf what constitutes sufficient evidence.
 
 ## Why OpenCode {.unnumbered}
 
@@ -65,4 +107,40 @@ passing baseline and introduces a deliberately flawed proposed change.
 
 ## Before you arrive {.unnumbered}
 
-Complete the [Setup](setup/index.qmd) page **before** the workshop. It is deliberately written as manual instructions rather than just a script — if you can follow it, you have all the skills needed on the day. A setup script exists as a convenience, not a substitute.
+Complete the [Setup](setup/index.qmd) page **before** the workshop. It
+explains what each tool contributes as well as how to install it. A setup
+script is available for mechanical checks, not as a substitute for
+understanding which software you are enabling.
+
+We assume you can navigate a terminal and read basic R code. We do not
+assume you already understand Git's staging area, hooks, worktrees or
+containers: those concepts are explained before the exercises that use
+them. Ask when a command's purpose is unclear rather than copying it
+without knowing which files it may affect.
+
+## How to use these materials {.unnumbered}
+
+The live schedule is three hours; the notes are intentionally more detailed
+than a three-hour slide deck. Each core lesson starts with a problem,
+explains the relevant mechanism, works through an example and provides
+guided practice or a demonstration. Troubleshooting and background are
+there for later independent use.
+
+- **During the workshop:** follow the named live exercise and pause at
+  prediction or discussion questions. You are not expected to read every
+  background paragraph on the clock.
+- **Afterwards:** use the explanation and expected outcomes to repeat the
+  workflow without the instructor. Further exercises extend individual
+  techniques rather than add requirements to the core session.
+- **When reading commands:** `sh` blocks are terminal commands, `r` blocks
+  are R code, and `text` blocks show example output or prompts. Text after
+  `#` in a shell command is a comment. Do not type example output as a
+  command. The default terminal examples assume a POSIX-style shell
+  (Git Bash or WSL on Windows).
+- **When something differs:** inspect the discrepancy and use the
+  troubleshooting guidance. A deliberate failing example is labelled;
+  unexplained failures are not invitations to skip checks.
+
+Use only the supplied public data in live agent requests. A tool's ability
+to read a file does not establish that sending its contents to a model
+provider is appropriate.

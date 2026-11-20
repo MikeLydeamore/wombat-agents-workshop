@@ -6,6 +6,27 @@ This chapter completes the 20-minute delegation segment. Use the prepared
 configuration rather than spending live time writing configuration files.
 The goal is to understand the boundary, not memorise OpenCode syntax.
 
+## What are we delegating?
+
+A coding agent is more than a text generator when it can use tools. It can
+read source, search the project, propose edits and invoke shell commands.
+Those actions can alter the files and evidence we later rely on. A useful
+delegation therefore needs both a clear task and a decision about which
+actions may happen without asking you.
+
+Keep three different objects separate:
+
+| Object | Purpose | Example |
+|---|---|---|
+| Project instructions | Describe the intended workflow and conventions | “Do not change the holdout split” in `AGENTS.md` |
+| Tool permissions | Decide whether a requested action may proceed | Ask before an edit; deny a push |
+| Verification | Assess the resulting change | Inspect the split diff and run its tests |
+
+An instruction is not a capability restriction. A permission to edit is
+not evidence that the edit is correct. A passing test does not tell you
+whether the agent was authorised to change the question being answered.
+We need all three, rather than one increasingly elaborate prompt.
+
 ## Inspect the prepared permissions
 
 Open `opencode.json` in the example repository. It uses OpenCode V2's
@@ -28,16 +49,60 @@ commands, asks before edits and commits, and denies external-directory and
 web-tool access. Inspect it before trusting it. Other global or managed
 configuration can affect the effective policy.
 
-Launch OpenCode from the relevant checkout:
+### Read one rule at a time
+
+Each rule has an **action** (the tool capability), a **resource** (the path,
+command or other value being matched) and an **effect**:
+
+- `allow`: proceed without an approval prompt for this match;
+- `ask`: wait for a decision;
+- `deny`: do not perform the action.
+
+In the example, the first rule asks by default. A later rule permits
+reads, and another permits shell commands matching `git diff *`.
+The final rule denies matching pushes. The `*` is a wildcard; under these
+V2 shell rules, `git diff *` also covers `git diff` without arguments.
+Because the last matching rule wins, the broad default appears before
+the specific exceptions.
+
+This snippet illustrates matching; the repository's actual file adds
+other rules, including caution around environment files. Do not replace
+the full file with a shorter teaching example. Permissions can also be
+affected by agent-specific rules and configuration outside the project.
+
+### Guided exercise: predict, then inspect
+
+In one of the prepared task checkouts, open `opencode.json` and predict the
+result for reading `R/features.R`, editing it, running `make verify`, and
+pushing the branch. Then launch OpenCode:
 
 ```sh
 opencode
 ```
 
-Ask it to inspect the train/holdout definition without editing. Observe a
-routine read and an approval request before authorising a change. Approve
-only the intended action; durable “always allow” decisions broaden future
-autonomy. Do not approve bypassing a hook just to finish an exercise.
+Ask:
+
+```text
+Find where the train/holdout split is defined. Cite the file and explain
+which observations are used for fitting. Do not edit files or run the
+analysis. Before using a tool, explain what evidence you are looking for.
+```
+
+Inspect the cited code yourself. The agent might use direct reads or
+searches, or request a shell command depending on its approach. A routine
+allowed read need not trigger an approval; an unlisted shell command may.
+Compare what happens with the rules instead of expecting one fixed tool
+sequence.
+
+When an approval does appear, read the actual action and resource. “Allow
+once” is a narrower decision than a durable “always allow”, which can
+broaden future autonomy. Reject a proposed edit if you requested
+inspection only, and ask for an explanation of why it was needed. Do not
+approve bypassing a hook just to finish an exercise.
+
+The expected output is a short explanation with file references—not a
+new modelling implementation. The absence of edits is part of completing
+this request successfully.
 
 ::: {.callout-warning}
 Permissions are an approval policy, not an operating-system sandbox.
@@ -48,6 +113,15 @@ prompt instruction or a command-name allowlist.
 :::
 
 ## Give the agent a bounded task
+
+“Improve this analysis” leaves almost every important decision open.
+It can invite new models, packages, data cleaning and rewritten reports,
+making it difficult to attribute a result to one intended change.
+
+A bounded request states the outcome, constraints, evidence and stopping
+conditions. For example, if the task appears to require information that
+has already been discarded, the agent should ask a question rather than
+invent a proxy and present it as the requested measure.
 
 Use this structure for a capstone request:
 
@@ -63,6 +137,18 @@ run make verify and report commands, outcomes and checks not performed.
 Do not commit until I have inspected the staged diff.
 ```
 
+Ask the agent to restate the request in its own words. This is an early
+opportunity to detect a misunderstanding, not a guarantee of later
+compliance. As it works, compare its proposed files and commands with the
+task. A new dependency, raw-data edit or changed denominator deserves an
+explicit decision rather than silent acceptance.
+
+If its report says “all checks passed”, ask which commands ran and what
+they observed. “I could not render because Pandoc is unavailable” is an
+honest incomplete check; “the notebook should render” is not a render result.
+
+### Optional background: why use an explorer?
+
 An explorer is optional, not a required extra agent:
 
 ```text
@@ -70,10 +156,21 @@ An explorer is optional, not a required extra agent:
 files and identify assumptions the task leaves open. Do not edit files.
 ```
 
+A **subagent** is a separate agent session delegated a piece of work.
+An explorer can return a concise map of relevant code while keeping the
+implementer's task focused. That separation has costs too: another
+session takes time, can miss context and may return an incorrect summary.
+For a tiny, obvious change, the primary agent may inspect the code itself.
+
 `AGENTS.md` supplies context. It does not enforce its own instructions;
 the hooks, tests and review workflow provide separate checks.
 
 ## Challenge the result with a separate role
+
+An implementer is trying to make a solution work and has seen its own
+reasoning develop. A separate reviewer can approach the final diff from
+the acceptance criteria instead. This is **separation of roles**, similar
+to asking a colleague who did not write the code to review it.
 
 The supplied `.opencode/agents/stats-reviewer.md` defines a reviewer with
 edits denied and a narrow inspection-command allowlist. Ask:
@@ -85,6 +182,19 @@ denominators and unsupported claims. Cite files and distinguish observed
 evidence from assumptions. State checks not performed.
 ```
 
+The reviewer has its own configured permissions; do not assume it is
+automatically restricted to a subset of the implementer's tools. In our
+supplied reviewer definition, the broad denial is followed by narrow read,
+search and Git-inspection exceptions. It cannot run arbitrary shell
+commands or repair the branch. Keeping repair separate makes its findings
+easier to evaluate.
+
+For example, a useful finding would identify that ingestion calculates
+a Thursday count but drops it in the final column selection, citing the
+relevant lines. “Looks good overall” gives you little to investigate.
+Check whether each finding is supported by the diff and whether a proposed
+repair stays inside the task.
+
 The review is not an approval token. A fresh context separates roles, but
 the reviewer may share the implementer's model and blind spots. Humans
 evaluate the findings, resolve material issues and rerun checks.
@@ -94,6 +204,16 @@ Participants may use it, but authoring skills is an optional extension.
 Do not compare agent opinions by majority vote: return to the diff,
 executable evidence and analytical assumptions.
 
+An **agent definition** describes a role; a **skill** supplies reusable
+instructions for a procedure. Neither makes a judgement infallible. A
+reviewer's recommendation to accept does not merge the branch: you still
+decide whether the evidence is sufficient.
+
+For a disputed finding, return to an observable question. Can you
+construct a boundary-case test? Does the code actually use the holdout
+values during fitting? Does the report state the denominator? A third
+agent's unsupported opinion is not a substitute for that investigation.
+
 ## Before increasing autonomy
 
 Ask what an incorrect action could affect: working files, raw data,
@@ -101,3 +221,32 @@ credentials, network services or published results. Worktrees separate
 edits; permissions expose decisions; containers can strengthen execution
 boundaries when configured appropriately. None establishes statistical
 validity. The next chapter demonstrates a clean computational rerun.
+
+Denying a web-search tool does not disconnect the agent from its model
+provider, nor does a shell allowlist stop all network activity inside an
+allowed command. Source code in prompts may still be sent to the configured
+provider. Use approved data and providers, and consider filesystem,
+network and credential boundaries separately.
+
+## Troubleshooting and transfer
+
+- **The agent wants to do more than requested:** stop and restate the
+  exclusions. Do not treat the amount of work already generated as a
+  reason to accept a larger scope.
+- **A useful action is blocked:** inspect the requested operation and the
+  effective policy. Prefer a deliberate narrow decision over allowing
+  every shell command.
+- **The reviewer claims to have run a command it cannot run:** ask it to
+  distinguish supplied evidence from its own observations. Verify the
+  result yourself; do not broaden access merely to make the claim true.
+- **Two reviews disagree:** identify the exact contested assumption or
+  code path and seek evidence, not a majority vote.
+
+**Check your understanding:** which mechanism tells the agent not to
+change a split, which controls an edit request, and which checks whether
+the split actually changed? Apply that distinction to one sensitive
+operation in your own project.
+
+The [OpenCode permissions](https://opencode.ai/docs/permissions) and
+[agents](https://opencode.ai/docs/agents) guides provide the full V2
+reference. They are background reading, not syntax to memorise live.

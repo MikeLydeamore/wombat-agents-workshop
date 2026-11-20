@@ -12,6 +12,25 @@ implement, 10 to review, 5 to integrate and 10 for the clean rerun.
 If modelling or rendering is slow, reduce implementation scope rather
 than skipping verification. Container builds are not on the critical path.
 
+## What you are practising
+
+The earlier lessons separated the ideas so you could inspect each one.
+Here the point is to connect them. A useful implementation is not finished
+when an agent stops editing: it needs a reviewable diff, evidence against
+the criteria, a coherent integration and a rerun from the recorded source.
+
+Your deliverables are:
+
+1. Two bounded changes on separate branches.
+2. A short evidence record for each, including checks not performed.
+3. A reviewed combined version on `main`.
+4. A clean rerun and an honest response to the stakeholder.
+
+In a pair, one person can lead each stream and review the other's work.
+Working alone, you can manage two sessions, but you do not have to keep
+both agents busy continuously. Pause parallel work when a shared assumption
+needs a decision. Throughput is not the assessment criterion.
+
 ## The stakeholder question
 
 > We're considering opening late on Thursdays. What's the Thursday night
@@ -21,6 +40,12 @@ The question contains two distinct forms of analytical work. One stream
 constructs the requested measure; the other examines a known data-quality
 risk that affects its interpretation. Before either agent begins, each
 request is expressed as observable acceptance criteria.
+
+“Thursday night” is not yet an operational definition. It might refer to
+different hours, time zones or dates around midnight. “Can we trust the
+numbers?” also cannot be answered by one accuracy statistic. We need to
+know which observations were available and how suspect or missing values
+affect the interpretation.
 
 ### Stream A — Thursday trading window
 
@@ -53,6 +78,31 @@ at or below 1,000) from any broader data-quality definition. Report missing
 sensor-days separately from observed zeros; an absent row is not an
 observed zero. State the expected sensor-day denominator and any deployment
 assumptions. Do not silently “fix” conventions while auditing them.
+
+### Worked examples of decisions to settle first
+
+If you choose bins starting at 18:00 through 22:00 inclusive, the elapsed
+window is 18:00 up to, but not including, 23:00. Useful test cases include
+Thursday bins 17 (excluded), 18 and 22 (included), and 23 (excluded), plus
+the same hours on a non-Thursday. Check the source's date/hour convention
+before implementing a time-zone conversion; do not silently reinterpret
+local clock hours as UTC.
+
+For the audit, suppose a sensor has 30 expected days, 27 observed days and
+two observed counts at or below the chosen flagging threshold. Then:
+
+- the flagged fraction among observed days is `2 / 27`;
+- the missing fraction among expected days is `3 / 30`; and
+- neither calculation establishes that five days were confirmed outages.
+
+The denominator changes the question. Low counts are a signal to
+investigate, not proof of a particular failure mechanism. Missing rows are
+also different from rows reporting zero.
+
+In five minutes, write down the window, counting units, audit period and
+denominator convention. If deployment dates are unavailable, state the
+assumption used to construct expected sensor-days and its limitations.
+An agent should not invent authoritative deployment dates from silence.
 
 The tasks mostly affect different files and can therefore be implemented
 concurrently. Their conclusions are nevertheless related: the late-trading
@@ -111,6 +161,41 @@ and run `make verify`. Add the new notebook's non-interactive render
 command to the `verify` target, so CI and the clean rerun check it too.
 Inspect and selectively stage the change before authorising the commit.
 
+### A short implementation-and-evidence loop
+
+In each stream, ask for a small plan first. Check that it names the files
+you expect and preserves the other stream's interface. Then work through:
+
+1. **Test the intended behaviour.** For Stream A, use small constructed
+   hourly examples, not just the whole snapshot. For Stream B, make the
+   classification and denominator calculations inspectable.
+2. **Check the failure.** A new behavioural test should fail for the
+   missing behaviour, not because an unrelated package or file is absent.
+3. **Implement the smallest coherent change.** Avoid opportunistic model
+   or dependency changes.
+4. **Run the named commands.** Capture actual outcomes; do not accept
+   “would pass” as a result.
+5. **Inspect and stage.** Review the file list and hunks, then commit only
+   the intended implementation, checks and evidence.
+
+For Stream A, a calculation inside `aggregate_daily()` is insufficient if
+`ingest_main()` later selects only the old columns. Test that the measure
+survives the output interface, not just that an intermediate number exists.
+For Stream B, demonstrate how an observed zero, a positive low count and a
+missing sensor-day are treated differently.
+
+Use the evidence template as a compact handover rather than a long diary:
+
+| Criterion | Evidence to obtain | Outcome to record |
+|---|---|---|
+| Window boundaries are explicit | Small boundary-case tests and code review | Actual cases checked and results |
+| Existing analysis is preserved | Diff review, split checks and `make verify` | Differences, failures or unchanged quantities |
+| Audit can be rerun | Non-interactive notebook render | Command and observed completion/failure |
+| Counts have interpretable denominators | Table and definition review | Population, period and missingness assumptions |
+
+These are prompts for your record, not pre-filled claims that the work
+has passed.
+
 ## Verify before integration
 
 In each worktree, inspect `git diff main...HEAD` and ask for a separate
@@ -118,12 +203,23 @@ analytical review. The reusable skill is an optional checklist, not a
 second mandatory agent approval:
 
 ```text
-Use the verify-analytics-change skill to assess this branch against main.
-Do not edit anything. Tie evidence to every acceptance criterion.
-
 @stats-reviewer Review this branch against main. Focus on leakage, the
 holdout definition, outage handling and unsupported claims.
 ```
+
+::: {.callout-note collapse="true"}
+## Optional: use the supplied verification skill
+
+If a reusable checklist would help, ask:
+
+```text
+Use the verify-analytics-change skill to assess this branch against main.
+Do not edit anything. Tie evidence to every acceptance criterion.
+```
+
+This organises the evidence; it is not an additional approval you must
+collect before deciding whether the change is ready.
+:::
 
 A reviewer report is evidence to evaluate, not an approval token. Resolve
 every material finding, rerun the checks, and keep commands and observed
@@ -139,17 +235,54 @@ make verify
 History cleanup and autosquashing are optional extensions, not required
 for acceptance. Do not rewrite shared history.
 
+### Decide what to do with a finding
+
+Classify review comments rather than accepting or dismissing the whole
+report. A missing boundary test may require another test; a dropped output
+column requires an implementation correction; an unsupported causal claim
+may require changing the interpretation. A request for an unrelated model
+upgrade can remain outside scope.
+
+After a correction, rerun the checks affected by it and inspect the new
+diff. The old successful result predates the correction and does not
+automatically apply to the new version. Record unresolved material issues
+and stop integration if they undermine the task's acceptance criteria.
+
+**Checkpoint before merging:** can someone who did not watch your agent
+session explain the change from the branch diff and evidence record?
+
 ## Integrate
 
-Back in the main checkout:
+Integration combines the two lines of work into one source version.
+Run the following in the **original checkout's terminal**, not in either
+task worktree. Keep this terminal for the clone and cleanup steps below:
 
 ```sh
+git status --short
+git switch main
+main_checkout=$(pwd)
 capstone_base=$(git rev-parse HEAD)
 git merge feature-thursday-late
 git merge audit-sensor-dropouts
 git log --oneline -6
 git diff "$capstone_base"..HEAD
 ```
+
+The first status should be clean. `capstone_base` remembers the main
+branch's commit before either merge; the final diff compares that source
+snapshot with the combined result. Unlike the earlier three-dot branch
+review, this two-endpoint comparison asks what changed overall.
+
+The first merge may be a **fast-forward**, moving `main` to the task's
+commit without creating a merge commit. The second may create a merge
+commit because both histories have advanced. Do not assume a fixed number
+of commits or a fixed log shape.
+
+If Git reports conflicts, stop and inspect the named files. Resolve them
+according to the agreed interfaces and meanings—not by automatically
+keeping one branch's entire version. Stage resolved files, complete the
+merge as Git directs, and review and test the combined result. Ask the
+instructor for help if the merge state is unfamiliar.
 
 Inspect the combined result. Filesystem isolation prevented the agents
 from overwriting one another, but only this integration review can reveal
@@ -187,10 +320,32 @@ verification as **not performed** if it was not done.
 Return to the original main checkout before cleanup:
 
 ```sh
-cd ../melb-pedestrian-forecasts
+cd "$main_checkout"
 git worktree remove ../task-thursday
 git worktree remove ../task-dropouts
 ```
+
+`main_checkout` was set in the original integration terminal. If you opened
+a different terminal, navigate back to the original checkout explicitly;
+do not assume the variable exists there. Removing the worktrees removes
+their working directories, not their branch history. Save any local
+evidence or other files you still need before cleanup.
+
+## Answer the stakeholder, not just the test suite
+
+Give a brief response that separates:
+
+- **what you calculated:** window, locations, dates and units;
+- **what you observed about quality:** counts, denominators and flagged
+  or missing observations;
+- **what you checked computationally:** source version, commands and
+  clean-rerun comparison; and
+- **what you cannot yet conclude:** unresolved assumptions and limits on
+  interpreting foot traffic as evidence for opening late.
+
+A reproducible description of foot traffic is not a causal estimate of
+the benefit of changing opening hours. If you did not fit or validate a
+new trading-window forecast, do not present the added count as one.
 
 ## What the workflow establishes
 
@@ -212,6 +367,21 @@ was reproduced. Its limitations are equally important: neither agreement
 between agents nor successful container execution is sufficient evidence
 that the final business interpretation is valid. That judgement remains an
 analytical responsibility.
+
+## If you get stuck
+
+| Symptom | First investigation | Avoid |
+|---|---|---|
+| The new count exists inside a function but not in the CSV | Follow the output-column selection through ingestion | Adding a second, inconsistent calculation in the notebook |
+| A test fails for the wrong reason | Read the first error and check fixtures/imports | Treating every failure as evidence that the new test is useful |
+| A notebook renders only in the IDE | Render from a new R process and inspect paths and dependencies | Depending on objects in the interactive workspace |
+| The two streams report different populations | Compare sensor, date and exclusion definitions | Choosing the more convenient denominator without disclosure |
+| The fresh clone lacks your latest work | Compare commit identifiers and inspect the original status | Manually copying an uncommitted patch and calling it a clean rerun |
+| Time is running out | Agree a smaller explicit deliverable and record unfinished checks | Weakening a test or inventing a successful result |
+
+An honest partial handover is preferable to a falsely complete one. If a
+material criterion remains unmet, say the change is not ready for acceptance
+and identify the next evidence needed.
 
 ## Ten-minute debrief and take-home checklist
 

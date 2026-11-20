@@ -9,9 +9,39 @@ mechanical checks.
 
 Budget roughly 30–45 minutes, most of it waiting for downloads.
 
+## What are we installing, and why?
+
+The tools have different jobs. We install them beforehand so the workshop
+can focus on the workflow rather than waiting for downloads.
+
+| Tool | Purpose in the workshop | Required for participants? |
+|---|---|---|
+| Git | Records versions, exposes diffs and separates branches/worktrees | Yes |
+| R | Executes the analytical code | Yes |
+| renv | Restores the project's recorded R package versions | Yes |
+| Make | Runs the project's named analysis and verification commands | Yes |
+| Air | Applies and checks consistent R source formatting | Yes |
+| Pandoc | Converts the rendered report to its output format | Yes, discoverable by R |
+| OpenCode and model access | Proposes and reviews bounded code changes | Yes |
+| Container runtime | Runs the prepared environment demonstration | Instructor; optional for participants |
+
+An editor or R IDE is useful for inspecting files, but no particular editor
+is required. Use the same terminal for the checks that you intend to use on
+the day: a tool available inside an IDE is not always discoverable from
+another shell.
+
+A program is **on your PATH** when the shell can find it by name, such as
+`git` or `air`. If installation succeeds but the command is not found,
+open a new terminal and check the installer's PATH instructions before
+installing another copy.
+
 ## Git
 
 Any reasonably modern version works (2.30+).
+
+Git records source snapshots and their history. It is not the same as
+GitHub, which is one service for hosting and reviewing repositories.
+The local review exercises do not require pushing your commits anywhere.
 
 ::: {.panel-tabset}
 ### macOS
@@ -32,7 +62,9 @@ sudo apt install git    # Debian/Ubuntu
 ```
 :::
 
-Then confirm your identity is configured (agents will commit as you):
+Then confirm your identity is configured (agents will commit as you).
+This name and email are commit metadata, not login credentials. Use the
+identity appropriate for your teaching/work context:
 
 ```sh
 git config --global user.name
@@ -47,6 +79,11 @@ git config --global user.email "you@example.com"
 ```
 
 ## R and renv
+
+R runs the project. renv is an R package that manages a project-specific
+package library using the recorded versions in `renv.lock`. Installing
+renv alone does not install the project's analysis packages: restoration
+happens after cloning the prepared repository.
 
 We use **R 4.6.1**, matching the lockfile and container image. A later 4.6.x
 patch release should also work, but using the recorded version removes one
@@ -88,6 +125,12 @@ workshop repo.
 
 ## Make
 
+Make reads named tasks from the project's `Makefile`. For example,
+`make test` rebuilds required data and invokes the R tests; `make verify`
+also checks source style, rebuilds the model and renders the report.
+The lesson will explain these targets rather than assume they are standard
+R commands.
+
 ```sh
 make --version
 ```
@@ -115,6 +158,11 @@ then add the containing directory to `PATH`. Confirm `air --version`
 works in the same shell you use for Git and Make.
 
 ## Pandoc
+
+An R Markdown report combines explanatory text with code-generated output.
+Rendering executes its code and converts the result into an output such
+as HTML. Pandoc performs part of that document conversion; installing R
+packages alone may not provide it.
 
 Report rendering needs Pandoc. If Quarto or an IDE already supplies it,
 ensure R can find it:
@@ -147,6 +195,11 @@ docker run --rm hello-world
 ```
 
 ## OpenCode
+
+OpenCode is the coding-agent interface used for the exercises. It can
+invoke tools as well as return text, so we will inspect its permissions
+before delegating edits. Installing the client is separate from obtaining
+access to a model.
 
 ::: {.panel-tabset}
 ### macOS / Linux
@@ -244,12 +297,32 @@ chosen model provider are reachable.
 
 ## Clone the workshop repository
 
+The **prepared participant repository** contains the analytical project,
+history and exercise tools. It is separate from the repository containing
+this website. A **clone** creates a local checkout and its Git history.
+The `workshop-start` **tag** names the prepared starting snapshot; a tag is
+a reference to a version, not a request to update to whatever `main`
+happens to contain later.
+
+Replace the quoted value below with the URL supplied by the instructor.
+The final argument gives the local directory a consistent name:
+
 ```sh
-git clone --branch workshop-start <instructor-provided-repository-url> melb-pedestrian-forecasts
+WORKSHOP_URL="paste-the-instructor-provided-url-here"
+git clone --branch workshop-start "$WORKSHOP_URL" melb-pedestrian-forecasts
 cd melb-pedestrian-forecasts
 Rscript -e 'renv::restore(prompt = FALSE)'
 make verify
 ```
+
+`Rscript -e` runs the quoted R expression from the terminal. Restore may
+download or build packages; subsequent runs can reuse a package cache.
+Do not replace `renv.lock` with a new snapshot of your personal library.
+
+Cloning a tag may produce a message about a **detached HEAD**. Here that
+means the checkout is at the named snapshot rather than on a working
+branch; it is expected. The first editing exercise creates a branch
+before making changes. Do not make unrelated edits during setup.
 
 The instructor supplies the prepared repository URL before the workshop.
 The historical public repository may not yet contain this workshop's

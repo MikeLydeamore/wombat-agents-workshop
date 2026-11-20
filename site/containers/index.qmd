@@ -2,22 +2,91 @@
 title: "Reproduce outside your current session"
 ---
 
-**Live segment: 15 minutes, prepared demonstration.** Participants need not
-install or build a container during the session. First demonstrate a clean
-checkout; then use an image built and tested beforehand to illustrate the
-environment boundary.
+**Live segment: 15 minutes, prepared demonstration.** The instructor will
+show a fresh-checkout run and a prepared container. You do not need to
+install or build a container during the session. Follow the predictions
+and comparisons live; the recipe remains here for independent use later.
+
+By the end, you should be able to distinguish source versioning, dependency
+restoration and environment capture, and explain why “it ran successfully
+in my current R session” is not yet a reproducible handover.
+
+## The problem: your current session knows too much
+
+An interactive analysis can depend on things the repository does not
+contain: an object created an hour ago, a package installed globally, a
+downloaded CSV, or an untracked helper script. The code can appear complete
+because those dependencies are already available on your machine.
+
+An agent can accidentally deepen this problem by relying on files it
+finds in the working directory without checking how another analyst would
+obtain them. Repeating a command in that same directory may repeat the
+hidden dependency rather than test its absence.
+
+A **clean rerun** starts from an explicitly identified source version and
+reconstructs the required inputs and outputs without those incidental
+objects. Different levels of reconstruction answer different questions:
+
+| Mechanism | Records or reconstructs | Does not establish by itself |
+|---|---|---|
+| Git commit | Version-controlled source and committed inputs | Availability of ignored files or installed software |
+| Frozen data snapshot | The input observations used here | That those observations are complete or unbiased |
+| `renv.lock` and restore | Recorded R package versions | The host OS, system libraries or all external tools |
+| Scripted entry point | A repeatable sequence of commands | That the statistical design is appropriate |
+| Container recipe/image | A declared execution environment | That the recipe is fully archived, secure or analytically valid |
+
+### What does renv restore?
+
+An R **library** is a location containing installed packages. The project
+uses renv to manage a project library and a **lockfile** recording the
+chosen package versions. `renv::restore()` brings the library into line
+with the lockfile; `renv::snapshot()` updates the lockfile to reflect
+deliberate dependency choices. They operate in different directions:
+
+```text
+renv.lock  --restore-->  installed project library
+renv.lock  <--snapshot-- chosen project dependencies
+```
+
+When reproducing someone else's project, restore first. Do not snapshot
+your different local environment over their lockfile merely to remove a
+warning. The R version must also be installed, and non-R tools such as Air
+and Pandoc need their own provisioning.
 
 ## The clean-checkout test
 
-Commit the reviewed work first, then use a separate clone:
+### Worked example: reconstruct the committed project
+
+A **clone** creates another repository checkout with its own Git metadata.
+Unlike a worktree, it does not share the original repository's local
+configuration. Both still use the same host machine in this demonstration.
+
+Commit the reviewed work first. From the original example checkout, inspect
+the status and note the source commit and metrics:
 
 ```sh
+git status --short
 git rev-parse HEAD
+cat data/processed/metrics.json
+```
+
+Stop if the status shows unexplained changes. Then create a new sibling
+directory; do not reuse an existing output directory:
+
+```sh
 git clone --no-local . ../reproduce-demo
 cd ../reproduce-demo
+git rev-parse HEAD
 Rscript -e 'renv::restore(prompt = FALSE)'
 make verify
+cat data/processed/metrics.json
 ```
+
+Here `.` means the current repository, so this is a local clone rather
+than a download from GitHub. `--no-local` asks Git to use its normal
+transport instead of local file-copy/hardlink optimisations. It is not a
+security sandbox. The fresh directory is what removes accidental
+dependence on the original checkout's ignored outputs.
 
 Cloning copies committed history, not uncommitted edits or ignored
 artefacts. Confirm the new checkout's commit matches the intended source
@@ -25,14 +94,55 @@ commit and that the run regenerates data, metrics and the report. Compare
 reported quantities, not merely exit codes or HTML bytes; record numerical
 tolerances where relevant.
 
-For the demonstration, make a disposable demo clone's script depend on an
-untracked helper. Commit the script but omit the helper. The original run
-works, but a fresh clone fails: a successful local run is not evidence
-about the committed version.
+For the unchanged workshop baseline, the JSON should report Bourke Mall
+North MAPE of `15.6283`, 4,974 training rows and 627 holdout rows. For a
+changed analysis, compare against its reviewed source run rather than
+forcing it to match these baseline numbers. A successful command can
+still produce a different quantity.
+
+Byte-identical HTML is not our criterion: rendering tools may embed
+incidental information. Compare the quantities and conclusions the report
+communicates. For numerical procedures that vary across platforms, agree
+and justify a tolerance rather than silently ignoring differences.
 
 A new clone still shares the host's R installation, system libraries and
 possibly a package cache. It tests missing-file and session assumptions,
 not full environment isolation.
+
+### Live prediction: the missing helper
+
+The instructor will show a script that works in its original checkout but
+fails in a fresh clone. Before seeing the error, predict which files Git
+will bring across: a committed driver script, an untracked helper, and an
+ignored output.
+
+The committed driver arrives; the untracked helper and ignored output do
+not. A run that needs them must either include appropriate source inputs
+or provide a documented step that reconstructs them. Copying them across
+by hand may make the error disappear without fixing the handover.
+
+::: {.callout-note collapse="true"}
+## Instructor preparation: a minimal hidden-helper example
+
+Use a **separate disposable clone**, not the participant baseline. Create
+`local-helper.R` containing `report_label <- "demo"`. Create
+`scripts/check-local-helper.R` containing:
+
+```r
+source("local-helper.R")
+stopifnot(report_label == "demo")
+```
+
+Stage and commit only `scripts/check-local-helper.R`. Run it from the
+repository root with `Rscript scripts/check-local-helper.R`; it succeeds
+because the untracked helper is present. Point out the `??` status entry.
+
+Clone this demo into another new directory and run the same command there.
+It should fail because `local-helper.R` was never committed. Ask which
+change would make this a self-contained handover and which check might
+detect the omission earlier. Do not merge this fixture into the real
+workshop repository.
+:::
 
 ## Boundaries for agent execution
 
@@ -62,6 +172,18 @@ filesystem and process isolation, provided that you also control mounts,
 network access, credentials and access to the container runtime itself.
 
 ## Why containers belong in an *analytics* reproducibility story
+
+An **image** is a packaged filesystem and configuration from which
+containers are started. A **container** is a running instance of that
+image with its own writable layer. A **Dockerfile** is the recipe used to
+build the image. These are related, but they are not interchangeable:
+editing the recipe does not update an image already built from it.
+
+This packages a user-space environment, not an entire independent
+computer. A Linux container uses the kernel provided by its runtime's host
+(often a Linux virtual machine on macOS or Windows). Architecture, runtime
+configuration and host access still matter; “inside a container” is not a
+complete description of either reproducibility or security.
 
 Your forecast should be reproducible on your laptop today and on a server
 in two years. Packages drift, R versions move, system libraries change.
@@ -119,6 +241,9 @@ CMD ["sh", "-c", "make model test report"]
 
 Notes on the choices:
 
+- `FROM` selects the starting image. `RUN` executes build-time setup.
+  `COPY` includes files from the build directory. `CMD` specifies the
+  default command for a newly started container.
 - The tag documents the R version and the digest makes the base image
   immutable. Update the digest deliberately when refreshing the environment.
 - Copying `renv.lock` **before** the rest of the code means Docker's build
@@ -127,6 +252,11 @@ Notes on the choices:
 - `renv::restore()` installs the versions recorded in the lockfile. Build
   time and binary availability depend on the configured repository and
   platform; do not promise that every package will be available as a binary.
+
+The ordering also explains a common surprise: changing a dependency
+configuration file can trigger package restoration even when the model
+code has not changed. A build cache avoids repeated work for unchanged
+layers; it is not an independent verification of their scientific content.
 
 The computational container does not install the development formatter.
 Run `make verify` on the host or in CI; the container independently rebuilds
@@ -137,6 +267,22 @@ docker build -t melb-pedestrian .
 docker run --rm melb-pedestrian
 ```
 
+`docker build` reads the recipe and the current directory's build context;
+`-t` gives the resulting image a local name. `docker run` starts a new
+container from that image. `--rm` removes the container after it exits;
+it does not delete the named image.
+
+For a metrics comparison, the instructor can override the default command:
+
+```sh
+docker run --rm melb-pedestrian sh -c 'make model test report && cat data/processed/metrics.json'
+```
+
+The `&&` prints metrics only if the computational commands succeed. Compare
+the JSON with the host run. The tested workshop baseline produces matching
+values at the JSON's recorded precision; that is an observation about this
+case, not a promise of bitwise identity for every model and architecture.
+
 This runs the verification command entirely inside the disposable
 container. If an analysis must export an artefact, give it an explicit
 output directory and mount only that directory; a host mount deliberately
@@ -146,6 +292,19 @@ The same Dockerfile can also be used as an editor-based development
 environment. That integration is useful, but it is not required for the
 live workflow; the configuration is provided in
 [Further exercises](../optional/index.qmd#editor-based-development-containers).
+
+### What about data, randomness and external services?
+
+An environment recipe cannot freeze an API response fetched next year.
+That is why this exercise uses a committed snapshot rather than the live
+feed. Preserve input provenance, licences and retrieval details alongside
+the input version where relevant.
+
+For stochastic models, also record and control random seeds, and consider
+parallel random-number streams and hardware-dependent computation.
+Dates can depend on time zones and locales. External services can change
+or disappear. Reproducibility is an account of these dependencies, not
+one file format that removes all of them.
 
 ::: {.callout-note}
 ## Live demo (instructor)
@@ -180,3 +339,29 @@ and repositories where long-term reconstruction matters.
 The capstone now combines bounded changes, diff review, automated gates
 and a clean rerun. Successful execution is evidence of computational
 reproducibility, not a certificate of analytical validity.
+
+## Troubleshooting and transfer
+
+- **A fresh clone cannot find a helper or data product:** inspect how it
+  was created and whether it was tracked. Fix the source or the rebuild
+  procedure instead of adding an unexplained manual copy.
+- **The source hashes differ:** you are not comparing the same committed
+  version. Resolve that before interpreting a metrics difference.
+- **R packages restore but the report fails:** investigate non-R tools
+  and imports as well. In preparing this workshop, a container exposed
+  an undeclared `library(tidyverse)` that local rendering had masked.
+- **A container still runs old code:** check whether the image was rebuilt
+  from the intended clean checkout. Running it again does not refresh it.
+- **The runtime or network is unavailable:** follow the prepared
+  demonstration and record your own container check as not performed.
+  Do not present a recording as a run of your current changes.
+
+## Check your understanding
+
+Which failure would a fresh clone reveal that rerunning the same script
+in the original checkout might not? What does a lockfile leave unspecified?
+Why can a container reproduce the same wrong answer?
+
+For your own project, identify one generated file, one package dependency
+and one external input. Explain how a new analyst would reconstruct each
+without access to your current interactive session.
