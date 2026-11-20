@@ -1,0 +1,166 @@
+---
+title: "Capstone"
+---
+
+The capstone applies the full workflow to one stakeholder question. Two
+streams of work are specified, implemented in separate worktrees, reviewed
+before integration and then rerun in the recorded environment. Participants
+may work in pairs or manage the two streams in separate terminals.
+
+## The stakeholder question
+
+> We're considering opening late on Thursdays. What's the Thursday night
+> foot-traffic picture at our key locations, and can we trust the numbers?
+
+The question contains two distinct forms of analytical work. One stream
+constructs the requested measure; the other examines a known data-quality
+risk that affects its interpretation. Before either agent begins, each
+request is expressed as observable acceptance criteria.
+
+### Stream A — Thursday trading window
+
+Preserve a Thursday-late-trading count when the hourly feed is aggregated
+in `R/ingest.R`, with tests. The change must:
+
+- define the window and time zone explicitly;
+- preserve the existing train/holdout split;
+- include boundary cases in `tests/testthat/test-ingest.R`; and
+- make the full test suite pass before it is proposed for integration.
+
+### Stream B — sensor-dropout audit
+
+Create `notebooks/02_sensor_dropouts.Rmd` to quantify recent sensor-dropout
+days in the holdout window. The notebook must:
+
+- use the project's existing split and outage conventions;
+- report counts and denominators by sensor;
+- explain how zero and near-zero days are classified;
+- render without manual intervention; and
+- avoid changing the production model.
+
+The tasks mostly affect different files and can therefore be implemented
+concurrently. Their conclusions are nevertheless related: the late-trading
+measure is only informative if the relevant sensor observations are
+credible.
+
+::: {.callout-note}
+## Instructor note
+
+Ask participants why the late-trading measure belongs at the hourly
+ingestion stage rather than in the daily feature table. The distinction is
+an opportunity to show that an agent should challenge a task whose required
+information has already been discarded.
+:::
+
+## Isolate and run
+
+From the main checkout:
+
+```sh
+git worktree add ../wt-thursday -b feature-thursday-late
+git worktree add ../wt-dropouts -b audit-sensor-dropouts
+```
+
+Launch OpenCode in a separate terminal for each worktree. In both
+sessions, confirm that `AGENTS.md` loaded and that you are using the bounded
+permission configuration from the OpenCode chapter.
+
+In `../wt-thursday`:
+
+```text
+@explore Map the code and tests affected by the Stream A acceptance
+criteria. Identify existing functions to reuse and any ambiguity; do not
+edit files.
+```
+
+Then ask the primary agent to implement Stream A using the explorer's
+report, write failing tests first, run `make test`, inspect its own diff,
+and commit the result.
+
+At the same time, in `../wt-dropouts`:
+
+```text
+@explore Find the existing train/holdout and sensor-outage conventions
+needed for the Stream B acceptance criteria. Do not edit files.
+```
+
+Then ask the primary agent to implement Stream B, render the notebook,
+inspect its own diff, and commit the result.
+
+## Verify before integration
+
+In each worktree, ask for two checks with different roles:
+
+```text
+Use the verify-analytics-change skill to assess this branch against main.
+Do not edit anything. Tie evidence to every acceptance criterion.
+
+@stats-reviewer Review this branch against main. Focus on leakage, the
+holdout definition, outage handling and unsupported claims.
+```
+
+A reviewer report is evidence to evaluate, not an approval token. Resolve
+every material finding, rerun the checks, and keep the commands and results
+in the session record. If the branch has fixup commits, autosquash them on
+the feature branch before merging; do not rewrite `main`:
+
+```sh
+GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash main
+```
+
+## Integrate
+
+Back in the main checkout:
+
+```sh
+capstone_base=$(git rev-parse HEAD)
+git merge feature-thursday-late
+git merge audit-sensor-dropouts
+git log --oneline -6
+git diff "$capstone_base"..HEAD
+```
+
+Inspect the combined result. Filesystem isolation prevented the agents
+from overwriting one another, but only this integration review can reveal
+whether their assumptions and conclusions agree.
+
+Run the final computational gate:
+
+```sh
+make data && make model && make test
+Rscript -e "rmarkdown::render('notebooks/02_sensor_dropouts.Rmd', quiet = TRUE)"
+docker build -t melb-pedestrian .
+docker run --rm melb-pedestrian
+```
+
+Matching host and container results establish evidence of computational
+reproducibility. They do **not** by themselves establish that the outage
+definition, forecast model or business conclusion is valid. Answering the
+stakeholder requires both reproducible execution and a defensible review
+of the assumptions.
+
+Clean up after the branches have been integrated:
+
+```sh
+git worktree remove ../wt-thursday
+git worktree remove ../wt-dropouts
+```
+
+## What the workflow establishes
+
+| Practice | Open implementation | Evidence it produces |
+|----------|---------------------|----------------------|
+| Explicit specification | acceptance criteria + `AGENTS.md` | observable definition of done |
+| Parallel isolation | Git worktrees | separate filesystems and histories |
+| Bounded execution | OpenCode permissions + container | declared capability boundaries |
+| Deterministic diagnosis | tests + `git bisect run` | reproducible failure and cause |
+| Independent challenge | `@stats-reviewer` | findings separated from implementation |
+| Reusable verification | project skill | consistent evidence checklist |
+| Environment capture | renv + container | repeatable computational environment |
+
+The completed workflow provides an auditable account of the task, the two
+changes, the checks applied to them and the environment in which the result
+was reproduced. Its limitations are equally important: neither agreement
+between agents nor successful container execution is sufficient evidence
+that the final business interpretation is valid. That judgement remains an
+analytical responsibility.

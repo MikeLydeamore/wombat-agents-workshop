@@ -1,0 +1,61 @@
+---
+title: "Exploratory analysis — pedestrian sensor network"
+output: html_notebook
+---
+
+# EDA: Melbourne CBD pedestrian counts
+
+Initial look at the snapshot before the first baseline model.
+Snapshot covers eight sensors, hourly, from 2024-08-22.
+
+```{r}
+library(tidyverse)
+daily <- read_csv("../data/processed/daily_counts.csv", show_col_types = FALSE)
+summary(daily$pedestriancount)
+```
+
+## Weekly seasonality
+
+Retail (Bourke St Mall), commuter (Southern Cross) and nightlife
+(Chinatown) sensors have very different weekly shapes:
+
+```{r}
+named <- daily |>
+  mutate(sensor = case_when(
+    location_id == 1 ~ "Bourke St Mall (N)",
+    location_id == 9 ~ "Southern Cross",
+    location_id == 20 ~ "Chinatown",
+    .default = NA
+  )) |>
+  filter(!is.na(sensor)) |>
+  mutate(dow = wday(sensing_date, label = TRUE, week_start = 1, abbr = FALSE))
+
+named |>
+  group_by(sensor, dow) |>
+  summarise(mean_count = mean(pedestriancount), .groups = "drop") |>
+  ggplot(aes(dow, mean_count, colour = sensor, group = sensor)) +
+  geom_line() +
+  labs(x = NULL, y = "Mean daily count") +
+  theme_minimal()
+```
+
+## Seasonal pattern
+
+```{r}
+daily |>
+  filter(location_id == 1) |>
+  mutate(month = floor_date(sensing_date, "month")) |>
+  group_by(month) |>
+  summarise(mean_count = mean(pedestriancount)) |>
+  ggplot(aes(month, mean_count)) +
+  geom_line(colour = "#084469") +
+  labs(x = NULL, y = "Mean daily count", title = "Bourke St Mall (N)") +
+  theme_minimal()
+```
+
+## Known data quirks
+
+- Near-zero days are sensor dropouts, not empty streets.
+- DST transitions duplicate or drop an hour in April/October.
+- The live feed only keeps a rolling two-year window; this snapshot is
+  frozen so our numbers stay reproducible.

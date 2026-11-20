@@ -1,0 +1,48 @@
+---
+title: "Weekly Foot Traffic Report"
+subtitle: "Prepared by Wombat Analytics"
+params:
+  sensor_id: 1
+output:
+  html_document:
+    theme: cosmo
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE)
+library(tidyverse)
+source("../R/features.R")
+```
+
+```{r data}
+daily <- read_csv("../data/processed/daily_counts.csv", show_col_types = FALSE)
+
+locs <- read_csv("../data/raw/sensor_locations.csv", show_col_types = FALSE)
+sensor <- locs |>
+  filter(location_id == params$sensor_id) |>
+  pull(sensor_description)
+
+recent <- daily |>
+  filter(location_id == params$sensor_id) |>
+  slice_max(sensing_date, n = 84)
+```
+
+## `r sensor` — last 12 weeks
+
+Pedestrian counts for the 12 weeks to `r max(recent$sensing_date)`, with a
+7-day rolling average overlay.
+
+```{r plot, fig.width = 9, fig.height = 4}
+ggplot(recent, aes(x = sensing_date)) +
+  geom_col(aes(y = pedestriancount), fill = "#A7C6D1", alpha = 0.6) +
+  geom_smooth(aes(y = pedestriancount), se = FALSE, colour = "#084469") +
+  labs(x = NULL, y = "Daily pedestrian count",
+       caption = "Source: City of Melbourne Pedestrian Counting System (CC BY 4.0)") +
+  theme_minimal()
+```
+
+## Notes for stakeholders
+
+- Counts are raw sensor totals; sensor dropouts appear as near-zero days.
+- Forecasts referenced in the covering email are produced by
+  `make model` and stored in `data/processed/metrics.json`.

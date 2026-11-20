@@ -1,0 +1,255 @@
+---
+title: "Setup"
+---
+
+Please complete this page **before** the workshop. The manual instructions
+make each dependency visible and provide a reference if something fails on
+the day. A [setup script](#the-setup-script) is also provided for the
+mechanical checks.
+
+Budget roughly 30–45 minutes, most of it waiting for downloads.
+
+## Git
+
+Any reasonably modern version works (2.30+).
+
+::: {.panel-tabset}
+### macOS
+
+```sh
+git --version   # if missing, this prompts Xcode CLT install
+```
+
+### Windows
+
+Install [Git for Windows](https://gitforwindows.org/) (includes Git Bash,
+which we recommend for the shell parts of the workshop).
+
+### Linux
+
+```sh
+sudo apt install git    # Debian/Ubuntu
+```
+:::
+
+Then confirm your identity is configured (agents will commit as you):
+
+```sh
+git config --global user.name
+git config --global user.email
+```
+
+If either is empty:
+
+```sh
+git config --global user.name  "Your Name"
+git config --global user.email "you@example.com"
+```
+
+## R and renv
+
+We use **R 4.6.1**, matching the lockfile and container image. A later 4.6.x
+patch release should also work, but using the recorded version removes one
+source of variation. Check with:
+
+```sh
+Rscript --version
+```
+
+::: {.panel-tabset}
+### macOS
+
+Install R from [CRAN](https://cran.r-project.org/) (download and click),
+or with Homebrew: `brew install --cask r`.
+
+### Windows
+
+Install R from [CRAN](https://cran.r-project.org/). Also install
+[RTools](https://cran.r-project.org/bin/windows/Rtools/) if prompted —
+some packages compile from source.
+
+### Linux
+
+Use your distro's `r-base`, or better,
+[rig](https://github.com/r-lib/rig) to manage R versions.
+:::
+
+Then install or verify renv. It is an add-on package rather than part of R
+itself:
+
+```r
+# in an R console
+install.packages("renv")   # no-op if current
+renv::renv_version()
+```
+
+You do **not** need to restore anything yet — that happens inside the
+workshop repo.
+
+## Make
+
+```sh
+make --version
+```
+
+macOS/Linux: present or via Xcode CLT / package manager.
+Windows: use Git Bash + `choco install make`, or WSL (recommended).
+
+## A container runtime (light touch today)
+
+The container segment is concepts-plus-recipe, but we will open a
+containerised session once. Install **one** of:
+
+| Option | Notes |
+|--------|-------|
+| [OrbStack](https://orbstack.dev/) | macOS, fastest, free for personal use |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | All platforms |
+| [Podman](https://podman.io/) | Linux favourite, Docker-compatible CLI |
+| [Colima](https://github.com/abiosoft/colima) | macOS CLI-only |
+
+Verify:
+
+```sh
+docker version        # or: podman version
+docker run --rm hello-world
+```
+
+## OpenCode
+
+::: {.panel-tabset}
+### macOS / Linux
+
+```sh
+curl -fsSL https://opencode.ai/install | bash
+```
+
+(Or `brew install anomalyco/tap/opencode`.)
+
+### Windows
+
+```sh
+npm i -g opencode-ai@latest
+```
+
+or use WSL and follow the macOS/Linux steps.
+:::
+
+Verify:
+
+```sh
+opencode --version
+```
+
+## Model access
+
+OpenCode supports many model providers. ChatGPT and GitHub Copilot
+subscriptions can be connected directly; Anthropic currently requires API
+access. Provider policies change, so test the route you plan to use before
+the workshop.
+
+::: {.panel-tabset}
+### ChatGPT Plus / Pro
+
+1. In an OpenCode session, run:
+
+   ```
+   /connect
+   ```
+
+2. Select **OpenAI**, then choose the **ChatGPT Plus/Pro** auth method.
+3. Your browser opens; sign in and authorise.
+4. `/models` to pick a model. Done.
+
+### Anthropic API
+
+1. Create an API key in the Anthropic Console.
+2. Run `/connect`, select **Anthropic**, and enter the key when prompted.
+3. Use `/models` to pick a model.
+
+Claude Pro and Max consumer subscriptions are not API subscriptions and
+cannot currently be connected directly to OpenCode.
+
+### GitHub Copilot
+
+Run `/connect`, search for Copilot, and authorise via the device code at
+[github.com/login/device](https://github.com/login/device). Some models
+need a Copilot Pro+ plan.
+
+### API keys (alternative)
+
+If you prefer pay-per-token API access instead of your subscription,
+create a key and export it before launching OpenCode:
+
+```sh
+export ANTHROPIC_API_KEY="sk-ant-..."   # console.anthropic.com
+# or
+export OPENAI_API_KEY="sk-..."          # platform.openai.com/api-keys
+```
+
+### Local (Ollama) — demo option
+
+If you're on Apple Silicon and want to try fully-local models:
+
+1. Install [Ollama](https://ollama.com/download).
+2. Pull a coding model:
+
+```sh
+ollama pull qwen3-coder:30b
+```
+
+Local models are slower than hosted ones but keep code on your machine.
+We'll demo this segment live; you don't need it working beforehand.
+:::
+
+::: {.callout-important}
+## Check this before the day
+
+Authentication happens inside OpenCode on workshop machines — do one test
+connection beforehand so browser redirects, API access or organisational
+proxies do not surprise you on the day. Confirm `opencode.ai` and your
+chosen model provider are reachable.
+:::
+
+## Clone the workshop repository
+
+```sh
+git clone https://github.com/MikeLydeamore/melb-pedestrian-forecasts.git
+cd melb-pedestrian-forecasts
+
+make data     # aggregates the committed snapshot (~10s)
+make test     # expect: some tests FAIL
+```
+
+That failure at the end of `make test` is not a setup problem — the repository history contains an unnoticed mistake that we will find together in the first session.
+
+## Smoke test checklist
+
+Run these five commands from the repo directory; expected results in
+brackets:
+
+```sh
+git log --oneline | wc -l        # ~17
+make data                        # writes data/processed/daily_counts.csv
+Rscript -e 'packageVersion("dplyr")'   # prints a version, no error
+docker run --rm hello-world      # "Hello from Docker!"
+opencode --version               # prints a version
+```
+
+If all five pass you are ready. If one fails, revisit the matching
+section above.
+
+## The setup script
+
+If you would rather automate the mechanical parts, inspect
+[`setup.sh`](setup.sh) before running it. The script installs OpenCode,
+checks for R, Git, Docker and Ollama, and reports which items still require
+manual attention:
+
+```sh
+curl -fsSL https://mikelydeamore.github.io/wombat-agents-workshop/setup.sh | less
+# satisfied? then:
+bash setup.sh
+```
+
+It deliberately does **not** install R or a container runtime on its own;
+those are left for you to install deliberately.

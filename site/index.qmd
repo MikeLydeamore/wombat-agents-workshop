@@ -1,0 +1,65 @@
+# Preface {.unnumbered}
+
+You are part of the analytics team at **Wombat Analytics**, a fictional
+Melbourne consultancy. A retail and hospitality client requires reliable
+foot-traffic forecasts for its CBD locations. The client also expects every
+reported number to be reproducible, both next week and in twelve months.
+
+Coding agents may substantially reduce the time required for routine
+analytical work. The practical challenge is to retain the safeguards that
+make an analysis credible when several agents can inspect files, run
+commands and propose changes concurrently. This workshop develops a
+workflow around four linked practices: separating concurrent work, limiting
+the available capabilities, reviewing changes independently and recording
+the computational environment.
+
+In this setting, reproducibility means more than rerunning the final script.
+Another analyst should be able to reconstruct what an agent was asked to
+do, what it changed, which tools it used, how its work was checked and why
+the result was accepted. We will distinguish three related goals:
+
+- **reproducibility** — can we obtain the same result again?
+- **validity** — is the result statistically and substantively defensible?
+- **auditability** — can we reconstruct the work and the evidence supporting it?
+
+## Why OpenCode {.unnumbered}
+
+The exercises use [OpenCode](https://opencode.ai), an open-source and
+model-provider-neutral coding agent. Its permissions, agent definitions and
+skills are configured through inspectable files, allowing the configuration
+to be reviewed with the analysis. Although the commands are specific to
+OpenCode, the underlying questions—what context to provide, what actions to
+allow and what evidence to require—apply more broadly.
+
+## By the end {.unnumbered}
+
+You will be able to:
+
+- run several coding agents in parallel without them interfering with each other, using git worktrees;
+- find and fix a hidden regression with `git bisect run`;
+- configure agent permissions for a bounded analytical task;
+- independently review an agent's changes against explicit acceptance criteria; and
+- explain what a lockfile and a container do, and do not, establish about reproducibility.
+
+## The scenario {.unnumbered}
+
+Our working repository is [`melb-pedestrian-forecasts`](https://github.com/MikeLydeamore/melb-pedestrian-forecasts): an R project that ingests the [City of Melbourne Pedestrian Counting System](https://data.melbourne.vic.gov.au/explore/dataset/pedestrian-counting-system-monthly-counts-per-hour/information/) (CC BY 4.0), engineers features, fits forecast models, and renders a weekly foot traffic report.
+
+The repo has ~20 commits of realistic history — including some mistakes nobody has noticed yet. You'll find them.
+
+## The three hours {.unnumbered}
+
+| Time | Segment | Format |
+|------|---------|--------|
+| 0:00–0:15 | Framing: reproducibility, validity, auditability, threat boundaries | Everyone |
+| 0:15–0:35 | Repository context: `AGENTS.md`, acceptance criteria and tests | Hands-on |
+| 0:35–1:05 | Worktrees, parallel agents and task boundaries | Hands-on |
+| 1:05–1:20 | Scripted regression diagnosis with `git bisect run` | Hands-on |
+| 1:20–1:35 | Break + hosted-versus-local model demo | Instructor |
+| 1:35–2:00 | Permissions, containment and reproducible environments | Walkthrough |
+| 2:00–2:30 | OpenCode agents, independent review and reusable skills | Hands-on |
+| 2:30–3:00 | Parallel capstone: integrate, verify and reproduce | Everyone |
+
+## Before you arrive {.unnumbered}
+
+Complete the [Setup](setup/index.qmd) page **before** the workshop. It is deliberately written as manual instructions rather than just a script — if you can follow it, you have all the skills needed on the day. A setup script exists as a convenience, not a substitute.

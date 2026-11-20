@@ -1,0 +1,9 @@
+location_id,sensor_name,sensor_description,installation_date,latitude,longitude
+5,PriNW_T,Princes Bridge,2009-03-26,-37.81874249,144.96787656
+9,Col700_T,Southern Cross Station,2009-03-23,-37.81982992,144.95102555
+20,LtB170_T,Chinatown-Lt Bourke St (South),2013-09-06,-37.81172914,144.9682466
+35,SouthB_T,Southbank Promenade,2016-04-11,-37.82018685,144.96508508
+1,Bou292_T,Bourke Street Mall (North),2009-03-24,-37.81349441,144.96515323
+6,FliS_T,Flinders Underpass - Myki Barriers,2009-03-25,-37.81907439,144.96557866
+31,Lyg161_T,Lygon St (West),2013-10-10,-37.80169681,144.96658911
+2,Bou283_T,Bourke Street Mall (South),2009-03-30,-37.81380668,144.96516718

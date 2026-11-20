@@ -1,0 +1,20 @@
+Package: wombat.pedestrian.forecasts
+Type: Project
+Title: Melbourne CBD Pedestrian Forecasts
+Version: 0.1.0
+Authors@R: person("Wombat", "Analytics", email = "analytics@wombatanalytics.example")
+Description: Foot-traffic forecasting for Melbourne CBD retail and
+    hospitality stakeholders, built on the City of Melbourne
+    Pedestrian Counting System (CC BY 4.0).
+License: CC BY 4.0 (data); MIT (code)
+Encoding: UTF-8
+Imports:
+    dplyr,
+    ggplot2,
+    lubridate,
+    readr,
+    rmarkdown,
+    tibble
+Suggests:
+    testthat
+Config/testthat/edition: 3

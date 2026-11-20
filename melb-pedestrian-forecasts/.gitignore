@@ -1,0 +1,8 @@
+.Rproj.user
+.Rhistory
+.RData
+data/processed/
+*.html
+renv/library/
+renv/staging/
+_site/

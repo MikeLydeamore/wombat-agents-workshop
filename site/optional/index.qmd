@@ -1,0 +1,180 @@
+---
+title: "Further exercises"
+---
+
+The main workshop is designed to form one continuous workflow, from
+specifying parallel tasks through to reviewing and reproducing their
+combined result. The exercises in this chapter extend individual techniques
+but are not required for the capstone. They are collected here so that the
+live session does not repeatedly move between core material and optional
+detail.
+
+## A bare-repository layout
+
+A conventional clone contains both the Git object database and one working
+checkout. When worktrees become the normal unit of work, some teams instead
+use a bare clone as a shared store and create every checkout separately.
+This makes the distinction between repository history and working
+directories particularly clear.
+
+Run the following in a temporary parent directory, rather than inside the
+workshop repository:
+
+```sh
+git clone --bare melb-pedestrian-forecasts melb.git
+git clone melb.git main-checkout
+
+git -C main-checkout worktree add ../agent-a -b agent-a-task
+git -C main-checkout worktree add ../agent-b -b agent-b-task
+git -C main-checkout worktree list
+```
+
+The resulting layout is:
+
+```text
+main-checkout/   agent-a/   agent-b/   melb.git/
+```
+
+This pattern is useful when many short-lived agent tasks are expected. It
+is not necessary for ordinary use, and a standard clone with additional
+worktrees behaves in the same way for the purposes of this workshop.
+
+## Recovering a commit with the reflog
+
+Before allowing an agent to create or reorganise commits, it is useful to
+understand Git's local recovery record. The reflog records changes to the
+position of `HEAD`, including commits that are no longer named by a branch.
+
+::: {.callout-warning}
+The exercise deliberately performs a hard reset on a temporary branch.
+Check that the branch name is `reflog-demo` and that the working tree is
+clean before continuing.
+:::
+
+```sh
+git switch -c reflog-demo
+echo "temp" > temp.txt
+git add temp.txt
+git commit -m "Add temporary file"
+
+git reset --hard HEAD~1
+git reflog -3
+git reset --hard HEAD@{1}
+
+git switch main
+git branch -D reflog-demo
+```
+
+The exercise demonstrates recovery from a moved branch pointer. It should
+not be interpreted as a substitute for reviewing destructive commands or
+maintaining remote backups.
+
+## Reusing conflict resolutions with `rerere`
+
+`rerere`—reuse recorded resolution—records how a conflict was resolved and
+can apply the same resolution when Git encounters that conflict again.
+This is useful when several branches are rebased across the same change.
+
+Enable it once:
+
+```sh
+git config --global rerere.enabled true
+```
+
+The workshop repository includes two branches that edit the same region of
+`R/features.R`:
+
+```sh
+git switch main
+git merge feature-holiday-effects
+git merge fix-date-parsing
+```
+
+Resolve the conflict so that both the holiday indicator and strict date
+parser remain, then record the merge:
+
+```sh
+git add R/features.R
+git status
+git commit
+```
+
+To observe reuse, return to the starting point and repeat the merges:
+
+```sh
+git reset --hard HEAD~2
+git merge feature-holiday-effects
+git merge fix-date-parsing
+git commit
+```
+
+Git can replay a recorded textual resolution. The result should still be
+reviewed because a previously appropriate resolution may no longer be
+semantically correct.
+
+## Cleaning a branch with fixup commits
+
+Agent sessions often produce a correct final state through several small
+corrections. Fixup commits preserve those corrections during development
+while allowing them to be folded into the relevant commit before review.
+
+Create a small correction:
+
+```sh
+Rscript -e "x <- readLines('README.md'); writeLines(sub('Wombat Analytics', 'Wombat Analytix', x), 'README.md')"
+git commit -a --fixup=HEAD
+git log --oneline -3
+```
+
+Then autosquash the marked commit:
+
+```sh
+GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash HEAD~4
+git log --oneline -4
+```
+
+Perform this cleanup on the task branch before it is merged. Rewriting a
+shared branch after integration makes the audit trail harder, rather than
+easier, to follow.
+
+## Editor-based development containers
+
+The Dockerfile used in the containment chapter can also define an editor's
+development environment. Create `.devcontainer/devcontainer.json`:
+
+```json
+{
+  "name": "melb-pedestrian",
+  "build": { "dockerfile": "../Dockerfile" }
+}
+```
+
+In VS Code, install the **Dev Containers** extension and select **Dev
+Containers: Reopen in Container**. Extensions can be declared through a
+`customizations` block:
+
+```json
+{
+  "name": "melb-pedestrian",
+  "build": { "dockerfile": "../Dockerfile" },
+  "customizations": {
+    "vscode": {
+      "extensions": ["eamodio.gitlens", "quarto.quarto"]
+    }
+  }
+}
+```
+
+Positron also supports development containers, although the supported
+configuration should be checked against the version installed for the
+workshop. The important point is not the editor-specific JSON. It is that
+the analyst, language server and coding agent can share the same declared
+environment rather than relying on different host installations.
+
+## A final comparison
+
+These techniques improve the mechanics of concurrent analytical work:
+they make checkouts easier to organise, commits easier to recover and
+histories easier to review. They remain supporting practices. The stronger
+claim—that an analytical result is trustworthy—still depends on the tests,
+assumptions and review evidence developed in the main workshop.

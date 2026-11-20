@@ -1,0 +1,57 @@
+project:
+  type: book
+  output-dir: _site
+
+book:
+  title: "Wombat Agents Workshop"
+  subtitle: "Modern reproducibility practices for agentic analytics"
+  author:
+    - name: "Michael Lydeamore"
+      url: https://michaellydeamore.com
+  date: today
+  search: true
+  repo-url: https://github.com/MikeLydeamore/wombat-agents-workshop
+  repo-actions: [source]
+  navbar:
+    background: primary
+    foreground: secondary
+    title: "Wombat Agents Workshop"
+    left:
+      - text: "Home"
+        href: index.qmd
+      - text: "Setup"
+        href: setup/index.qmd
+      - text: "Capstone"
+        href: capstone/index.qmd
+    right:
+      - icon: github
+        href: https://github.com/MikeLydeamore
+  sidebar:
+    style: docked
+    background: primary
+    foreground: secondary
+    border: false
+  page-footer:
+    left: |
+      <b>Wombat Agents Workshop</b><br>
+      © Copyright 2026 Michael Lydeamore
+    right: |
+      <i class="bi bi-github"></i> <a href="https://github.com/MikeLydeamore">MikeLydeamore</a><br>
+      <i class="bi bi-envelope"></i> <a href="mailto:michael.lydeamore@monash.edu">michael.lydeamore@monash.edu</a><br>
+      <i class="bi bi-geo-alt-fill"> </i>Clayton, VIC, Australia
+    border: true
+    background: primary
+  page-navigation: true
+  chapters:
+    - index.qmd
+    - setup/index.qmd
+    - git-worktrees/index.qmd
+    - containers/index.qmd
+    - opencode/index.qmd
+    - capstone/index.qmd
+    - optional/index.qmd
+
+format:
+  html:
+    theme: custom.scss
+    toc: true

@@ -1,0 +1,143 @@
+---
+title: "Containment and reproducibility"
+---
+
+Requiring approval for every command limits the value of an autonomous
+workflow. Giving an agent unrestricted access to a laptop creates a
+different problem: a mistaken command may affect files, credentials or
+services beyond the intended task. Unrestricted execution is sometimes
+described informally as **YOLO mode**, but that label tends to obscure the
+different controls involved and the consequences each one limits.
+
+The relevant question is therefore not simply whether an agent is trusted.
+It is which consequences remain possible if the agent, its instructions or
+one of its tools behaves unexpectedly. No single setting answers that
+question. Agent workloads cross several boundaries:
+
+| Control | Question it answers |
+|---------|---------------------|
+| Tool permissions | Which actions may run without approval? |
+| Workspace isolation | Which files can the process reach? |
+| Process isolation | What can a command affect on the host? |
+| Network and credentials | Which external systems can it reach or change? |
+| Review gates | What evidence is required before accepting the result? |
+
+OpenCode permissions address the first boundary. A worktree separates
+concurrent edits but is not a security sandbox. A container strengthens
+filesystem and process isolation, provided that you also control mounts,
+network access, credentials and access to the container runtime itself.
+
+## Why containers belong in an *analytics* reproducibility story
+
+Your forecast should be reproducible on your laptop today and on a server
+in two years. Packages drift, R versions move, system libraries change.
+A container definition records three important layers:
+
+- **OS + system libraries** (base image)
+- **language + packages** (`renv.lock`)
+- **your code** (the copied source, identified by its git commit)
+
+The workshop repository already records the second layer through
+`renv.lock`. The container recipe below records the operating environment
+and source snapshot. Randomness, locale, time zone, external services and
+mutable input data still require separate consideration.
+
+::: {.callout-note}
+## What a repeated result establishes
+
+Agreement between a host run and a container run supports a claim of
+computational reproducibility. It does not show that the model is
+appropriate, the inputs are unbiased or the reported quantity answers the
+stakeholder's question. Those claims depend on the analytical design and
+review evidence.
+:::
+
+## The recipe: rocker + renv
+
+The workshop repository includes the following Dockerfile. Its ordering is
+deliberate: the relatively stable dependency files are copied before the
+source code so that they can be cached separately.
+
+```dockerfile
+FROM rocker/r-ver:4.6.1@sha256:bafb3b9a72791eeeb810f0bc0472e74c7f4939b20b46c96cb7ebc6838b6a25ef
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        cmake curl libuv1-dev libx11-dev pandoc \
+    && rm -rf /var/lib/apt/lists/*
+
+# renv bootstraps the locked project library
+RUN R -e "install.packages('renv', repos = 'https://cloud.r-project.org')"
+
+WORKDIR /work
+COPY renv.lock renv.lock
+COPY .Rprofile DESCRIPTION ./
+COPY renv/activate.R renv/activate.R
+COPY renv/settings.json renv/settings.json
+
+# Restore exactly the locked package versions (cached unless lockfile changes)
+RUN R -e "renv::restore(prompt = FALSE)"
+
+COPY . .
+
+CMD ["make", "test"]
+```
+
+Notes on the choices:
+
+- The tag documents the R version and the digest makes the base image
+  immutable. Update the digest deliberately when refreshing the environment.
+- Copying `renv.lock` **before** the rest of the code means Docker's build
+  cache skips package installation when only your code changes. This can
+  reduce repeat builds from minutes to seconds.
+- `renv::restore()` installs the versions recorded in the lockfile. Build
+  time and binary availability depend on the configured repository and
+  platform; do not promise that every package will be available as a binary.
+
+Run it:
+
+```sh
+docker build -t melb-pedestrian .
+docker run --rm melb-pedestrian
+```
+
+This runs the verification command entirely inside the disposable
+container. If an analysis must export an artefact, give it an explicit
+output directory and mount only that directory; a host mount deliberately
+increases the set of host files that the container can affect.
+
+The same Dockerfile can also be used as an editor-based development
+environment. That integration is useful, but it is not required for the
+live workflow; the configuration is provided in
+[Further exercises](../optional/index.qmd#editor-based-development-containers).
+
+::: {.callout-note}
+## Live demo (instructor)
+
+We'll start the containerised repo without host mounts or credentials,
+break something inside it, delete the container, and rebuild it from
+scratch. Then we will identify which guarantees disappear when a host
+directory, network access or credentials are added.
+:::
+
+## Practical implications for agent workloads
+
+1. Mount only the directories required for the task. A home directory, SSH
+   key or `.env` file materially changes the boundary.
+2. Supply secrets at runtime rather than copying them into an image. Their
+   presence should be limited to tasks that genuinely require them.
+3. Treat the container as disposable and persist only named inputs and
+   outputs.
+4. Record the base-image digest, R version and package lockfile. A floating
+   tag weakens the claim that the same environment can be reconstructed.
+5. Avoid mounting the Docker socket. Access to the socket effectively
+   grants control of the host container runtime.
+
+## How the controls fit together
+
+Containerisation provides a stronger execution boundary, at the cost of
+additional setup and build time. OpenCode permissions complement that
+boundary by determining which capabilities an agent may request during an
+interactive task. The next chapter brings those controls together with
+project instructions, specialised agents and reusable verification
+procedures.

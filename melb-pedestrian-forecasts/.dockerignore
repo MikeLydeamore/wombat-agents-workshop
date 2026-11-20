@@ -1,0 +1,9 @@
+.git
+.Rproj.user
+.Rhistory
+.RData
+data/processed
+renv/library
+renv/staging
+reports/*.html
+notebooks/*.html

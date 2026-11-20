@@ -1,0 +1,58 @@
+# AGENTS.md
+
+Instructions for AI coding agents (and humans) working in this repo.
+
+## Project
+
+Foot-traffic forecasting for Melbourne CBD sensors, built on the City of
+Melbourne Pedestrian Counting System. The client is a retail/hospitality
+stakeholder group; all numbers we publish must be reproducible from this
+repository.
+
+## Commands
+
+- `make data` — regenerate `data/processed/daily_counts.csv` from the
+  committed snapshot
+- `make model` — fit baseline and write `data/processed/metrics.json`
+- `make test` — run the full test suite (`testthat`)
+- `make report` — render `reports/weekly_report.Rmd`
+
+## Conventions
+
+- Tidyverse style throughout (`dplyr`, `readr`, `lubridate`, `ggplot2`);
+  follow the [tidyverse style guide](https://style.tidyverse.org/) and the
+  native pipe `|>`.
+- Functions live in `R/`, one concern per file. Feature engineering never
+  fits models; models never touch raw hourly data.
+- Every bug fix ships with a failing test written first.
+- Before implementation, restate the task as observable acceptance criteria.
+- Verification reports must distinguish computational reproducibility from
+  statistical validity and identify any checks that were not performed.
+- Commit messages: imperative mood, under 72 characters.
+- Never edit files under `data/raw/` — they are a frozen snapshot.
+  Regenerate processed data instead.
+- Do not add new dependencies without updating `renv.lock` via
+  `renv::snapshot()`.
+
+## Environment
+
+R (version pinned by `renv.lock`). After cloning run:
+
+```r
+renv::restore()
+```
+
+## Known data quirks
+
+- Sensor outages appear as zero-count days.
+- AEST/AEDT transitions (April/October) duplicate or drop an hour.
+- Sensors came online at different dates; treat early rows per-sensor
+  accordingly.
+
+## Things agents should not do
+
+- Do not "clean up" `data/raw/`.
+- Do not change the train/holdout split without flagging that every
+  published number becomes non-comparable.
+- Do not bump package versions opportunistically; lockfile changes are
+  deliberate acts.
