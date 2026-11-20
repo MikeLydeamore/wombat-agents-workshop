@@ -9,7 +9,10 @@ Initial look at the snapshot before the first baseline model.
 Snapshot covers eight sensors, hourly, from 2024-08-22.
 
 ```{r}
-library(tidyverse)
+library(dplyr)
+library(ggplot2)
+library(lubridate)
+library(readr)
 daily <- read_csv("../data/processed/daily_counts.csv", show_col_types = FALSE)
 summary(daily$pedestriancount)
 ```

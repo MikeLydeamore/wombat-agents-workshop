@@ -11,6 +11,11 @@ quarto preview site
 Render with `quarto render site`. Generated output and local R libraries
 are ignored.
 
+After committing source changes, run `python3 tools/test_quality_gates.py`
+to smoke-test the staged-snapshot hook and review fixture in a disposable
+participant repository. This instructor check requires Python, Git, R and
+Air, but does not install R packages or alter the development repository.
+
 ## Checkpoints and repositories
 
 The original materials are committed as `14babce` and tagged

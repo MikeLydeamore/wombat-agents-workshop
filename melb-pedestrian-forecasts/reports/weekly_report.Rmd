@@ -10,7 +10,9 @@ output:
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(echo = FALSE, message = FALSE)
-library(tidyverse)
+library(dplyr)
+library(ggplot2)
+library(readr)
 source("../R/features.R")
 ```
 
