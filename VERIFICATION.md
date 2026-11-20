@@ -1,0 +1,67 @@
+# Redesign verification
+
+The executable example was checked from outer source commit `63e5cdf`.
+Subsequent edits add teaching notes and this verification record, not
+changes to the computational pipeline.
+
+## Completed checks
+
+- `quarto render site`: all ten chapters rendered successfully.
+- Local HTML links and fragment targets: checked across all ten pages.
+- `python3 tools/test_quality_gates.py`: passed in a disposable participant
+  repository, including:
+  - clean staged snapshot;
+  - formatting rejection;
+  - formatted working copy still rejected when the index is unformatted;
+  - successful restaging;
+  - frozen-input and oversized-file rejection;
+  - native-pipe policy;
+  - review fixture scope and refusal to overwrite a dirty tree.
+- `tools/prepare_workshop.sh`: produced a standalone repository with
+  `main`, `workshop-start`, `renv-pinned` and historical exercise branches;
+  the existing nested Git history was not changed.
+- Fresh participant repository:
+  `renv::restore(prompt = FALSE)` and `renv::status()` completed with the
+  library synchronized and no consistency issues.
+- Fresh participant `make verify`: formatting, parsing/pipes, data/model
+  rebuilding, nine test assertions and report rendering passed.
+- The existing EDA notebook also rendered non-interactively with its
+  explicit package imports.
+- Full review-fixture rehearsal: planted model change failed the existing
+  accuracy guard (19.0% versus the 17% threshold); retaining only the
+  intended MAPE unit test and formatting it yielded ten passing assertions.
+- Shell syntax checks and `git diff --check`: passed.
+
+Host metrics (the JSON's recorded precision):
+
+| Quantity | Value |
+|---|---:|
+| Bourke Mall North MAPE (%) | 15.6283 |
+| Southbank MAPE (%) | 39.9879 |
+| Lygon MAPE (%) | 37.1865 |
+| Training rows | 4974 |
+| Holdout rows | 627 |
+
+## Container check
+
+The first container run exposed an undeclared `library(tidyverse)` in the
+report. It was replaced with imports of the specific already-locked
+packages, as was the same import in the existing EDA notebook. No package
+versions or frozen inputs were changed.
+
+The corrected clean-checkout container build and computational rerun are
+being checked separately from the host gates.
+
+## Limits
+
+- Hosted GitHub Actions has not been run: nothing has been published.
+  Required-status and approval rules must be configured on the chosen host.
+- The interactive OpenCode exercise and 45-minute capstone have not been
+  rehearsed with a class. Model latency and participant experience need
+  instructor judgement.
+- Windows/Linux host setup has not been exercised here.
+- The report's existing “7-day rolling average” wording does not match
+  `geom_smooth()`. This is explicitly identified in the baseline chapter
+  as an opening analytical-review example, not silently accepted as valid.
+- Passing checks do not validate forecast specifications, accuracy
+  thresholds, dropout assumptions or business conclusions.

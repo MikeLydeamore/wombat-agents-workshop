@@ -28,6 +28,17 @@ scripted entry points in `Makefile`, and the train/holdout definition.
 Notice that generated data are ignored by Git: a clean Git status does
 not mean there are no local files influencing a run.
 
+::: {.callout-note}
+## A passing baseline is not a validated report
+
+The sample report says “7-day rolling average”, but its plotting code uses
+`geom_smooth()` rather than calculating a seven-day rolling mean. This
+existing reporting defect is deliberately retained for the opening
+discussion. Record it as a validity finding: none of the current executable
+checks tests that claim. Do not silently expand the small MAPE-test task
+to repair it.
+:::
+
 ## Instructions are not checks
 
 Pick three requirements from `AGENTS.md`. For each, identify whether it is:
