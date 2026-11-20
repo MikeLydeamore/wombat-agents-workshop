@@ -1,0 +1,76 @@
+---
+title: "Git as the review boundary"
+---
+
+**Live exercise: 25 minutes.** The goal is not to memorise Git commands.
+It is to accept exactly the change you intended, with evidence.
+
+## Inspect an apparently successful change
+
+Start with a clean working tree. The fixture refuses to run otherwise:
+
+```sh
+git switch -c practice-mape-test
+Rscript scripts/seed-review.R
+git status --short
+git diff --stat
+git diff
+```
+
+The fixture simulates an agent responding to the MAPE-test request. It adds
+a useful test, but also makes unrelated production and documentation edits.
+Do not ask another agent to accept or repair the whole diff without first
+forming your own view.
+
+Work in pairs:
+
+- Which changes are needed for the acceptance criteria?
+- Does the new test independently calculate the expected result?
+- Has the agent changed the model, metric or acceptance threshold?
+- Which problems would formatting catch? Which require tests or judgement?
+
+Run `make test` and compare the failure with the baseline. A failure is
+useful evidence, but passing tests would not make unrelated edits acceptable.
+
+## Keep only the intended change
+
+Manually remove the unrelated production and README edits after inspecting
+them. Format the test, then stage it deliberately:
+
+```sh
+make format
+git add -p
+git status --short
+git diff --cached --stat
+git diff --cached
+```
+
+`git diff` shows unstaged tracked changes; `git diff --cached` shows what
+the next commit will contain. New untracked files do not appear in either
+diff until staged. To include a new file in patch staging, first use
+`git add -N path/to/file`; or stage that specific file and inspect it.
+
+If you stage too much, `git restore --staged path/to/file` removes it from
+the index without discarding its working copy.
+
+::: {.callout-important}
+Do not use `git add .` as a substitute for deciding what belongs in a commit.
+Do not discard an unfamiliar change until you know whose work it is.
+:::
+
+## Verify and commit
+
+```sh
+make verify
+git diff --cached --check
+git commit -m "Test zero-count handling and percentage units in MAPE"
+git show --stat HEAD
+git status --short
+```
+
+The fixture's three files were already tracked, so selective staging can
+separate their changes. In real work, also inspect untracked files and
+generated outputs. A focused commit makes review, diagnosis and a later
+`git revert` easier; it does not prove the analysis is correct.
+
+The next chapter automates some of the checks you just performed.

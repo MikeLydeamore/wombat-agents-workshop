@@ -7,6 +7,11 @@ streams of work are specified, implemented in separate worktrees, reviewed
 before integration and then rerun in the recorded environment. Participants
 may work in pairs or manage the two streams in separate terminals.
 
+**Live exercise: 45 minutes.** Budget 5 minutes to specify, 15 to
+implement, 10 to review, 5 to integrate and 10 for the clean rerun.
+If modelling or rendering is slow, reduce implementation scope rather
+than skipping verification. Container builds are not on the critical path.
+
 ## The stakeholder question
 
 > We're considering opening late on Thursdays. What's the Thursday night
@@ -25,7 +30,7 @@ in `R/ingest.R`, with tests. The change must:
 - define the window and time zone explicitly;
 - preserve the existing train/holdout split;
 - include boundary cases in `tests/testthat/test-ingest.R`; and
-- make the full test suite pass before it is proposed for integration.
+- make `make verify` pass before it is proposed for integration.
 
 ### Stream B — sensor-dropout audit
 
@@ -37,6 +42,17 @@ days in the holdout window. The notebook must:
 - explain how zero and near-zero days are classified;
 - render without manual intervention; and
 - avoid changing the production model.
+
+Agree a precise window before implementation (for example, hourly bins
+starting at 18:00 through 22:00, Melbourne local time). Do not assume the
+hourly feed uses UTC. Preserve existing daily totals and explicitly retain
+the new measure through the ingestion output-column selection.
+
+For Stream B, distinguish the production accuracy exclusion (daily count
+at or below 1,000) from any broader data-quality definition. Report missing
+sensor-days separately from observed zeros; an absent row is not an
+observed zero. State the expected sensor-day denominator and any deployment
+assumptions. Do not silently “fix” conventions while auditing them.
 
 The tasks mostly affect different files and can therefore be implemented
 concurrently. Their conclusions are nevertheless related: the late-trading
@@ -54,18 +70,23 @@ information has already been discarded.
 
 ## Isolate and run
 
-From the main checkout:
+Use the worktrees created in the delegation segment. If they do not yet
+exist, create them from a clean `main` checkout:
 
 ```sh
-git worktree add ../wt-thursday -b feature-thursday-late
-git worktree add ../wt-dropouts -b audit-sensor-dropouts
+git worktree add ../task-thursday -b feature-thursday-late
+git worktree add ../task-dropouts -b audit-sensor-dropouts
 ```
 
 Launch OpenCode in a separate terminal for each worktree. In both
 sessions, confirm that `AGENTS.md` loaded and that you are using the bounded
 permission configuration from the OpenCode chapter.
 
-In `../wt-thursday`:
+Restore the recorded R library in each worktree and confirm the hook is
+enabled. Copy `evidence/TEMPLATE.md` to a task-specific record and write
+the acceptance criteria and baseline commit.
+
+In `../task-thursday` (exploration is optional):
 
 ```text
 @explore Map the code and tests affected by the Stream A acceptance
@@ -74,22 +95,27 @@ edit files.
 ```
 
 Then ask the primary agent to implement Stream A using the explorer's
-report, write failing tests first, run `make test`, inspect its own diff,
-and commit the result.
+report, write failing tests first, run `make verify`, and report its own
+diff and evidence. Inspect and selectively stage the change yourself
+before authorising the commit.
 
-At the same time, in `../wt-dropouts`:
+At the same time, in `../task-dropouts`:
 
 ```text
 @explore Find the existing train/holdout and sensor-outage conventions
 needed for the Stream B acceptance criteria. Do not edit files.
 ```
 
-Then ask the primary agent to implement Stream B, render the notebook,
-inspect its own diff, and commit the result.
+Then ask the primary agent to implement Stream B, render the notebook
+and run `make verify`. Add the new notebook's non-interactive render
+command to the `verify` target, so CI and the clean rerun check it too.
+Inspect and selectively stage the change before authorising the commit.
 
 ## Verify before integration
 
-In each worktree, ask for two checks with different roles:
+In each worktree, inspect `git diff main...HEAD` and ask for a separate
+analytical review. The reusable skill is an optional checklist, not a
+second mandatory agent approval:
 
 ```text
 Use the verify-analytics-change skill to assess this branch against main.
@@ -100,13 +126,18 @@ holdout definition, outage handling and unsupported claims.
 ```
 
 A reviewer report is evidence to evaluate, not an approval token. Resolve
-every material finding, rerun the checks, and keep the commands and results
-in the session record. If the branch has fixup commits, autosquash them on
-the feature branch before merging; do not rewrite `main`:
+every material finding, rerun the checks, and keep commands and observed
+results in the evidence record. Explicitly inspect tests, the Makefile and
+any dependency changes for weakened checks.
 
 ```sh
-GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash main
+git status --short
+git diff --cached
+make verify
 ```
+
+History cleanup and autosquashing are optional extensions, not required
+for acceptance. Do not rewrite shared history.
 
 ## Integrate
 
@@ -124,26 +155,41 @@ Inspect the combined result. Filesystem isolation prevented the agents
 from overwriting one another, but only this integration review can reveal
 whether their assumptions and conclusions agree.
 
-Run the final computational gate:
+Run the combined gate, commit any integration corrections and evidence,
+and confirm a clean working tree. Then rerun from a fresh clone:
 
 ```sh
-make data && make model && make test
-Rscript -e "rmarkdown::render('notebooks/02_sensor_dropouts.Rmd', quiet = TRUE)"
-docker build -t melb-pedestrian .
-docker run --rm melb-pedestrian
+make verify
+git status --short
+git rev-parse HEAD
+git clone --no-local . ../capstone-reproduce
+cd ../capstone-reproduce
+git rev-parse HEAD
+Rscript -e 'renv::restore(prompt = FALSE)'
+make verify
 ```
 
-Matching host and container results establish evidence of computational
-reproducibility. They do **not** by themselves establish that the outage
+Compare metrics and the notebook's counts and denominators with the
+integrated checkout. Record the commit, commands, results and differences.
+An exit code alone does not establish matching results.
+
+A successful clean rerun provides evidence of computational
+reproducibility. It does **not** by itself establish that the outage
 definition, forecast model or business conclusion is valid. Answering the
 stakeholder requires both reproducible execution and a defensible review
 of the assumptions.
 
-Clean up after the branches have been integrated:
+If time permits, build the container from this clean clone and run the
+new notebook render explicitly as well as the image's default commands.
+An image built earlier cannot validate these changes. Record container
+verification as **not performed** if it was not done.
+
+Return to the original main checkout before cleanup:
 
 ```sh
-git worktree remove ../wt-thursday
-git worktree remove ../wt-dropouts
+cd ../melb-pedestrian-forecasts
+git worktree remove ../task-thursday
+git worktree remove ../task-dropouts
 ```
 
 ## What the workflow establishes
@@ -153,10 +199,12 @@ git worktree remove ../wt-dropouts
 | Explicit specification | acceptance criteria + `AGENTS.md` | observable definition of done |
 | Parallel isolation | Git worktrees | separate filesystems and histories |
 | Bounded execution | OpenCode permissions + container | declared capability boundaries |
-| Deterministic diagnosis | tests + `git bisect run` | reproducible failure and cause |
+| Focused change review | diff + selective staging + commits | inspectable scope and history |
+| Automated feedback | hook + CI + `make verify` | repeatable mechanical and computational checks |
 | Independent challenge | `@stats-reviewer` | findings separated from implementation |
 | Reusable verification | project skill | consistent evidence checklist |
-| Environment capture | renv + container | repeatable computational environment |
+| Clean reconstruction | frozen inputs + renv + fresh clone | evidence the committed analysis reruns |
+| Environment capture | recorded R + lockfile + prepared container demo | explicit environment assumptions |
 
 The completed workflow provides an auditable account of the task, the two
 changes, the checks applied to them and the environment in which the result
@@ -164,3 +212,16 @@ was reproduced. Its limitations are equally important: neither agreement
 between agents nor successful container execution is sufficient evidence
 that the final business interpretation is valid. That judgement remains an
 analytical responsibility.
+
+## Ten-minute debrief and take-home checklist
+
+For each result, ask:
+
+- Can another analyst identify the exact code, inputs and environment?
+- Does the diff contain only the intended change?
+- Did the checks run on the committed version, without local helpers?
+- What did automated gates establish, and what did analytical review add?
+- Which checks were omitted, and which claims remain uncertain?
+
+The workflow is **specify → change → inspect → check → reproduce**.
+More agent activity is not evidence of a better result.

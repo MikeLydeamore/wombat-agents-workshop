@@ -17,4 +17,4 @@ RUN R -e "renv::restore(prompt = FALSE)"
 
 COPY . .
 
-CMD ["make", "test"]
+CMD ["sh", "-c", "make model test report"]

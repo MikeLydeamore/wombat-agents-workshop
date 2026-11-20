@@ -19,15 +19,17 @@ read_sensor_locations <- function(path = LOCATIONS) {
 
 #' Read the raw hourly counts snapshot
 read_hourly <- function(path = RAW_HOURLY) {
-  read_csv(path,
-           col_types = cols(
-             id = col_double(),
-             location_id = col_integer(),
-             sensing_date = col_date(),
-             hourday = col_integer(),
-             pedestriancount = col_integer(),
-             .default = col_character()
-           ))
+  read_csv(
+    path,
+    col_types = cols(
+      id = col_double(),
+      location_id = col_integer(),
+      sensing_date = col_date(),
+      hourday = col_integer(),
+      pedestriancount = col_integer(),
+      .default = col_character()
+    )
+  )
 }
 
 #' Basic sanity checks on the hourly data.
@@ -38,20 +40,24 @@ read_hourly <- function(path = RAW_HOURLY) {
 #' yet correct them (see AGENTS.md).
 validate_hourly <- function(hourly) {
   stopifnot(is.data.frame(hourly))
-  stopifnot(all(c("location_id", "sensing_date", "hourday", "pedestriancount") %in%
-                  names(hourly)))
+  stopifnot(all(
+    c("location_id", "sensing_date", "hourday", "pedestriancount") %in%
+      names(hourly)
+  ))
   stopifnot(!anyNA(hourly$pedestriancount))
   stopifnot(all(hourly$pedestriancount >= 0))
 
   dupes <- hourly |>
     filter(location_id == 1) |>
-    mutate(timestamp = ymd_h(paste(sensing_date, hourday),
-                             tz = "UTC")) |>
+    mutate(timestamp = ymd_h(paste(sensing_date, hourday), tz = "UTC")) |>
     summarise(n_dupes = sum(duplicated(timestamp))) |>
     pull(n_dupes)
 
   if (dupes > 0) {
-    message(sprintf("note: %d duplicate timestamps at Bourke Street Mall (North)", dupes))
+    message(sprintf(
+      "note: %d duplicate timestamps at Bourke Street Mall (North)",
+      dupes
+    ))
   }
   invisible(hourly)
 }
@@ -71,10 +77,14 @@ ingest_main <- function() {
   daily <- read_hourly() |>
     validate_hourly() |>
     aggregate_daily() |>
-    left_join(read_sensor_locations(),
-              by = "location_id") |>
-    select(location_id, sensing_date, pedestriancount,
-           sensor_name, sensor_description)
+    left_join(read_sensor_locations(), by = "location_id") |>
+    select(
+      location_id,
+      sensing_date,
+      pedestriancount,
+      sensor_name,
+      sensor_description
+    )
 
   write_csv(daily, PROCESSED)
   message(sprintf("wrote %s (%d rows)", PROCESSED, nrow(daily)))

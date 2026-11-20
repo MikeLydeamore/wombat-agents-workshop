@@ -16,6 +16,10 @@ repository.
 - `make model` — fit baseline and write `data/processed/metrics.json`
 - `make test` — run the full test suite (`testthat`)
 - `make report` — render `reports/weekly_report.Rmd`
+- `make format` / `make style` — apply / check Air 0.12.0 formatting
+- `make lint` — parse R source and check native-pipe use (not general static analysis)
+- `make hooks` — enable the inspected repository-local pre-commit hook
+- `make verify` — style, source checks, data/model rebuild, tests and report
 
 ## Conventions
 
@@ -26,6 +30,8 @@ repository.
   fits models; models never touch raw hourly data.
 - Every bug fix ships with a failing test written first.
 - Before implementation, restate the task as observable acceptance criteria.
+- Inspect the diff and stage only task-relevant changes; inspect the staged
+  diff before committing. Do not bypass hooks or weaken checks to pass.
 - Verification reports must distinguish computational reproducibility from
   statistical validity and identify any checks that were not performed.
 - Commit messages: imperative mood, under 72 characters.

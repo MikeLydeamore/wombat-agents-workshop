@@ -6,13 +6,11 @@ test_that("aggregate_daily sums hourly counts per sensor-day", {
   expect_setequal(unique(daily$location_id), c(1L, 9L))
 
   one <- daily |>
-    dplyr::filter(location_id == 1,
-                  sensing_date == as.Date("2023-04-02")) |>
+    dplyr::filter(location_id == 1, sensing_date == as.Date("2023-04-02")) |>
     pull(pedestriancount)
 
   expected <- make_fixture_hourly() |>
-    dplyr::filter(location_id == 1,
-                  sensing_date == as.Date("2023-04-02")) |>
+    dplyr::filter(location_id == 1, sensing_date == as.Date("2023-04-02")) |>
     pull(pedestriancount) |>
     sum()
 

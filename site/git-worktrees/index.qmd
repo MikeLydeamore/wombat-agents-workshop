@@ -1,178 +1,71 @@
 ---
-title: "Parallel work and regression diagnosis"
+title: "Delegate safely: separate the work"
 ---
 
-Coding agents make it practical to pursue several small pieces of work at
-the same time. This changes the role of Git. A branch is no longer only a
-record of a possible change; it also provides a boundary around the files,
-commands and history available to one agent session.
+**Live segment: 20 minutes shared with the next chapter.** Worktrees are
+introduced only after diff review and quality gates. More agents are useful
+only when their tasks and results remain understandable.
 
-The live workshop concentrates on two Git practices. Worktrees give each
-agent a separate checkout, while scripted bisection uses an executable test
-to locate a regression. The additional Git material previously included in
-this chapter has been moved to [Further exercises](../optional/index.qmd),
-where it can be worked through without interrupting the main sequence.
+## One task, one branch, one worktree
 
-## Why one checkout is no longer enough
+A worktree gives another task a separate checkout while sharing the Git
+object database and branches. It prevents two sessions from editing the
+same working files; it does not prevent conflicting assumptions, merge
+conflicts or access to other files on the machine.
 
-In a conventional interactive workflow, an analyst may pause one task,
-stash its changes and switch branches when something more urgent arrives.
-This is manageable when one person controls the sequence. It becomes
-fragile when two autonomous processes can edit files and create commits at
-the same time.
+Finish and check your practice branch, then return to the prepared baseline:
 
 ```sh
-# You are midway through a change on main when another task arrives.
-git switch -c urgent-fix      # fails if the current changes conflict
-git stash                     # the state is now hidden elsewhere
-# fix, commit, switch back, restore the stash, resolve any conflicts
-```
-
-A worktree gives the second task its own directory instead:
-
-```sh
-git worktree add ../urgent-fix -b urgent-fix
-```
-
-Both directories share the same Git object database, so commits and
-branches are immediately visible from either checkout. Their working files
-remain separate. This distinction is important: a worktree prevents two
-agents from overwriting the same files in the same directory, but it does
-not guarantee that their assumptions or proposed changes are compatible.
-
-::: {.callout-note}
-## A useful distinction
-
-Worktrees provide **mechanical isolation**. They do not provide statistical
-independence, security isolation or freedom from merge conflicts. Those
-claims require different evidence and controls.
-:::
-
-## Exercise 1 — create a worktree
-
-Begin in the workshop repository:
-
-```sh
-cd melb-pedestrian-forecasts
-git worktree add ../churn-baseline -b explore-weekend-flag
-cd ../churn-baseline
-git status
-```
-
-The new directory is a complete checkout on its own branch. Make a small
-commit, then inspect it from the original checkout:
-
-```sh
-echo "# notes" > NOTES.md
-git add NOTES.md
-git commit -m "Explore weekend flag effects"
-
-cd ../melb-pedestrian-forecasts
-git log explore-weekend-flag --oneline -1
+git status --short
+git switch main
+git worktree add ../task-thursday -b feature-thursday-late
+git worktree add ../task-dropouts -b audit-sensor-dropouts
 git worktree list
 ```
 
-Once the relationship between the checkout and branch is clear, remove the
-temporary worktree:
+Do not continue with uncommitted work. The practice commits can remain on
+their branch; the capstone begins from `main`.
+
+## Separate responsibility, not just filenames
+
+The capstone tasks concern Thursday late-trading counts and a sensor-dropout
+audit. They mostly change different files, but both depend on the meaning
+of a valid sensor-day. Agree the definitions before launching either agent.
+
+For each task, state:
+
+- acceptance criteria and explicit exclusions;
+- permitted inputs, outputs and dependencies;
+- commands the agent should run and evidence it should return; and
+- changes that require stopping for approval.
+
+Launch an agent from each checkout in separate terminals. Each checkout
+has its own ignored generated data and R project library. Run
+`Rscript -e 'renv::restore(prompt = FALSE)'` there before using it.
+An existing renv cache can reduce downloads; do not assume the other
+checkout's generated files or library are available.
+
+The repository-local `core.hooksPath` setting is shared by these worktrees.
+The relative `.githooks` path resolves within each checkout, so inspect its
+version on the branch being used. A worktree is not a way to make hooks
+tamper-proof.
+
+## Review integration as another change
+
+Before merging, inspect each branch against its common base:
 
 ```sh
-git worktree remove ../churn-baseline
-git branch -D explore-weekend-flag
+git diff main...feature-thursday-late
+git diff main...audit-sensor-dropouts
 ```
 
-The branch survives removal of its worktree unless it is deleted
-explicitly. This is useful when an agent has completed its work but the
-result has not yet been reviewed.
+These commands are for later, once the branches contain changes. After
+merging, review the combined diff and rerun the gates. Two individually
+passing branches may still be incompatible.
 
-## Assigning work to agents
+Worktrees provide mechanical isolation, not security isolation or
+statistical independence. The next chapter bounds the agent's actions;
+the capstone tests whether the integrated result remains coherent.
 
-Each agent should receive one bounded task, one branch and one worktree.
-For example:
-
-```sh
-git worktree add ../task-holidays -b feature-holiday-effects
-git worktree add ../task-dates    -b fix-date-parsing
-
-cd ../task-holidays && opencode &
-cd ../task-dates    && opencode &
-```
-
-The tasks should be separated by responsibility where possible. Two
-changes in different files are easier to integrate than two competing
-rewrites of the same function. However, disjoint files are not sufficient
-on their own: an ingestion change can alter the meaning of a modelling
-result without producing a textual merge conflict. Integration therefore
-requires both Git review and domain review.
-
-::: {.callout-note}
-## Discussion prompt
-
-Before launching an agent, ask what could conflict with the other streams
-of work. Consider files, data products, package dependencies, assumptions
-and published outputs. This usually produces a better task boundary than
-dividing work by file alone.
-:::
-
-## From parallel changes to regressions
-
-Parallel work increases throughput, but it also increases the number of
-changes that must be checked. When a test fails after several commits, the
-useful question is not which commit looks suspicious. It is which commit
-first changes an executable check from passing to failing.
-
-The workshop repository contains such a failure. A change replaced seven
-day-of-week indicators with a single weekend flag, and forecast accuracy
-subsequently fell below the recorded threshold. The test identifies the
-failure, while `git bisect run` identifies where it entered the history.
-
-## Exercise 2 — locate the regression
-
-Prepare the processed data, identify a known-good point, and let Git run the
-test at successive commits:
-
-```sh
-make data
-git bisect start main renv-pinned
-git bisect run make test
-```
-
-Git should converge on the first bad commit:
-
-```text
-<sha> is the first bad commit
-...
-Simplify weekday effects to a weekend flag
-```
-
-Inspect the change before acting on the result. Bisection identifies the
-first commit associated with the failed test; it does not explain whether
-the original modelling choice was unreasonable or whether reverting it is
-the only defensible response.
-
-```sh
-git show <sha> -- R/train.R
-git bisect reset
-git revert <sha>
-make test
-```
-
-Resetting the bisection first returns to the branch on which the fix should
-be recorded. The revert preserves the shared history and makes the reason
-for restoring the previous specification visible.
-
-::: {.callout-note}
-## Instructor note
-
-Pause after `git bisect run` and ask what has actually been established.
-The command has connected a test outcome to a point in history. It has not
-validated the MAPE threshold, the holdout design or the stakeholder's
-interpretation of accuracy. These questions return in the capstone.
-:::
-
-## What this establishes
-
-Worktrees and scripted bisection solve different parts of the same problem.
-The first makes concurrent work observable and separable; the second makes
-a failure reproducible against history. Neither removes the need to review
-the task definition, the test or the integrated result. The next chapter
-considers the execution boundary within which those tasks run.
+Advanced Git techniques, including scripted bisection, are in
+[Further exercises](../optional/index.qmd).

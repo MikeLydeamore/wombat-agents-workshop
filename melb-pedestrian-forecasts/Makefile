@@ -1,4 +1,4 @@
-.PHONY: all data model test report clean
+.PHONY: all data model test report clean format style lint hooks verify
 
 all: data model
 
@@ -13,6 +13,22 @@ test: data
 
 report: data
 	Rscript -e "rmarkdown::render('reports/weekly_report.Rmd', params = list(sensor_id = 1), quiet = TRUE)"
+
+format:
+	sh scripts/check-air.sh
+	air format --no-configuration R tests scripts
+
+style:
+	sh scripts/check-air.sh
+	air format --no-configuration --check R tests scripts
+
+lint:
+	Rscript --vanilla scripts/check-source.R
+
+hooks:
+	sh scripts/install-hooks.sh
+
+verify: style lint model test report
 
 clean:
 	rm -rf data/processed reports/*.html

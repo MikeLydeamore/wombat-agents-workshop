@@ -1,0 +1,40 @@
+name: Workshop checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: quarto-dev/quarto-actions/setup@v2
+      - run: quarto render site
+  analytics:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: melb-pedestrian-forecasts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.6.1'
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-renv@v2
+        with:
+          working-directory: melb-pedestrian-forecasts
+      - name: Install pinned Air
+        run: |
+          curl -fsSL -o air.tar.gz https://github.com/posit-dev/air/releases/download/0.12.0/air-x86_64-unknown-linux-gnu.tar.gz
+          echo "d2b9452bfc44d55f0e61c2d8906ca3fbaac5e63f40726017acf8bad6bfd3ba37  air.tar.gz" | sha256sum -c -
+          tar -xzf air.tar.gz
+          echo "$PWD/air-x86_64-unknown-linux-gnu" >> "$GITHUB_PATH"
+          rm air.tar.gz
+      - name: Check proposed changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: sh scripts/check-diff.sh "$BASE"
+      - run: make verify

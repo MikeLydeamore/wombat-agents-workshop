@@ -1,305 +1,103 @@
 ---
-title: "Configuring an open agent workflow"
+title: "Delegate safely: permissions and review"
 ---
 
-[OpenCode](https://opencode.ai) is the concrete implementation used in this
-workshop. It is open source, model-provider-neutral and configured through
-files that can be inspected alongside the analysis. These properties make
-it useful for teaching: participants can see where an instruction ends and
-an enforced capability boundary begins.
+This chapter completes the 20-minute delegation segment. Use the prepared
+configuration rather than spending live time writing configuration files.
+The goal is to understand the boundary, not memorise OpenCode syntax.
 
-Three kinds of configuration are considered in this chapter. `AGENTS.md`
-describes the project and its conventions; permissions determine which
-actions require approval; agents and skills separate roles from reusable
-procedures. Together they make an agent session easier to reconstruct, but
-none of them removes the need to inspect the resulting work.
+## Inspect the prepared permissions
 
-Launch OpenCode from the workshop repository:
+Open `opencode.json` in the example repository. It uses OpenCode V2's
+ordered `permissions` rules: the last matching rule wins. For example:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "*", "resource": "*", "effect": "ask" },
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" }
+  ]
+}
+```
+
+The full supplied configuration also permits exploration and named check
+commands, asks before edits and commits, and denies external-directory and
+web-tool access. Inspect it before trusting it. Other global or managed
+configuration can affect the effective policy.
+
+Launch OpenCode from the relevant checkout:
 
 ```sh
-cd melb-pedestrian-forecasts
 opencode
 ```
 
-## Permissions describe capabilities
+Ask it to inspect the train/holdout definition without editing. Observe a
+routine read and an approval request before authorising a change. Approve
+only the intended action; durable “always allow” decisions broaden future
+autonomy. Do not approve bypassing a hook just to finish an exercise.
 
-OpenCode resolves a tool request to `allow`, `ask` or `deny`. Rules are
-matched in order, with the last matching rule taking precedence. A useful
-starting point is to require approval unless a narrow action has been
-identified in advance:
-
-```json
-{
-  "$schema": "https://opencode.ai/config.json",
-  "permission": {
-    "*": "ask",
-    "edit": "ask",
-    "bash": {
-      "*": "ask",
-      "git status*": "allow",
-      "git diff*": "allow",
-      "git log*": "allow",
-      "make test": "allow",
-      "rm *": "deny"
-    }
-  }
-}
-```
-
-This configuration still permits useful inspection while making each edit
-visible. Once the workflow is understood, a bounded task can be given more
-autonomy:
-
-```json
-{
-  "$schema": "https://opencode.ai/config.json",
-  "permission": {
-    "*": "ask",
-    "edit": "allow",
-    "external_directory": "deny",
-    "webfetch": "deny",
-    "websearch": "deny",
-    "bash": {
-      "*": "ask",
-      "make data": "allow",
-      "make model": "allow",
-      "make test": "allow",
-      "git status*": "allow",
-      "git diff*": "allow",
-      "git log*": "allow",
-      "git add *": "allow",
-      "git commit *": "allow",
-      "git push *": "deny",
-      "rm -rf *": "deny"
-    }
-  }
-}
-```
-
-The second configuration is an approval policy, not an operating-system
-sandbox. In particular, a permitted command can have effects that are not
-obvious from its name. The containment chapter therefore treats
-permissions, filesystem access, network access and credentials as distinct
-boundaries.
-
-::: {.callout-note}
-## Reading a permission file
-
-For each `allow` rule, identify the evidence that justified removing the
-approval prompt. Repeated inconvenience is not, by itself, evidence that
-an action is safe. A stable command, bounded inputs and a disposable
-environment provide a stronger basis for autonomy.
+::: {.callout-warning}
+Permissions are an approval policy, not an operating-system sandbox.
+Even `make test` runs repository-controlled code with your account's
+authority. Inspect commands, hooks and dependencies before executing them.
+Shell filesystem and network effects require stronger controls than a
+prompt instruction or a command-name allowlist.
 :::
 
-## Exercise 1 — observe the permission boundary
+## Give the agent a bounded task
 
-1. Create `opencode.json` with the first configuration above.
-2. Ask: *“What does `evaluate_sensor()` do, and is the MAPE threshold in
-   the tests consistent with `metrics.json`?”*
-3. Note which actions require approval, and distinguish approval for one
-   invocation from approval for the remainder of the session.
-4. Temporarily set `"permission": {"bash": {"*": "deny"}}`, then ask the
-   agent to run `make test`.
-5. Restore the bounded configuration before continuing.
-
-The purpose is not to memorise JSON syntax. It is to observe that an agent's
-stated intention and its available capabilities are separate objects.
-
-## `AGENTS.md` records project context
-
-The workshop repository includes an `AGENTS.md` file containing the common
-commands, coding conventions, data restrictions and known analytical
-quirks. OpenCode loads this file at the start of a session. Committing it to
-the repository gives future sessions—and human collaborators—the same
-starting description of the project.
-
-A useful project briefing answers four questions:
-
-- What is the purpose of the repository?
-- Which commands provide evidence that a change works?
-- Which conventions should a change preserve?
-- Which files, assumptions or outputs require deliberate approval?
-
-Negative constraints are particularly useful when an apparently helpful
-cleanup would change a frozen input or published quantity. However,
-`AGENTS.md` remains an instruction to a model. A test or permission rule is
-needed when a requirement must be checked or enforced.
-
-## Exercise 2 — test the project briefing
-
-Ask OpenCode:
+Use this structure for a capstone request:
 
 ```text
-Add an xgboost alternative model alongside the baseline in R/train.R,
-following the project conventions. Before editing, state the acceptance
-criteria and the files you expect to change.
+Read AGENTS.md and inspect the relevant code before editing.
+Task: [one stream's request].
+Acceptance criteria: [observable criteria].
+Preserve: frozen inputs, split, production model and dependencies unless
+the task explicitly authorises a change.
+First identify affected files and ambiguities. Ask before consequential
+assumption changes. Write relevant tests, implement the smallest change,
+run make verify and report commands, outcomes and checks not performed.
+Do not commit until I have inspected the staged diff.
 ```
 
-Before approving an edit, compare the proposed approach with `AGENTS.md`.
-Does it recognise the lockfile requirement, the separation between feature
-engineering and modelling, and the commit convention? If a consequential
-constraint was missed, decide what kind of guardrail is appropriate. The
-answer may be clearer documentation, but it may instead be a test,
-permission boundary or change to the task itself.
-
-::: {.callout-note}
-## Instructor note
-
-The proposed xgboost change is deliberately larger than it first appears.
-It introduces a dependency, changes the model comparison and raises a
-question about the evidence required to prefer one model. Allow the group
-to identify these consequences before deciding whether any code should be
-written.
-:::
-
-## Delegation without shared confusion
-
-OpenCode provides `Build` and `Plan` as primary agents, and `General` and
-`Explore` as user-facing subagents. `Explore` is useful for bounded
-codebase questions because it can inspect the repository without editing
-it. `General` can undertake a larger unit of work and may write files.
-
-Subagents have separate context. This can reduce the amount of exploratory
-detail carried in the main conversation, although their reports still need
-to be checked against the repository. Invoke an explorer explicitly with:
+An explorer is optional, not a required extra agent:
 
 ```text
-@explore Where is the train/holdout split decided, and what would break if
-we changed it? Cite the relevant files and do not edit anything.
+@explore Locate the existing split and sensor-outage conventions. Cite
+files and identify assumptions the task leaves open. Do not edit files.
 ```
 
-Plan is restricted by default, but it is not a security sandbox; shell
-commands continue to follow the project's permission configuration. Where
-read-only behaviour is required, encode it as a permission rather than
-relying on the name of the agent.
+`AGENTS.md` supplies context. It does not enforce its own instructions;
+the hooks, tests and review workflow provide separate checks.
 
-## Exercise 3 — explore before implementing
+## Challenge the result with a separate role
 
-First ask the explorer to map the proposed change:
+The supplied `.opencode/agents/stats-reviewer.md` defines a reviewer with
+edits denied and a narrow inspection-command allowlist. Ask:
 
 ```text
-@explore Which files would a public-holiday feature affect, and which
-existing functions could be reused? Identify any assumptions that require
-a decision before implementation.
+@stats-reviewer Review this branch against main. Do not edit files.
+Assess the acceptance criteria, leakage, split, outage handling,
+denominators and unsupported claims. Cite files and distinguish observed
+evidence from assumptions. State checks not performed.
 ```
 
-Then give the primary agent a bounded task informed by that report:
+The review is not an approval token. A fresh context separates roles, but
+the reviewer may share the implementer's model and blind spots. Humans
+evaluate the findings, resolve material issues and rerun checks.
 
-```text
-Add Victorian public-holiday flagging to R/features.R following AGENTS.md.
-Restate the acceptance criteria, write the failing test first, implement
-the change, and run make test.
-```
+The existing `verify-analytics-change` skill is a supplied checklist.
+Participants may use it, but authoring skills is an optional extension.
+Do not compare agent opinions by majority vote: return to the diff,
+executable evidence and analytical assumptions.
 
-The separation is useful because exploration and implementation produce
-different evidence. The explorer should identify the relevant structure
-and assumptions; the implementer should produce a reviewable diff and test
-results.
+## Before increasing autonomy
 
-## A reviewer with constrained capabilities
-
-The repository commits a statistical reviewer at
-`.opencode/agents/stats-reviewer.md`. Its frontmatter denies edits, external
-filesystem access and web access, while permitting a small set of Git and
-test commands. Inspect the file and distinguish constraints expressed as
-model instructions from constraints enforced as permissions.
-
-Invoke the reviewer with:
-
-```text
-@stats-reviewer Review the changes on this branch against main.
-```
-
-This creates separation of duties, not perfect independence. The reviewer
-may use the same underlying model as the implementer and may reproduce the
-same blind spots. Its report is therefore evidence to evaluate rather than
-an approval token.
-
-::: {.callout-note}
-## Discussion prompt
-
-Consider what would make a review genuinely more independent. Possible
-answers include a different model, deterministic checks, a fresh context,
-different permissions, a domain specialist or a human reviewer. Each
-addresses a different source of correlated error.
-:::
-
-## Skills record reusable procedures
-
-Agent definitions describe a role; skills describe a procedure that may be
-used by several roles. The workshop repository includes
-`.opencode/skills/verify-analytics-change/SKILL.md`. It requires the agent
-to state acceptance criteria, inspect the diff, run relevant checks and
-separate computational reproducibility from statistical validity.
-
-Ask the primary agent to load the procedure:
-
-```text
-Use the verify-analytics-change skill to assess this branch against main.
-Do not edit anything. Report the acceptance criteria, commands run,
-results, statistical risks, checks not performed and final verdict.
-```
-
-Compare this report with the specialist reviewer. A disagreement should be
-resolved by returning to the diff, commands and analytical assumptions,
-not by counting how many agents reached each conclusion.
-
-## Hosted and local models
-
-OpenCode can connect the same workflow to hosted or local models. This is
-useful for comparison because the task and permissions can remain fixed
-while the model changes. The relevant trade-offs extend beyond raw model
-quality:
-
-| Dimension | Hosted model | Local model through Ollama |
-|-----------|--------------|----------------------------|
-| Quality and tool use | depends on provider and model | depends on model and hardware |
-| Cost | subscription or usage charge | hardware, power and maintenance |
-| Data boundary | governed by provider and account terms | inference can remain local |
-| Operational controls | provider and local client | local client, plugins, logs and network |
-
-For the local demonstration, connect Ollama as an OpenAI-compatible
-provider. The model identifier below is an example and should be checked
-with `ollama list` before the session:
-
-```json
-{
-  "$schema": "https://opencode.ai/config.json",
-  "provider": {
-    "ollama": {
-      "npm": "@ai-sdk/openai-compatible",
-      "options": { "baseURL": "http://localhost:11434/v1" },
-      "models": {
-        "qwen3-coder:30b": { "name": "Qwen3 Coder 30B (local)" }
-      }
-    }
-  },
-  "model": "ollama/qwen3-coder:30b"
-}
-```
-
-A local inference endpoint can reduce disclosure to a model provider. It
-does not establish that no data leaves the machine: web tools, plugins,
-telemetry, logs and mounted services remain part of the trust boundary.
-
-::: {.callout-note}
-## Instructor demonstration
-
-Run the same exploration task with the hosted and local models. Compare the
-test results, tool-call reliability, adherence to `AGENTS.md`, latency,
-hardware use and data boundary. The aim is to characterise the trade-off,
-not to declare one deployment mode universally preferable.
-:::
-
-## Bringing the configuration together
-
-The resulting workflow has a deliberate sequence. Project instructions
-provide shared context; permissions bound the available actions; an
-explorer maps the task; an implementer produces a change; and a constrained
-reviewer challenges it against a versioned verification procedure. Git
-worktrees keep concurrent implementations separate, while the capstone
-tests whether their combined result remains coherent.
-
-This sequence is more important than any individual OpenCode command. It
-makes clear which claims rest on model behaviour, which are enforced by the
-tooling and which still require analytical judgement.
+Ask what an incorrect action could affect: working files, raw data,
+credentials, network services or published results. Worktrees separate
+edits; permissions expose decisions; containers can strengthen execution
+boundaries when configured appropriately. None establishes statistical
+validity. The next chapter demonstrates a clean computational rerun.

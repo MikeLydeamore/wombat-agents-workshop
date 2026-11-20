@@ -2,7 +2,7 @@
 #
 # Wombat Agents Workshop — pre-flight checker/installer.
 #
-# Deliberately conservative: installs only OpenCode and Ollama (with a
+# Deliberately conservative: installs only OpenCode (with a
 # prompt), verifies everything else, and tells you what to fix by hand.
 # Read it before running it. That's the point of the workshop.
 
@@ -48,13 +48,20 @@ else
 fi
 
 # --- container runtime ----------------------------------------------
+hdr "Air formatter"
+if command -v air >/dev/null && [ "$(air --version)" = "air 0.12.0" ]; then
+  ok "air 0.12.0"
+else
+  fail "Install Air 0.12.0; see the versioned release linked on the setup page"
+fi
+
 hdr "container runtime"
 if command -v docker >/dev/null && docker info >/dev/null 2>&1; then
   ok "docker daemon reachable ($(docker --version))"
 elif command -v podman >/dev/null; then
   ok "podman found ($(podman --version)); use 'podman' wherever we say docker"
 else
-  warn "no running docker/podman — install OrbStack/Docker Desktop/Colima/Podman"
+  echo "  optional: no running docker/podman; instructor supplies the demo"
 fi
 
 # --- opencode ---------------------------------------------------------
@@ -81,25 +88,7 @@ echo "   Anthropic currently requires API access)"
   || echo "  - ANTHROPIC_API_KEY not set (needed only for Anthropic API models)"
 [ -n "${OPENAI_API_KEY:-}" ] && ok "OPENAI_API_KEY set" \
   || echo "  - OPENAI_API_KEY not set (fine if using a subscription)"
-if command -v ollama >/dev/null; then
-  ok "ollama found ($(ollama --version 2>/dev/null | head -1))"
-else
-  printf "(optional) install Ollama for the local-model demo? [y/N] "
-  read -r reply
-  if [ "${reply:-n}" = "y" ]; then
-    case "$(uname -s)" in
-      Darwin) brew install --cask ollama 2>/dev/null \
-        || warn "install manually from https://ollama.com/download" ;;
-      Linux) curl -fsSL https://ollama.com/install.sh | sh ;;
-      *) warn "see https://ollama.com/download" ;;
-    esac
-  fi
-fi
-if command -v ollama >/dev/null; then
-  ollama list 2>/dev/null | grep -q . \
-    && warn "tip: 'ollama pull qwen3-coder:30b' if you want the demo model ready" \
-    || warn "no models pulled yet — optional: ollama pull qwen3-coder:30b"
-fi
+echo "  Local-model comparisons are optional; Ollama is not required."
 
 # --- repo -------------------------------------------------------------
 hdr "workshop repo"
@@ -107,7 +96,7 @@ if [ -d .git ] && grep -qi pedestrian README.md 2>/dev/null; then
   ok "inside melb-pedestrian-forecasts"
   ls data/raw/hourly_counts_snapshot.csv >/dev/null 2>&1 \
     && ok "data snapshot present" \
-    || warn "clone https://github.com/MikeLydeamore/melb-pedestrian-forecasts.git"
+    || warn "clone the instructor-provided prepared repository"
 else
   warn "run this script from inside melb-pedestrian-forecasts after cloning"
 fi

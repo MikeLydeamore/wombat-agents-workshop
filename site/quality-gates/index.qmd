@@ -1,0 +1,92 @@
+---
+title: "Automate the mechanical checks"
+---
+
+**Live exercise: 20 minutes.** Instructions express intent. Checks provide
+repeatable evidence. Neither replaces reviewing the actual analytical change.
+
+## A small, visible set of gates
+
+| Gate | Workshop implementation | Limitation |
+|------|-------------------------|------------|
+| Formatting | Air 0.12.0, `make style` | Well-formatted code can still be wrong |
+| Source checks | R parsing and native-pipe check, `make lint` | Not a general-purpose static analyser |
+| Commit hygiene | Staged whitespace/conflict-marker checks; frozen-input and large-file checks | Not secret scanning or a security sandbox |
+| Computational checks | `make verify`: rebuild, tests and report rendering | Only establishes the properties actually checked |
+| Analytical review | Human + constrained reviewer against acceptance criteria | Requires judgement and domain knowledge |
+
+Air is a separate pinned developer tool, not an R package; it is not
+recorded in `renv.lock`. The source checker uses base R and adds no R
+dependencies. All checks are available as commands outside a hook.
+
+## Enable the supplied hook
+
+Inspect `.githooks/pre-commit` and `scripts/check-staged.sh`, then run:
+
+```sh
+make hooks
+git config --get core.hooksPath
+```
+
+This sets a repository-local hooks path. The installer refuses to replace
+an existing different hooks path; integrate the checks with that setup
+instead. Cloning does **not** automatically enable the hook.
+
+The hook checks an exported snapshot of the **index**, not just your
+working files. This matters when a formatted working copy differs from an
+unformatted staged copy. It never reformats or stages files for you.
+
+## Deliberately fail, then repair
+
+Add this intentionally unformatted test to `tests/testthat/test-train.R`:
+
+```r
+test_that("perfect predictions have zero MAPE",{expect_equal(mape(c(10,20),c(10,20)),0)})
+```
+
+Then:
+
+```sh
+git add tests/testthat/test-train.R
+git commit -m "Test perfect predictions"
+```
+
+The formatting gate should refuse the commit. Repair and restage:
+
+```sh
+make format
+git diff
+git add -p
+git diff --cached
+make verify
+git commit -m "Test perfect predictions"
+```
+
+Discuss why formatting the working file without restaging it would still
+fail. Also inspect how the hook detects a staged raw-data edit or a newly
+added file larger than 5 MiB without modifying the frozen inputs to test it.
+
+## Local feedback is not central enforcement
+
+Hooks can be disabled or bypassed, including by an agent. They run code with
+your account's privileges, so inspect them before installation. They are
+feedback mechanisms, not a security boundary.
+
+The supplied GitHub Actions workflow restores dependencies and runs the
+same style, source and computational checks on a clean checkout. Its
+pull-request job also checks the proposed diff for raw-data edits and
+oversized additions. A container build is demonstrated separately.
+
+CI only becomes an integration gate when the hosting platform's branch
+rules require its successful status. Merely committing a workflow file
+does not configure those rules. Reviewer approval should also be required
+where appropriate; changes to tests, hooks, CI and lockfiles deserve review
+because they can weaken the gates themselves.
+
+## What “slop” means operationally
+
+Avoid a vague quality detector. Look for observable problems: unrelated
+edits, unnecessary abstractions, duplicate helpers, dependency churn,
+weakened tests, fabricated results or conclusions without evidence.
+Formatting removes layout arguments; tests catch specified failures;
+review assesses scope, meaning and necessity.

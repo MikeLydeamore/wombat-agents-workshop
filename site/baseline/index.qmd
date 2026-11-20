@@ -1,0 +1,71 @@
+---
+title: "Specify the task and establish a baseline"
+---
+
+An agent can complete the wrong task very efficiently. Before asking for a
+change, establish what the repository currently does and what evidence
+would make the proposed change acceptable.
+
+## Inspect before delegating
+
+From the example repository, run:
+
+```sh
+git status --short
+git log --oneline -5
+cat AGENTS.md
+make verify
+git rev-parse HEAD
+```
+
+`make verify` checks formatting and source conventions, rebuilds the data
+and model, runs tests and renders the weekly report. Record the commit and
+the result. A known failure is a baseline finding to resolve, not something
+to silently carry into every subsequent task.
+
+Identify the frozen inputs in `data/raw/`, the dependency lockfile, the
+scripted entry points in `Makefile`, and the train/holdout definition.
+Notice that generated data are ignored by Git: a clean Git status does
+not mean there are no local files influencing a run.
+
+## Instructions are not checks
+
+Pick three requirements from `AGENTS.md`. For each, identify whether it is:
+
+- an instruction the agent is expected to follow;
+- an executable check that can detect a violation; or
+- a judgement a reviewer must make.
+
+For example, a formatter can enforce layout. It cannot decide whether a
+holdout period is appropriate. A lockfile records package versions; it does
+not freeze the data obtained from a changing API.
+
+## Write a bounded request
+
+Our practice task is deliberately small:
+
+> Add a unit test showing that MAPE ignores zero actual counts and is
+> reported as a percentage. Preserve the existing metric definition,
+> model specification, holdout split and dependencies.
+
+Acceptance criteria:
+
+1. A deterministic unit test exercises both a zero actual and a positive actual.
+2. The expected percentage is calculated independently of `mape()`.
+3. Production code, raw data, dependencies and existing accuracy thresholds
+   are unchanged.
+4. The focused test and full verification pass.
+
+Ask the agent to identify relevant files and explain its plan before
+editing. The next chapter uses a prepared flawed response to this request,
+so everyone can practise reviewing the same change.
+
+## Keep a short evidence record
+
+Use `evidence/TEMPLATE.md` throughout the workshop. Record acceptance
+criteria, the baseline commit, commands and outcomes, review findings and
+checks not performed. Include the final commit identifier in the handover
+or review record; do not try to embed a commit's own hash inside itself.
+
+Prompt logs can support an audit, but are not required to rerun the analysis.
+Review logs before sharing them: they may contain sensitive data or credentials.

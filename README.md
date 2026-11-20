@@ -1,0 +1,79 @@
+# Wombat Agents Workshop
+
+Three-hour workshop: **specify → change → inspect → check → reproduce**.
+
+## Preview
+
+```sh
+quarto preview site
+```
+
+Render with `quarto render site`. Generated output and local R libraries
+are ignored.
+
+## Checkpoints and repositories
+
+The original materials are committed as `14babce` and tagged
+`pre-reproducibility-redesign`. Inspect a separate checkout without
+discarding your current work:
+
+```sh
+git worktree add ../wombat-before pre-reproducibility-redesign
+```
+
+The redesign is on `reproducibility-redesign`; `main` remains the original
+checkpoint. Nothing has been pushed or published.
+
+The outer repository tracks the example project's source files as ordinary
+files, **not** a submodule. The pre-existing
+`melb-pedestrian-forecasts/.git` is left intact; it has its own local
+changes, and outer commits do not commit that inner history. Run workshop
+maintenance Git commands from this directory. Participant exercises use
+the standalone repository prepared below, not the nested development copy.
+
+`tools/legacy-history.bundle` preserves the example's original branches and
+tags for clones of this outer repository. It contains committed historical
+exercise material; the outer checkpoint separately captures the original
+uncommitted source/configuration changes.
+
+## Prepare the participant repository
+
+Commit the workshop source changes first, then choose a **new** destination:
+
+```sh
+bash tools/prepare_workshop.sh ../wombat-participant
+git -C ../wombat-participant log --oneline -3
+```
+
+The script clones the historical bundle, overlays the example files from
+the outer commit, commits the passing baseline on `main`, and tags it
+`workshop-start`. It never rewrites the existing nested repository. It
+does not publish anything.
+
+Restore and verify before distributing it:
+
+```sh
+cd ../wombat-participant
+Rscript -e 'renv::restore(prompt = FALSE)'
+make verify
+```
+
+Publish that prepared repository to a chosen workshop remote and provide
+its URL to participants. Review `.github/workflows/verify.yml`, configure
+required checks and reviewer approval on the host, and test the setup on
+the teaching machines. Action versions use release-major tags; pin them
+to reviewed full commit SHAs for a hardened deployment.
+
+### Instructor preparation
+
+- Follow `site/setup/index.qmd` in a fresh participant clone.
+- Rehearse both planted review problems and hook failure/recovery.
+- Build/test the container beforehand; keep recorded metrics as fallback.
+- Prepare a disposable hidden-helper demonstration.
+- Allow model/render time within the 45-minute capstone; trim scope, not checks.
+- Keep bisection, advanced history editing, local-model comparison and skill
+  authoring as optional extensions.
+
+`tools/build_history.sh` is the legacy destructive history generator.
+Do **not** run it in an existing checkout; use the non-destructive
+participant preparation script instead.

@@ -9,6 +9,51 @@ but are not required for the capstone. They are collected here so that the
 live session does not repeatedly move between core material and optional
 detail.
 
+## Scripted regression diagnosis with `git bisect run`
+
+The live baseline has the planted regression repaired. Its original
+failure remains in history. Run this extension in a separate worktree so
+that historical checkouts do not disturb your capstone or local hooks:
+
+```sh
+git worktree add ../bisect-demo --detach renv-pinned
+cd ../bisect-demo
+Rscript -e 'renv::restore(prompt = FALSE)'
+make data
+git log --all --oneline --grep="Simplify weekday effects"
+git log --all --oneline --grep="Expand README with quickstart"
+```
+
+Use the displayed commit identifiers for the regression and the original
+README commit respectively. The latter is a known-bad point before the
+workshop repair. Do **not** use the repaired `main` as the bad endpoint:
+
+```sh
+git bisect start <original-readme-commit> renv-pinned
+git bisect run make test
+git show <first-bad-commit> -- R/train.R
+git bisect reset
+```
+
+Bisection identifies a transition in a test outcome, not the validity of
+the metric or threshold. Build/setup failures must be distinguished from
+the regression; a robust bisect wrapper returns 125 for untestable commits.
+No historical commits are made, so hooks absent from those commits need
+not be bypassed. Return to the main checkout before removing this worktree.
+
+## Model deployment and reusable procedures
+
+Hosted-versus-local model comparisons and reusable-skill authoring are
+optional, not part of the three-hour core. Compare a fixed exploration task
+under the same permissions; assess tool use, latency, costs and data
+boundaries, not just fluency. Local inference does not prevent disclosure
+through plugins, web tools, logs or other services.
+
+To practise skill authoring, inspect
+`.opencode/skills/verify-analytics-change/SKILL.md`, then adapt its evidence
+checklist to another analytical task. Keep executable gates separate from
+model instructions; a skill is not enforcement.
+
 ## A bare-repository layout
 
 A conventional clone contains both the Git object database and one working
@@ -71,6 +116,10 @@ maintaining remote backups.
 
 ## Reusing conflict resolutions with `rerere`
 
+Use a disposable clone for this exercise. The reset below deliberately
+discards the demonstration merges; never run it on your capstone branch.
+Historical branches may also introduce formatting changes that need review.
+
 `rerere`—reuse recorded resolution—records how a conflict was resolved and
 can apply the same resolution when Git encounters that conflict again.
 This is useful when several branches are rebased across the same change.
@@ -78,16 +127,17 @@ This is useful when several branches are rebased across the same change.
 Enable it once:
 
 ```sh
-git config --global rerere.enabled true
+git config --local rerere.enabled true
 ```
 
-The workshop repository includes two branches that edit the same region of
+The prepared repository retains two historical branches under `legacy/*`
+that edit the same region of
 `R/features.R`:
 
 ```sh
 git switch main
-git merge feature-holiday-effects
-git merge fix-date-parsing
+git merge legacy/feature-holiday-effects
+git merge legacy/fix-date-parsing
 ```
 
 Resolve the conflict so that both the holiday indicator and strict date
@@ -103,8 +153,8 @@ To observe reuse, return to the starting point and repeat the merges:
 
 ```sh
 git reset --hard HEAD~2
-git merge feature-holiday-effects
-git merge fix-date-parsing
+git merge legacy/feature-holiday-effects
+git merge legacy/fix-date-parsing
 git commit
 ```
 

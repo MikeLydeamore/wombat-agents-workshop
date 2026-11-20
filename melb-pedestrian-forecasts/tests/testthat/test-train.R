@@ -3,11 +3,15 @@
 MAPE_THRESHOLD_BOURKE <- 17
 
 test_that("baseline model meets holdout accuracy on Bourke St Mall", {
-  skip_if_not(file.exists("../../data/processed/daily_counts.csv"),
-              message = "run `make data` first")
+  skip_if_not(
+    file.exists("../../data/processed/daily_counts.csv"),
+    message = "run `make data` first"
+  )
 
-  daily <- readr::read_csv("../../data/processed/daily_counts.csv",
-                           show_col_types = FALSE) |>
+  daily <- readr::read_csv(
+    "../../data/processed/daily_counts.csv",
+    show_col_types = FALSE
+  ) |>
     dplyr::mutate(sensing_date = as.Date(sensing_date))
 
   features <- prepare_features(daily, TRAIN_PERIOD)

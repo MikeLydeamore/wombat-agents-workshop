@@ -9,9 +9,9 @@ Coding agents may substantially reduce the time required for routine
 analytical work. The practical challenge is to retain the safeguards that
 make an analysis credible when several agents can inspect files, run
 commands and propose changes concurrently. This workshop develops a
-workflow around four linked practices: separating concurrent work, limiting
-the available capabilities, reviewing changes independently and recording
-the computational environment.
+workflow around a repeated sequence: **specify, change, inspect, check and
+reproduce**. Agents make changes cheaper; that makes disciplined review and
+reproducible checks more important, not less.
 
 In this setting, reproducibility means more than rerunning the final script.
 Another analyst should be able to reconstruct what an agent was asked to
@@ -35,30 +35,33 @@ allow and what evidence to require—apply more broadly.
 
 You will be able to:
 
-- run several coding agents in parallel without them interfering with each other, using git worktrees;
-- find and fix a hidden regression with `git bisect run`;
-- configure agent permissions for a bounded analytical task;
-- independently review an agent's changes against explicit acceptance criteria; and
-- explain what a lockfile and a container do, and do not, establish about reproducibility.
+- turn an analytical request into observable acceptance criteria;
+- inspect and selectively stage an agent's changes as a focused Git commit;
+- use fast local hooks and repeatable CI checks without confusing them with analytical review;
+- delegate bounded tasks in separate worktrees and independently review their results; and
+- rerun an integrated analysis from a clean checkout and explain what that establishes.
 
 ## The scenario {.unnumbered}
 
 Our working repository is [`melb-pedestrian-forecasts`](https://github.com/MikeLydeamore/melb-pedestrian-forecasts): an R project that ingests the [City of Melbourne Pedestrian Counting System](https://data.melbourne.vic.gov.au/explore/dataset/pedestrian-counting-system-monthly-counts-per-hour/information/) (CC BY 4.0), engineers features, fits forecast models, and renders a weekly foot traffic report.
 
-The repo has ~20 commits of realistic history — including some mistakes nobody has noticed yet. You'll find them.
+The repository retains a realistic history, including a planted regression
+for an optional bisection exercise. The live workshop starts from a checked,
+passing baseline and introduces a deliberately flawed proposed change.
 
 ## The three hours {.unnumbered}
 
 | Time | Segment | Format |
 |------|---------|--------|
-| 0:00–0:15 | Framing: reproducibility, validity, auditability, threat boundaries | Everyone |
-| 0:15–0:35 | Repository context: `AGENTS.md`, acceptance criteria and tests | Hands-on |
-| 0:35–1:05 | Worktrees, parallel agents and task boundaries | Hands-on |
-| 1:05–1:20 | Scripted regression diagnosis with `git bisect run` | Hands-on |
-| 1:20–1:35 | Break + hosted-versus-local model demo | Instructor |
-| 1:35–2:00 | Permissions, containment and reproducible environments | Walkthrough |
-| 2:00–2:30 | OpenCode agents, independent review and reusable skills | Hands-on |
-| 2:30–3:00 | Parallel capstone: integrate, verify and reproduce | Everyone |
+| 0:00–0:15 | What makes an agent-assisted analysis trustworthy? | Discussion + flawed-change preview |
+| 0:15–0:35 | Specify the task and establish a baseline | Hands-on |
+| 0:35–1:00 | Git as the review boundary | Hands-on |
+| 1:00–1:20 | Automate the mechanical checks | Hands-on |
+| 1:20–1:30 | Break | |
+| 1:30–1:50 | Delegate safely: worktrees, permissions and review roles | Guided practice |
+| 1:50–2:05 | Reproduce outside your current session | Prepared demonstration |
+| 2:05–2:50 | Capstone: implement, review, integrate, reproduce | Hands-on |
+| 2:50–3:00 | What have we established? Evidence and limitations | Debrief |
 
 ## Before you arrive {.unnumbered}
 

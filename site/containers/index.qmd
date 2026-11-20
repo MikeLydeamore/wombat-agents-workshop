@@ -1,6 +1,40 @@
 ---
-title: "Containment and reproducibility"
+title: "Reproduce outside your current session"
 ---
+
+**Live segment: 15 minutes, prepared demonstration.** Participants need not
+install or build a container during the session. First demonstrate a clean
+checkout; then use an image built and tested beforehand to illustrate the
+environment boundary.
+
+## The clean-checkout test
+
+Commit the reviewed work first, then use a separate clone:
+
+```sh
+git rev-parse HEAD
+git clone --no-local . ../reproduce-demo
+cd ../reproduce-demo
+Rscript -e 'renv::restore(prompt = FALSE)'
+make verify
+```
+
+Cloning copies committed history, not uncommitted edits or ignored
+artefacts. Confirm the new checkout's commit matches the intended source
+commit and that the run regenerates data, metrics and the report. Compare
+reported quantities, not merely exit codes or HTML bytes; record numerical
+tolerances where relevant.
+
+For the demonstration, make a disposable demo clone's script depend on an
+untracked helper. Commit the script but omit the helper. The original run
+works, but a fresh clone fails: a successful local run is not evidence
+about the committed version.
+
+A new clone still shares the host's R installation, system libraries and
+possibly a package cache. It tests missing-file and session assumptions,
+not full environment isolation.
+
+## Boundaries for agent execution
 
 Requiring approval for every command limits the value of an autonomous
 workflow. Giving an agent unrestricted access to a laptop creates a
@@ -75,12 +109,12 @@ COPY .Rprofile DESCRIPTION ./
 COPY renv/activate.R renv/activate.R
 COPY renv/settings.json renv/settings.json
 
-# Restore exactly the locked package versions (cached unless lockfile changes)
+# Restore locked package versions (cached unless lockfile changes)
 RUN R -e "renv::restore(prompt = FALSE)"
 
 COPY . .
 
-CMD ["make", "test"]
+CMD ["sh", "-c", "make model test report"]
 ```
 
 Notes on the choices:
@@ -94,7 +128,9 @@ Notes on the choices:
   time and binary availability depend on the configured repository and
   platform; do not promise that every package will be available as a binary.
 
-Run it:
+The computational container does not install the development formatter.
+Run `make verify` on the host or in CI; the container independently rebuilds
+the model, runs tests and renders the report. Run the prepared image:
 
 ```sh
 docker build -t melb-pedestrian .
@@ -114,10 +150,10 @@ live workflow; the configuration is provided in
 ::: {.callout-note}
 ## Live demo (instructor)
 
-We'll start the containerised repo without host mounts or credentials,
-break something inside it, delete the container, and rebuild it from
-scratch. Then we will identify which guarantees disappear when a host
-directory, network access or credentials are added.
+Build the image before the workshop and keep a recorded output available
+if the runtime or network is unavailable. Compare its metrics with the host
+run. The image used for a final result must be rebuilt from that result's
+clean checkout; an earlier prepared image does not verify later edits.
 :::
 
 ## Practical implications for agent workloads
@@ -136,8 +172,11 @@ directory, network access or credentials are added.
 ## How the controls fit together
 
 Containerisation provides a stronger execution boundary, at the cost of
-additional setup and build time. OpenCode permissions complement that
-boundary by determining which capabilities an agent may request during an
-interactive task. The next chapter brings those controls together with
-project instructions, specialised agents and reusable verification
-procedures.
+additional setup and build time. The base-image digest is pinned, but the
+APT repositories and bootstrap downloads remain external dependencies;
+this recipe is not a fully archived or hermetic build. Preserve artefacts
+and repositories where long-term reconstruction matters.
+
+The capstone now combines bounded changes, diff review, automated gates
+and a clean rerun. Successful execution is evidence of computational
+reproducibility, not a certificate of analytical validity.

@@ -45,9 +45,12 @@ book:
   chapters:
     - index.qmd
     - setup/index.qmd
+    - baseline/index.qmd
+    - git-hygiene/index.qmd
+    - quality-gates/index.qmd
     - git-worktrees/index.qmd
-    - containers/index.qmd
     - opencode/index.qmd
+    - containers/index.qmd
     - capstone/index.qmd
     - optional/index.qmd
 

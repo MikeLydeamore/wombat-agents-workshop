@@ -18,7 +18,7 @@ fit_baseline <- function(features) {
   features |>
     filter(split == "train") |>
     mutate(location_id = factor(location_id)) |>
-    lm(pedestriancount ~ is_weekend + month + location_id, data = _)
+    lm(pedestriancount ~ dow + month + location_id, data = _)
 }
 
 #' Mean absolute percentage error
@@ -34,8 +34,12 @@ mape <- function(actual, predicted) {
 evaluate_sensor <- function(features, model, location_id) {
   holdout <- features |>
     filter(split == "holdout", location_id == !!location_id) |>
-    mutate(location_id = factor(location_id,
-                                levels = levels(model$model$location_id)))
+    mutate(
+      location_id = factor(
+        location_id,
+        levels = levels(model$model$location_id)
+      )
+    )
 
   holdout <- holdout |>
     mutate(predicted = predict(model, newdata = holdout))
@@ -47,9 +51,13 @@ evaluate_sensor <- function(features, model, location_id) {
 }
 
 write_metrics <- function(metrics, path = METRICS_JSON) {
-  lines <- vapply(names(metrics), function(k) {
-    sprintf('  "%s": %.4f', k, metrics[[k]])
-  }, character(1))
+  lines <- vapply(
+    names(metrics),
+    function(k) {
+      sprintf('  "%s": %.4f', k, metrics[[k]])
+    },
+    character(1)
+  )
   json <- paste0("{\n", paste(lines, collapse = ",\n"), "\n}\n")
   writeLines(json, path)
 }
@@ -58,8 +66,10 @@ write_metrics <- function(metrics, path = METRICS_JSON) {
 train_main <- function() {
   dir.create(dirname(METRICS_JSON), recursive = TRUE, showWarnings = FALSE)
 
-  daily <- readr::read_csv("data/processed/daily_counts.csv",
-                           show_col_types = FALSE) |>
+  daily <- readr::read_csv(
+    "data/processed/daily_counts.csv",
+    show_col_types = FALSE
+  ) |>
     mutate(sensing_date = as.Date(sensing_date))
 
   features <- prepare_features(daily, TRAIN_PERIOD)
@@ -67,9 +77,11 @@ train_main <- function() {
 
   metrics <- c(
     c(1, 35, 31) |>
-      rlang::set_names(c("mape_bourke_mall_north",
-                         "mape_southbank",
-                         "mape_lygon")) |>
+      rlang::set_names(c(
+        "mape_bourke_mall_north",
+        "mape_southbank",
+        "mape_lygon"
+      )) |>
       lapply(function(loc) evaluate_sensor(features, model, loc)),
     list(
       n_train = sum(features$split == "train"),
@@ -78,7 +90,10 @@ train_main <- function() {
   )
 
   write_metrics(metrics)
-  message(sprintf("wrote %s (MAPE Bourke Mall N: %.1f%%)",
-                  METRICS_JSON, metrics$mape_bourke_mall_north))
+  message(sprintf(
+    "wrote %s (MAPE Bourke Mall N: %.1f%%)",
+    METRICS_JSON,
+    metrics$mape_bourke_mall_north
+  ))
   invisible(metrics)
 }

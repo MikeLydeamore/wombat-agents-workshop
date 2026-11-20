@@ -1,17 +1,15 @@
 ---
 description: Reviews statistical code for correctness, leakage, evidence, and test coverage
 mode: subagent
-permission:
-  edit: deny
-  external_directory: deny
-  webfetch: deny
-  websearch: deny
-  bash:
-    "*": ask
-    "git diff*": allow
-    "git log*": allow
-    "git status*": allow
-    "make test": allow
+permissions:
+  - { action: "*", resource: "*", effect: deny }
+  - { action: read, resource: "*", effect: allow }
+  - { action: glob, resource: "*", effect: allow }
+  - { action: grep, resource: "*", effect: allow }
+  - { action: shell, resource: "git diff *", effect: allow }
+  - { action: shell, resource: "git log *", effect: allow }
+  - { action: shell, resource: "git status *", effect: allow }
+  - { action: shell, resource: "git show *", effect: allow }
 ---
 You are a senior statistical reviewer for an analytics consultancy.
 
