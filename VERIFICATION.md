@@ -49,8 +49,15 @@ report. It was replaced with imports of the specific already-locked
 packages, as was the same import in the existing EDA notebook. No package
 versions or frozen inputs were changed.
 
-The corrected clean-checkout container build and computational rerun are
-being checked separately from the host gates.
+The corrected clean-checkout container built successfully, restoring 71
+locked packages from source. `make model test report` passed inside it:
+nine assertions, no test warnings or skips, and a rendered report. All
+five metrics above matched the host JSON at its recorded precision.
+
+Tested image manifest:
+`sha256:3e69c496bfe4e70ce6828528e959ba03869ecf5e5ad16746092860c1eef7e985`.
+The build used cached base/system layers; it was not a fully uncached or
+offline build. Report HTML was not compared byte-for-byte.
 
 ## Limits
 
