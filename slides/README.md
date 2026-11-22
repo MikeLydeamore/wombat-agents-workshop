@@ -16,14 +16,23 @@ prompts, expected exercise outcomes and demo caveats. Exercise slides
 stay on screen while participants work. Timings refer to the complete
 segment, including explanation, not additional exercise time.
 
-The first draft contains 47 slides including the title. For a PDF handout,
+The deck contains 50 slides including the title, with a linked agenda and
+eight numbered, blue section dividers. Content slides show the current
+section and an eight-part progress indicator. The break and closing slides
+are visually distinct but are not additional numbered sections.
+
+The section headings also form Reveal's actual chapter groups, rather than
+only looking like dividers. Linear navigation still advances through the
+whole deck; the agenda and Reveal menu support jumping between chapters.
+
+For a PDF handout,
 open the rendered deck with `?print-pdf` appended to its URL and use the
 browser's Save as PDF, with backgrounds enabled. The print layout shows
 fragments together; it is not a substitute for the interactive presentation.
 No venue, internal organisation, event date or private distribution URL
 has been assumed.
 
-The local first-draft render also includes `slides/_output/workshop.pdf`.
+The local render also includes `slides/_output/workshop.pdf`.
 Generated HTML/PDF files are ignored by Git; the Quarto source and bundled
 assets are the versioned originals. CI renders the HTML but does not
 generate the optional PDF.

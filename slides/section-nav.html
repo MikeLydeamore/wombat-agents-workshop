@@ -1,0 +1,46 @@
+<nav id="workshop-section-nav" aria-label="Current workshop section" hidden>
+  <span class="section-position"></span>
+  <span class="section-label"></span>
+  <span class="section-ticks" aria-hidden="true"></span>
+</nav>
+<script>
+(() => {
+  const initialise = () => {
+    const navigation = document.getElementById("workshop-section-nav");
+    const slides = Reveal.getSlides();
+    const dividers = slides.filter(slide => slide.dataset.sectionNumber);
+    const sections = new Map();
+    let current = null;
+    for (const slide of slides) {
+      if (slide.dataset.sectionNumber) current = slide;
+      sections.set(slide, current);
+    }
+    const update = () => {
+      const slide = Reveal.getCurrentSlide();
+      const section = sections.get(slide);
+      document.body.classList.toggle("workshop-divider-active",
+        slide.classList.contains("section-slide"));
+      navigation.hidden = !section || slide === section ||
+        slide.classList.contains("pause-slide") ||
+        slide.classList.contains("closing-slide");
+      if (navigation.hidden) return;
+      const number = Number(section.dataset.sectionNumber);
+      navigation.querySelector(".section-position").textContent =
+        `${section.dataset.sectionNumber} / ${String(dividers.length).padStart(2, "0")}`;
+      navigation.querySelector(".section-label").textContent = section.dataset.sectionLabel;
+      navigation.querySelector(".section-ticks").replaceChildren(
+        ...dividers.map((divider, index) => {
+          const tick = document.createElement("span");
+          if (index + 1 < number) tick.className = "completed";
+          if (index + 1 === number) tick.className = "current";
+          return tick;
+        })
+      );
+    };
+    Reveal.on("slidechanged", update);
+    update();
+  };
+  if (Reveal.isReady()) initialise();
+  else Reveal.on("ready", initialise);
+})();
+</script>

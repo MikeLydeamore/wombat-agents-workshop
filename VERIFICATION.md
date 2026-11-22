@@ -12,15 +12,20 @@ found at `~/projects/slides`, rather than the requested `~/projects/talks`;
 those sources were not modified.
 
 - `quarto render slides` and `quarto render site`: both completed.
-- Chromium/Reveal validation: 47 slides, with speaker notes on all 46
-  non-title slides, and no unintended nested sections.
+- Chromium/Reveal validation after the structure pass: 50 slides, with
+  speaker notes on all 49 non-title slides. Eight numbered chapter dividers
+  create eight intentional Reveal stacks; layout panels create no
+  unintended nested sections.
+- All eight agenda links were clicked and checked against their target
+  chapters. The current-section footer was checked throughout the deck;
+  it is hidden on the title, agenda, dividers, break and closing slides.
 - Layout checked at 1280×720, 1440×900 and 1024×768 with fragments shown:
   no detected slide-content overflow.
 - Representative title, concept, code/exercise and capstone slides were
   inspected visually.
 - Offline rendering: embedded Fira Sans faces loaded; no HTTP resource
   requests or browser runtime errors were observed.
-- A 47-page PDF was generated from Reveal's print layout in
+- A 50-page PDF was generated from Reveal's print layout in
   `slides/_output/workshop.pdf`. Generated outputs are ignored by Git.
 - Slide rendering was added to the existing CI workflow; hosted CI has
   not been run or published.

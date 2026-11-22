@@ -9,6 +9,53 @@ title-slide-attributes:
   data-background-position: center
 ---
 
+## Today’s structure {#workshop-outline}
+
+:::: {.columns}
+::: {.column width="50%"}
+1. [Why this workflow?](#why-this-workflow)
+2. [Establish the baseline](#establish-the-baseline)
+3. [Review changes with Git](#review-changes-with-git)
+4. [Automate the checks](#automate-the-checks)
+:::
+::: {.column width="50%"}
+5. [Delegate safely](#delegate-safely)
+6. [Reproduce the result](#reproduce-the-result)
+7. [Capstone](#capstone)
+8. [Debrief and takeaways](#debrief-and-takeaways)
+:::
+::::
+
+::: {.takeaway}
+Three hours, including hands-on work and a break after section 4.
+:::
+
+::: {.notes}
+Use this as the navigable map rather than another content slide to explain
+at length. The first four parts establish scope, review and automated
+checks; after the break we delegate, reconstruct and integrate the work.
+The agenda links jump to the numbered section dividers. Each divider
+states the next goal; the footer identifies the current section on
+ordinary slides. The detailed timing remains in the presenter notes and
+participant materials.
+:::
+
+# Why this workflow? {#why-this-workflow .section-slide data-background-color="#006dae" data-section-number="01" data-section-label="Why this workflow?"}
+
+::: {.section-number}
+01 / 08
+:::
+
+::: {.lede}
+Faster changes need evidence, not just confidence.
+:::
+
+::: {.notes}
+Open section one. This divider makes the framing an explicit part of the
+workshop, rather than an unlabelled preamble. The opening discussion and
+examples occupy the first 15 minutes, including the agenda.
+:::
+
 ## The agent says it works
 
 > “I’ve added the test and cleaned up a few things.
@@ -160,7 +207,11 @@ trading-window measure and audits quality; it does not claim to estimate
 the causal benefit of opening later.
 :::
 
-## Establish the baseline {.section-slide}
+# Establish the baseline {#establish-the-baseline .section-slide data-background-color="#006dae" data-section-number="02" data-section-label="Establish the baseline"}
+
+::: {.section-number}
+02 / 08
+:::
 
 ::: {.lede}
 Before asking what changed, know what already worked.
@@ -287,7 +338,11 @@ Do not teach participants to snapshot their personal library over the
 provided lockfile to silence warnings.
 :::
 
-## Git is the review boundary {.section-slide}
+# Review changes with Git {#review-changes-with-git .section-slide data-background-color="#006dae" data-section-number="03" data-section-label="Review changes with Git"}
+
+::: {.section-number}
+03 / 08
+:::
 
 ::: {.lede}
 Accept the intended change, not the whole agent session.
@@ -419,7 +474,11 @@ are restored manually after review. There should be no unexplained edits
 left over. Keep this practice branch for the next segment.
 :::
 
-## Automate the mechanical checks {.section-slide}
+# Automate the checks {#automate-the-checks .section-slide data-background-color="#006dae" data-section-number="04" data-section-label="Automate the checks"}
+
+::: {.section-number}
+04 / 08
+:::
 
 ::: {.lede}
 “Please follow our conventions” is not an executable check.
@@ -572,7 +631,7 @@ file checks can be inspected without modifying the real frozen inputs.
 The instructor smoke test exercises those cases in a disposable repo.
 :::
 
-## Break {.section-slide}
+## Break {.pause-slide data-background-color="#f2f6f9"}
 
 ::: {.lede}
 10 minutes.
@@ -587,7 +646,11 @@ Troubleshoot setup issues without turning them into invitations to skip
 the checks. Keep the timing flexible inside the agreed three-hour shape.
 :::
 
-## Delegate safely {.section-slide}
+# Delegate safely {#delegate-safely .section-slide data-background-color="#006dae" data-section-number="05" data-section-label="Delegate safely"}
+
+::: {.section-number}
+05 / 08
+:::
 
 ::: {.lede}
 Separate where agents work—and decide what they may do.
@@ -780,7 +843,11 @@ sequence. If the agent proposes edits during a read-only task, reject
 and investigate. Confirm each terminal's directory and branch.
 :::
 
-## Reproduce outside your session {.section-slide}
+# Reproduce the result {#reproduce-the-result .section-slide data-background-color="#006dae" data-section-number="06" data-section-label="Reproduce the result"}
+
+::: {.section-number}
+06 / 08
+:::
 
 ::: {.lede}
 Your current directory knows things Git does not.
@@ -913,7 +980,11 @@ and used cached system layers. Do not overstate it as a fully archived,
 offline or hermetic build. The verification record contains the details.
 :::
 
-## Capstone: integrate the workflow {.section-slide}
+# Capstone {#capstone .section-slide data-background-color="#006dae" data-section-number="07" data-section-label="Capstone"}
+
+::: {.section-number}
+07 / 08
+:::
 
 ::: {.lede}
 One stakeholder question. Two related streams. One reviewed result.
@@ -1034,6 +1105,24 @@ render the new notebook through verify. Container builds are optional,
 not on the critical path.
 :::
 
+# Debrief and takeaways {#debrief-and-takeaways .section-slide data-background-color="#006dae" data-section-number="08" data-section-label="Debrief and takeaways"}
+
+::: {.section-number}
+08 / 08
+:::
+
+::: {.lede}
+What can we now claim—and what remains uncertain?
+:::
+
+::: {.notes}
+Introduce the final ten-minute section explicitly. We have moved from
+implementation to interpreting the evidence and choosing transferable
+habits. Ask participants to distinguish a successful rerun from validation
+of the business conclusion before discussing what they will take back
+to their own projects.
+:::
+
 ## What did we actually establish?
 
 - What changed—and what did we reject?
@@ -1070,7 +1159,7 @@ undeclared dependencies. Choose an appropriate check or review practice,
 not a new agent role by default.
 :::
 
-## Faster changes. Same responsibility. {.section-slide}
+## Faster changes. Same responsibility. {.closing-slide}
 
 ::: {.lede}
 Specify. Change. Inspect. Check. Reproduce.

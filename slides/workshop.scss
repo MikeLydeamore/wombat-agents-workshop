@@ -132,14 +132,66 @@ $code-block-color: #111;
 }
 .exercise .duration p { margin: 0 0 0.7em; }
 .chapter-ref { color: var(--workshop-muted); font-size: 0.62em; margin-top: 1em; }
-.reveal section.section-slide h2 {
-  color: var(--workshop-blue);
+.reveal section.section-slide h1 {
+  color: #fff;
   border: 0;
   font-size: 2em;
   padding: 0;
+  line-height: 1.08;
+  max-width: 1100px;
 }
-.section-slide .lede { max-width: 1000px; }
-.reveal section.section-slide { padding-top: 130px; }
+.reveal section.section-slide {
+  color: #fff;
+  padding-top: 170px;
+}
+.section-slide .lede { max-width: 1000px; color: #fff; }
+.section-number {
+  position: absolute;
+  top: 65px;
+  font-size: 0.7em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #fff;
+}
+.reveal section.pause-slide,
+.reveal section.closing-slide { padding-top: 130px; }
+.reveal section.pause-slide h2,
+.reveal section.closing-slide h2 {
+  border: 0;
+  padding: 0;
+  color: var(--workshop-blue);
+  font-size: 1.9em;
+}
+#workshop-outline ol { font-size: 0.86em; margin-left: 1.3em; }
+#workshop-outline li { margin-bottom: 0.65em; }
+#workshop-outline a { color: #111; text-decoration: none; }
+#workshop-outline a:hover { color: var(--workshop-blue); }
+#workshop-section-nav {
+  position: fixed;
+  bottom: 17px;
+  left: 68px;
+  right: 110px;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  z-index: 25;
+  font-family: "Fira Sans", "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  color: #5a5a5a;
+  pointer-events: none;
+}
+#workshop-section-nav[hidden] { display: none; }
+.section-position { font-weight: 700; color: #006dae; }
+.section-ticks { display: inline-flex; gap: 4px; margin-left: 0.4em; }
+.section-ticks span { display: block; height: 4px; width: 16px; background: #ddd; }
+.section-ticks .completed { background: #82b5d3; }
+.section-ticks .current { background: #006dae; }
+.workshop-divider-active .reveal .slide-number,
+.workshop-divider-active .reveal .controls,
+.workshop-divider-active .reveal .slide-menu-button,
+.workshop-divider-active .reveal .slide-menu-button a { color: #fff; }
+.workshop-divider-active .reveal .progress { color: #fff; }
+.print-pdf #workshop-section-nav { display: none; }
 .reveal table { font-size: 0.76em; margin-left: 0; }
 .reveal table th, .reveal table td { padding: 0.35em 0.6em; }
 .reveal .columns { gap: 1em; }
@@ -147,4 +199,5 @@ $code-block-color: #111;
 .reveal .controls { color: var(--workshop-blue); }
 @media print {
   .fragment { opacity: 1 !important; visibility: visible !important; }
+  #workshop-section-nav { display: none; }
 }

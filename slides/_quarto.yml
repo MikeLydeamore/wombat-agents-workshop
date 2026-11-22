@@ -21,6 +21,8 @@ format:
     hash: true
     history: true
     navigation-mode: linear
+    slide-level: 2
+    include-after-body: section-nav.html
     code-overflow: wrap
     code-copy: false
     code-line-numbers: false
