@@ -65,3 +65,15 @@ h4 {
 .exercise > header {
     font-weight: bold;
 }
+
+.activity-checkpoint {
+    border-left: 5px solid $primary;
+    background: rgba(167, 198, 209, 0.15);
+    padding: 0.8rem 1.2rem;
+    margin: 1rem 0 1.5rem;
+}
+.activity-checkpoint p:last-child { margin-bottom: 0; }
+.activity-checkpoint .activity-timing {
+    font-weight: bold;
+    color: $primary;
+}

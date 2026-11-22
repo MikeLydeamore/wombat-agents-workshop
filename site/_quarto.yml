@@ -58,3 +58,6 @@ format:
   html:
     theme: custom.scss
     toc: true
+
+filters:
+  - ../tools/activity-handoffs.lua

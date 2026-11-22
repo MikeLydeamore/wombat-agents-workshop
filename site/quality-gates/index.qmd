@@ -129,7 +129,10 @@ It inspects the **index**. This is the snapshot the next commit would
 record. A hook that checked only the working copy could approve content
 that was not actually being committed.
 
-## Guided exercise: enable the hook and encounter a failure
+## Exercise 3 — Make a commit fail {#exercise-03 data-activity-title="exercise-03"}
+
+::: {.activity-checkpoint data-activity="exercise-03"}
+:::
 
 Continue on your clean `practice-mape-test` branch after the preceding
 lesson. Enable the inspected hook:
@@ -212,6 +215,14 @@ keeps that decision explicit.
 You do not need to alter frozen inputs or create a huge file during the
 live lesson. Read those checks in the script; the supplied instructor
 smoke test exercises them in a disposable repository.
+
+### Finished: Exercise 3 {#exercise-03-finish}
+
+Stop after the corrected test is committed and the working tree is clean.
+Explain why formatting without restaging did not repair the proposed
+commit. Read the CI explanation below during the discussion, then take
+the scheduled break. After the break, start
+[Exercise 4 — Prepare bounded tasks](../git-worktrees/index.qmd#exercise-04).
 
 ## How CI complements hooks
 

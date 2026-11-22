@@ -53,7 +53,14 @@ your different local environment over their lockfile merely to remove a
 warning. The R version must also be installed, and non-R tools such as Air
 and Pandoc need their own provisioning.
 
-## The clean-checkout test
+## Demo 1 — Follow the clean rerun {#demo-01 data-activity-title="demo-01"}
+
+::: {.activity-checkpoint data-activity="demo-01"}
+:::
+
+This is an **instructor demonstration**. Follow and predict the outcomes
+without changing your prepared task worktrees. The commands are provided
+so you can repeat the demonstration later.
 
 ### Worked example: reconstruct the committed project
 
@@ -314,6 +321,14 @@ if the runtime or network is unavailable. Compare its metrics with the host
 run. The image used for a final result must be rebuilt from that result's
 clean checkout; an earlier prepared image does not verify later edits.
 :::
+
+## Finished: Demo 1 {#demo-01-finish}
+
+Stop once you can identify the source versions being compared, interpret
+the metrics comparison and explain why a fresh clone can expose a hidden
+dependency. You do not need to build a container during class. Next:
+[Exercise 5 — Implement, review, integrate, reproduce](../capstone/index.qmd#exercise-05).
+The remaining material is background and troubleshooting.
 
 ## Practical implications for agent workloads
 

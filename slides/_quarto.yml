@@ -35,3 +35,6 @@ format:
 execute:
   eval: false
   echo: true
+
+filters:
+  - ../tools/activity-handoffs.lua

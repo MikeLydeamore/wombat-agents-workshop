@@ -4,6 +4,41 @@ The executable example was checked from outer source commit `63e5cdf`.
 Subsequent edits add teaching notes and this verification record, not
 changes to the computational pipeline.
 
+## Slide-to-notes handoffs
+
+Exercises 1–5 and instructor-led Demo 1 now share titles, start/finish
+instructions and expected outcomes from `activities.json`, rendered by a
+common Lua filter. Stable anchors and explicit completion checkpoints were
+added to the notes, including the two-part Exercise 4 handoff.
+
+- Both Quarto projects rendered successfully.
+- `python3 tools/check_activity_links.py` passed for all six activities:
+  matching titles/checkpoints, start and finish anchors, online/local link
+  targets, continuation anchors and QR destination metadata.
+- All ten notes pages passed a local HTML link/fragment check.
+- All six local notes links were clicked from the offline rendered deck
+  and opened the expected page and activity fragment.
+- All six QR codes were decoded independently from projected-size browser
+  screenshots using ZXing, matching the complete intended URL and anchor.
+  Segno 1.6.6 generated the committed SVG artwork; generation/decoding tools
+  were installed in an isolated temporary environment.
+- The 50-slide deck retained its 49 speaker-note blocks. Layout checks at
+  1280×720, 1440×900 and 1024×768 found no overflow after the handoff cards
+  and delivery-URL warnings were added. The 50-page PDF was regenerated.
+- URL reconfiguration and QR regeneration were tested in an isolated copy
+  with an example intranet path; invalid URL roots were rejected without
+  changing the real configuration.
+- CI now checks the local activity handoffs after rendering. Hosted CI
+  has not been executed.
+
+**Delivery limitation:** the default intended public workshop URL returned
+404. No notes have been published and no real internal URL was supplied.
+The slides visibly warn that their online address is not configured for
+this delivery. Configure the actual URL, regenerate the QR assets, publish
+the matching notes and test phone/network access before using the codes
+live. Local notes links work from the rendered file layout or a server at
+the repository root; they are not phone links.
+
 ## Presenter deck
 
 The standalone deck in `slides/` was compared with the local talk sources

@@ -70,7 +70,12 @@ other rules, including caution around environment files. Do not replace
 the full file with a shorter teaching example. Permissions can also be
 affected by agent-specific rules and configuration outside the project.
 
-### Guided exercise: predict, then inspect
+## Exercise 4, Part B — Inspect agent permissions {#exercise-04b}
+
+Continue [Exercise 4 — Prepare bounded tasks](../git-worktrees/index.qmd#exercise-04)
+after creating both worktrees. Use one of those checkouts for the read-only
+request below. The preceding permission explanation is reference material
+for predicting the result.
 
 In one of the prepared task checkouts, open `opencode.json` and predict the
 result for reading `R/features.R`, editing it, running `make verify`, and
@@ -111,6 +116,15 @@ authority. Inspect commands, hooks and dependencies before executing them.
 Shell filesystem and network effects require stronger controls than a
 prompt instruction or a command-name allowlist.
 :::
+
+### Finished: Exercise 4 {#exercise-04-finish}
+
+Stop when both worktrees are prepared, you have inspected the permission
+rules, and the read-only explanation has been checked against the source.
+There should be no implementation changes from this task. Be ready to name
+one boundary worktrees provide and one they do not. Next, follow
+[Demo 1 — Follow the clean rerun](../containers/index.qmd#demo-01).
+Keep the remaining delegation examples as reference for the capstone.
 
 ## Give the agent a bounded task
 

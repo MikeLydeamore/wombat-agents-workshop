@@ -118,6 +118,18 @@ containers: those concepts are explained before the exercises that use
 them. Ask when a command's purpose is unclear rather than copying it
 without knowing which files it may affect.
 
+## Find your exercise {#exercises .unnumbered}
+
+The numbered activity on the projected slide matches the heading and
+checkpoint in these notes. Open that activity, follow its **Start here**
+instructions and stop at its **Finished** checkpoint before moving on.
+Exercise 4 has two linked parts across the worktree and permissions chapters.
+Demo 1 is instructor-led, not an extra required exercise.
+Exercise numbers are separate from the deck's eight section numbers.
+
+::: {.activity-index}
+:::
+
 ## How to use these materials {.unnumbered}
 
 The live schedule is three hours; the notes are intentionally more detailed

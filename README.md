@@ -18,6 +18,11 @@ and open `slides/_output/index.html`. The standalone Reveal.js deck follows
 the same workshop sequence, with exercise holding slides and speaker notes.
 See `slides/README.md` for style references and presentation controls.
 
+Exercise numbers, titles and start/finish checkpoints are shared with the
+notes through `activities.json`. Build both projects to use local exercise
+links. QR codes and online links need the real delivery URL configured and
+the matching notes published; see the delivery checklist in `slides/README.md`.
+
 After committing source changes, run `python3 tools/test_quality_gates.py`
 to smoke-test the staged-snapshot hook and review fixture in a disposable
 participant repository. This instructor check requires Python, Git, R and

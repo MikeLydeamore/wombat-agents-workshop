@@ -1,0 +1,81 @@
+{
+  "notes_base_url": "https://mikelydeamore.github.io/wombat-agents-workshop/",
+  "delivery_url_configured": false,
+  "activities": [
+    {
+      "id": "exercise-01",
+      "label": "Exercise 1",
+      "title": "Define “done”",
+      "path": "baseline/index.html",
+      "anchor": "exercise-01",
+      "finish_anchor": "exercise-01-finish",
+      "timing": "Baseline segment · 20 minutes total",
+      "start": "Open the prepared project; inspect its status and run make verify.",
+      "finish": "Record the baseline and the MAPE test’s acceptance criteria.",
+      "outcome": "An independently calculated expected answer and a clear permitted scope."
+    },
+    {
+      "id": "exercise-02",
+      "label": "Exercise 2",
+      "title": "Review a flawed response",
+      "path": "git-hygiene/index.html",
+      "anchor": "exercise-02",
+      "finish_anchor": "exercise-02-finish",
+      "timing": "Git review segment · 25 minutes total",
+      "start": "On a clean practice branch, run the supplied review fixture.",
+      "finish": "Keep only the intended test; format, verify, review the staged diff and commit.",
+      "outcome": "One focused commit, with no unexplained edits left over."
+    },
+    {
+      "id": "exercise-03",
+      "label": "Exercise 3",
+      "title": "Make a commit fail",
+      "path": "quality-gates/index.html",
+      "anchor": "exercise-03",
+      "finish_anchor": "exercise-03-finish",
+      "timing": "Quality-gate segment · 20 minutes total",
+      "start": "Inspect and enable the hook on your clean practice branch.",
+      "finish": "Reject the unformatted test, then format, restage, verify and commit it.",
+      "outcome": "A passing commit and an explanation of why the staged copy mattered."
+    },
+    {
+      "id": "exercise-04",
+      "label": "Exercise 4",
+      "title": "Prepare bounded tasks",
+      "path": "git-worktrees/index.html",
+      "anchor": "exercise-04",
+      "finish_anchor": "exercise-04a-finish",
+      "continuation_path": "opencode/index.html",
+      "continuation_anchor": "exercise-04b",
+      "continuation_finish_anchor": "exercise-04-finish",
+      "timing": "Delegation segment · 20 minutes total",
+      "start": "Part A: return to clean main and prepare the two task worktrees.",
+      "finish": "Part B: inspect permissions and verify a read-only explanation of the split.",
+      "outcome": "Prepared worktrees and an explanation of what their boundaries do not protect."
+    },
+    {
+      "id": "demo-01",
+      "label": "Demo 1",
+      "title": "Follow the clean rerun",
+      "path": "containers/index.html",
+      "anchor": "demo-01",
+      "finish_anchor": "demo-01-finish",
+      "timing": "Instructor demonstration · 15-minute segment",
+      "start": "Follow the instructor’s fresh-clone demonstration; predict what Git copies.",
+      "finish": "Compare source identifiers and metrics after restoring and rebuilding.",
+      "outcome": "An explanation of one hidden dependency a fresh clone can expose."
+    },
+    {
+      "id": "exercise-05",
+      "label": "Exercise 5",
+      "title": "Implement, review, integrate, reproduce",
+      "path": "capstone/index.html",
+      "anchor": "exercise-05",
+      "finish_anchor": "exercise-05-finish",
+      "timing": "Capstone · 45 minutes total",
+      "start": "Agree both streams’ definitions and criteria in the prepared worktrees.",
+      "finish": "Review, merge, clean-clone and compare; record any checks not performed.",
+      "outcome": "A reviewed result and a stakeholder response with evidence and limitations."
+    }
+  ]
+}

@@ -55,7 +55,10 @@ an analytical constraint, not merely a coding preference.
 You do not need to read every function before working. First find the
 entry points and constraints; then follow the code relevant to the task.
 
-## Guided exercise: establish the starting point
+## Exercise 1 — Define “done” {#exercise-01 data-activity-title="exercise-01"}
+
+::: {.activity-checkpoint data-activity="exercise-01"}
+:::
 
 Use the prepared **example repository**, not the workshop website's
 repository. Open a terminal in its `melb-pedestrian-forecasts` directory,
@@ -182,7 +185,13 @@ so everyone can practise reviewing the same change.
 
 Use `evidence/TEMPLATE.md` throughout the workshop. Record acceptance
 criteria, the baseline commit, commands and outcomes, review findings and
-checks not performed. A useful initial entry would say:
+checks not performed. For this first exercise, keep your initial record in
+a notebook or scratch document **outside the example repository**; do not
+edit the shared template. Exercise 2's fixture requires a clean tree,
+including no new untracked evidence files. The capstone records can later
+be committed deliberately with their own task changes.
+
+A useful initial entry would say:
 
 ```text
 Task: test existing zero-count handling and percentage units in MAPE.
@@ -200,6 +209,13 @@ Include the final commit identifier in the handover or review record;
 do not try to embed a commit's own hash inside itself. Prompt logs can
 support an audit, but are not required to rerun the analysis. Review logs
 before sharing them: they may contain sensitive data or credentials.
+
+### Finished: Exercise 1 {#exercise-01-finish}
+
+Stop when your evidence record contains the baseline commit and observed
+verification result, the independently calculated MAPE answer, and the
+acceptance criteria and exclusions. Do not implement the test yet.
+Next: [Exercise 2 — Review a flawed response](../git-hygiene/index.qmd#exercise-02).
 
 ## Troubleshooting
 

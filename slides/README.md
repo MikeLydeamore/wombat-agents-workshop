@@ -41,6 +41,61 @@ Panel labels use raw `<h3>` elements intentionally: Markdown subheadings
 inside layout divs can become nested `<section>` elements that Reveal
 mistakes for additional slides.
 
+## Exercise handoffs and delivery URL
+
+Exercises 1–5 and instructor-led Demo 1 have matching titles in the deck
+and participant notes. Each activity slide shows **Start here**, **Finish
+here**, **Expected outcome**, a direct online link and a locally generated
+QR code. The notes have stable start/finish anchors and an exercise index.
+Exercise 4 explicitly links Part A (worktrees) to Part B (permissions).
+
+`activities.json` is the single source for titles, checkpoints and the notes
+root URL. A shared Lua filter renders the same text in both projects, so
+editing an activity does not require maintaining duplicate handoff cards.
+The SVG QR assets are committed and embedded; ordinary rendering needs no
+QR package or external QR service.
+
+**Before delivery:** set the actual published/internal notes URL and
+regenerate the QR assets. The default is the intended GitHub Pages workshop
+URL, which returned 404 during this update. Nothing has been published.
+Do not assume that a locally valid anchor means a phone can reach it.
+Activity slides show a delivery-URL warning until `--notes-url` has been
+set for this delivery. Setting it removes the warning; it still does not
+publish the notes or verify authentication/network access.
+
+In a Python virtual environment:
+
+```sh
+python3 -m pip install -r tools/requirements-handoffs.txt
+python3 tools/generate_activity_qr.py --notes-url "https://your-internal-host/workshop/"
+quarto render site
+quarto render slides
+python3 tools/check_activity_links.py
+```
+
+Replace the example host with the real address, publish the rendered notes
+there, and test a scan from a participant device. An internal host may
+require the same network, VPN or sign-in on the phone. Changing the URL is
+configuration, not a publication command.
+
+For offline desktop review, each activity also has **Open local notes
+build**. Render both projects and open `slides/_output/index.html` directly.
+Alternatively, serve the repository root and open the deck at its full path:
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Then visit `http://127.0.0.1:8000/slides/_output/index.html`. The relative
+local links work in that layout, not from Quarto's slides-only preview
+server or after moving the HTML away from its notes directory. This
+loopback server is for the presenter's desktop, not phone access.
+
+The standard-library link checker verifies local anchors, matching
+checkpoints, the Part A/B handoff and QR destination metadata. CI runs it
+after rendering both projects. It does not assert that the host is live
+or replace testing the QR codes on the delivery network.
+
 ## Style references
 
 The supplied `~/projects/talks` path was not present. The existing talk

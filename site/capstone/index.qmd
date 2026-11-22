@@ -31,7 +31,12 @@ Working alone, you can manage two sessions, but you do not have to keep
 both agents busy continuously. Pause parallel work when a shared assumption
 needs a decision. Throughput is not the assessment criterion.
 
-## The stakeholder question
+## Exercise 5 — Implement, review, integrate, reproduce {#exercise-05 data-activity-title="exercise-05"}
+
+::: {.activity-checkpoint data-activity="exercise-05"}
+:::
+
+### The stakeholder question
 
 > We're considering opening late on Thursdays. What's the Thursday night
 > foot-traffic picture at our key locations, and can we trust the numbers?
@@ -312,10 +317,14 @@ definition, forecast model or business conclusion is valid. Answering the
 stakeholder requires both reproducible execution and a defensible review
 of the assumptions.
 
+::: {.callout-note collapse="true"}
+## Optional extension: container rerun
+
 If time permits, build the container from this clean clone and run the
 new notebook render explicitly as well as the image's default commands.
 An image built earlier cannot validate these changes. Record container
 verification as **not performed** if it was not done.
+:::
 
 Return to the original main checkout before cleanup:
 
@@ -346,6 +355,15 @@ Give a brief response that separates:
 A reproducible description of foot traffic is not a causal estimate of
 the benefit of changing opening hours. If you did not fit or validate a
 new trading-window forecast, do not present the added count as one.
+
+## Finished: Exercise 5 {#exercise-05-finish}
+
+Stop once the combined change has been reviewed and committed, the fresh
+clone has run the agreed verification including the new notebook, and you
+have compared reported quantities and prepared the stakeholder response.
+Record omitted checks and unresolved limitations. Do not treat the
+optional container extension as a required sixth exercise. Return to the
+presenter for the debrief.
 
 ## What the workflow establishes
 

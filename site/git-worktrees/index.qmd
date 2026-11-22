@@ -37,7 +37,13 @@ the files are being edited*. You can use worktrees for two human tasks,
 two agent sessions, or a long-running experiment beside a small bug fix.
 They are not intrinsically an AI feature.
 
-## Guided exercise: one task, one branch, one worktree
+## Exercise 4 — Prepare bounded tasks {#exercise-04 data-activity-title="exercise-04"}
+
+::: {.activity-checkpoint data-activity="exercise-04"}
+:::
+
+This chapter is **Part A: separate the checkouts**. Part B continues in
+the permissions chapter; both parts fit inside the same 20-minute segment.
 
 A worktree prevents agents from editing the same working copy by accident;
 it does not guarantee compatible assumptions or stop a process from
@@ -110,6 +116,13 @@ change you are assessing, not just in the original directory.
 
 Keep the two worktrees for the capstone. We are preparing the locations,
 not implementing the tasks during this short segment.
+
+### Part A complete: continue to permissions {#exercise-04a-finish}
+
+Keep both task worktrees. Do not implement the capstone or remove the
+directories yet. Continue directly to
+[Exercise 4, Part B — Inspect agent permissions](../opencode/index.qmd#exercise-04b).
+The remaining sections here are background and troubleshooting.
 
 ## Separate responsibility, not just filenames
 

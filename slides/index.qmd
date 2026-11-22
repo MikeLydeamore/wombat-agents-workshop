@@ -30,6 +30,9 @@ title-slide-attributes:
 Three hours, including hands-on work and a break after section 4.
 :::
 
+::: {.activity-index-link}
+:::
+
 ::: {.notes}
 Use this as the navigable map rather than another content slide to explain
 at length. The first four parts establish scope, review and automated
@@ -310,29 +313,18 @@ evaluation's low-count exclusion. Whether those conventions are
 appropriate is a separate analytical question.
 :::
 
-## Your turn: define “done”
+## Exercise 1 — Define “done” {#exercise-01-slide data-activity-title="exercise-01"}
 
-::: {.exercise}
-::: {.duration}
-Baseline segment · 20 minutes total
-:::
-
-1. Inspect the project and run `make verify`.
-2. Record the starting commit and observed result.
-3. Write the MAPE test’s acceptance criteria and exclusions.
-
-**Bring back:** an expected answer and a definition of the permitted change.
-:::
-
-::: {.chapter-ref}
-Participant notes: Specify the task and establish a baseline
+::: {.activity-handoff data-activity="exercise-01"}
 :::
 
 ::: {.notes}
 This slide holds during hands-on work; the segment includes the preceding
 explanation. Use evidence/TEMPLATE.md as a compact record. Ask pairs to
 identify one instruction in AGENTS.md, one executable check and one
-question needing judgement. If the tree is dirty, inspect rather than
+question needing judgement. Keep this initial record outside the example
+repository so the next fixture can start from a clean tree. If the tree
+is dirty, inspect rather than
 discard legitimate work. If verification fails, use the setup guidance.
 Do not teach participants to snapshot their personal library over the
 provided lockfile to silence warnings.
@@ -442,26 +434,9 @@ blindly stage the entire directory. make verify checks working files;
 the proposed commit must match the state you actually checked.
 :::
 
-## Your turn: review a flawed response
+## Exercise 2 — Review a flawed response {#exercise-02-slide data-activity-title="exercise-02"}
 
-::: {.exercise}
-::: {.duration}
-Git review segment · 25 minutes total
-:::
-
-```sh
-git switch -c practice-mape-test
-Rscript scripts/seed-review.R
-```
-
-Inspect all three changed files. Keep the intended test, remove unrelated
-edits, format, verify and make a focused commit.
-
-**Bring back:** the diff you accepted—and what you rejected.
-:::
-
-::: {.chapter-ref}
-Participant notes: Git as the review boundary
+::: {.activity-handoff data-activity="exercise-02"}
 :::
 
 ::: {.notes}
@@ -603,23 +578,9 @@ thresholds, Makefile, hooks, workflow and dependency changes. GitHub is
 one hosting service; the principle is not tied to it.
 :::
 
-## Your turn: make a commit fail
+## Exercise 3 — Make a commit fail {#exercise-03-slide data-activity-title="exercise-03"}
 
-::: {.exercise}
-::: {.duration}
-Quality-gate segment · 20 minutes total
-:::
-
-1. Inspect and enable the supplied hook.
-2. Add the deliberately unformatted “perfect predictions” test.
-3. Attempt a commit; inspect why it failed.
-4. Format, **restage**, verify and commit.
-
-**Bring back:** why a formatted working file can still fail the hook.
-:::
-
-::: {.chapter-ref}
-Participant notes: Automate the mechanical checks
+::: {.activity-handoff data-activity="exercise-03"}
 :::
 
 ::: {.notes}
@@ -815,23 +776,9 @@ checklist, not an additional approval token. Material findings need a
 human decision and appropriate reruns.
 :::
 
-## Your turn: prepare bounded tasks
+## Exercise 4 — Prepare bounded tasks {#exercise-04-slide data-activity-title="exercise-04"}
 
-::: {.exercise}
-::: {.duration}
-Delegation segment · 20 minutes total
-:::
-
-1. Prepare the two task worktrees.
-2. Inspect the permission configuration.
-3. Ask for a read-only explanation of the split.
-4. Compare the answer with the source.
-
-**Bring back:** one boundary worktrees provide, and one they do not.
-:::
-
-::: {.chapter-ref}
-Participant notes: Delegate safely · both chapters
+::: {.activity-handoff data-activity="exercise-04"}
 :::
 
 ::: {.notes}
@@ -911,19 +858,9 @@ recipe. A container uses its runtime's host kernel; it is not a full
 independent computer or proof of statistical validity.
 :::
 
-## The clean rerun
+## Demo 1 — Follow the clean rerun {#demo-01-slide data-activity-title="demo-01"}
 
-```sh
-git rev-parse HEAD
-git clone --no-local . ../reproduce-demo
-cd ../reproduce-demo
-git rev-parse HEAD
-Rscript -e 'renv::restore(prompt = FALSE)'
-make verify
-```
-
-::: {.takeaway}
-Compare source identifiers **and results**, not just exit codes.
+::: {.activity-handoff data-activity="demo-01"}
 :::
 
 ::: {.notes}
@@ -931,8 +868,9 @@ Commit reviewed work first and use a new directory. --no-local requests
 normal Git transport rather than local copy/hardlink optimisations; it is
 not a sandbox. The clone still shares the host R installation and may use
 a package cache. Compare metrics and reported counts at an agreed
-precision. Byte-identical HTML is not the criterion. This command block
-is a prepared demonstration and later reference, not a new mandatory
+precision. Byte-identical HTML is not the criterion. The linked command
+sequence is a prepared demonstration and later reference, not a new
+mandatory
 installation task during the session.
 :::
 
@@ -1074,24 +1012,9 @@ the categories or treating the snapshot's first observation as an
 authoritative sensor deployment date.
 :::
 
-## Your turn: implement, review, integrate, reproduce
+## Exercise 5 — Implement, review, integrate, reproduce {#exercise-05-slide data-activity-title="exercise-05"}
 
-::: {.exercise}
-::: {.duration}
-Capstone · 45 minutes total
-:::
-
-1. Agree definitions and record the baseline.
-2. Implement and verify each bounded stream.
-3. Review branch diffs and resolve material findings.
-4. Merge, inspect the combined diff and verify again.
-5. Clone the committed result, rerun and compare.
-
-**Bring back:** a stakeholder answer with evidence and limitations.
-:::
-
-::: {.chapter-ref}
-Participant notes: Capstone
+::: {.activity-handoff data-activity="exercise-05"}
 :::
 
 ::: {.notes}

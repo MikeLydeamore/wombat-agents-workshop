@@ -61,7 +61,12 @@ files from the normal status and add workflow—for example, generated
 reports or an installed package library. It does not delete files, remove
 already tracked content from history, or make sensitive material safe.
 
-## Inspect an apparently successful change
+## Exercise 2 — Review a flawed response {#exercise-02 data-activity-title="exercise-02"}
+
+::: {.activity-checkpoint data-activity="exercise-02"}
+:::
+
+### Inspect an apparently successful change
 
 Start with a clean working tree. The fixture refuses to run otherwise:
 
@@ -242,6 +247,13 @@ generated outputs. A focused commit makes review, diagnosis and a later
 `git revert` easier; it does not prove the analysis is correct.
 
 The next chapter automates some of the checks you just performed.
+
+### Finished: Exercise 2 {#exercise-02-finish}
+
+Stop after the intended MAPE test is committed and `git status --short`
+shows no unexplained changes. Be ready to explain which changes you
+rejected. Stay on `practice-mape-test` for
+[Exercise 3 — Make a commit fail](../quality-gates/index.qmd#exercise-03).
 
 ## Troubleshooting
 

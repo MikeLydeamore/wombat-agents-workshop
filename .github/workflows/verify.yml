@@ -10,6 +10,7 @@ jobs:
       - uses: quarto-dev/quarto-actions/setup@v2
       - run: quarto render site
       - run: quarto render slides
+      - run: python3 tools/check_activity_links.py
   analytics:
     runs-on: ubuntu-latest
     defaults:
