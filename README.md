@@ -11,6 +11,13 @@ quarto preview site
 Render with `quarto render site`. Generated output and local R libraries
 are ignored.
 
+### Presentation slides
+
+Run `quarto preview slides` for the presenter deck, or `quarto render slides`
+and open `slides/_output/index.html`. The standalone Reveal.js deck follows
+the same workshop sequence, with exercise holding slides and speaker notes.
+See `slides/README.md` for style references and presentation controls.
+
 After committing source changes, run `python3 tools/test_quality_gates.py`
 to smoke-test the staged-snapshot hook and review fixture in a disposable
 participant repository. This instructor check requires Python, Git, R and

@@ -1,0 +1,35 @@
+project:
+  type: default
+  output-dir: _output
+  render:
+    - index.qmd
+
+format:
+  revealjs:
+    theme: [default, workshop.scss]
+    css: fonts.css
+    width: 1280
+    height: 720
+    margin: 0.08
+    center: false
+    slide-number: c/t
+    show-slide-number: all
+    controls: true
+    progress: true
+    transition: none
+    background-transition: none
+    hash: true
+    history: true
+    navigation-mode: linear
+    code-overflow: wrap
+    code-copy: false
+    code-line-numbers: false
+    html-math-method: plain
+    highlight-style: github
+    embed-resources: true
+    auto-stretch: false
+    lang: en-GB
+
+execute:
+  eval: false
+  echo: true

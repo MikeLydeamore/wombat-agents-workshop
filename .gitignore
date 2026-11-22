@@ -4,3 +4,5 @@
 .Rproj.user/
 site/_site/
 site/.quarto/
+slides/_output/
+slides/.quarto/

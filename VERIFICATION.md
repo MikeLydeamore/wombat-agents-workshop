@@ -4,6 +4,31 @@ The executable example was checked from outer source commit `63e5cdf`.
 Subsequent edits add teaching notes and this verification record, not
 changes to the computational pipeline.
 
+## Presenter deck
+
+The standalone deck in `slides/` was compared with the local talk sources
+and the public ANZIAM 2024 presentation. The existing talk collection was
+found at `~/projects/slides`, rather than the requested `~/projects/talks`;
+those sources were not modified.
+
+- `quarto render slides` and `quarto render site`: both completed.
+- Chromium/Reveal validation: 47 slides, with speaker notes on all 46
+  non-title slides, and no unintended nested sections.
+- Layout checked at 1280×720, 1440×900 and 1024×768 with fragments shown:
+  no detected slide-content overflow.
+- Representative title, concept, code/exercise and capstone slides were
+  inspected visually.
+- Offline rendering: embedded Fira Sans faces loaded; no HTTP resource
+  requests or browser runtime errors were observed.
+- A 47-page PDF was generated from Reveal's print layout in
+  `slides/_output/workshop.pdf`. Generated outputs are ignored by Git.
+- Slide rendering was added to the existing CI workflow; hosted CI has
+  not been run or published.
+
+These checks assess rendering and layout, not a rehearsal with the
+customised internal audience. Event-specific details and timing still
+need presenter review.
+
 ## Participant-facing lesson expansion
 
 The preface, setup and seven core lessons were expanded without changing
