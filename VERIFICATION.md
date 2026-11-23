@@ -4,6 +4,26 @@ The executable example was checked from outer source commit `63e5cdf`.
 Subsequent edits add teaching notes and this verification record, not
 changes to the computational pipeline.
 
+## Plain layouts and cached comparisons
+
+The conceptual card grids were replaced with plain lists, short prose,
+tables and a simple Git flow. The exercise/QR handoff layout remains.
+Two new Git slides explain `git diff` versus `git diff --cached`, its
+`--staged` synonym, and a stage-then-edit example. The participant notes
+contain the same worked example and expected differences.
+
+- Both projects rendered; all six activity handoffs passed their checks.
+- Chromium checked the 52-slide deck at 1280×720, 1440×900 and 1024×768:
+  no detected overflow, no conceptual card grids, eight dividers, six
+  activity handoffs and 51 speaker-note blocks.
+- Offline slide rendering produced no HTTP requests or runtime errors.
+  Representative simplified and cached-comparison slides were inspected.
+- A disposable Git repository verified the example: the cached diff
+  showed `Draft` to `Reviewed`, the ordinary diff showed `Reviewed` to
+  `Final`, and committing recorded `Reviewed`. `--staged` matched
+  `--cached`. The workshop example repository was not changed by this test.
+- The 52-page PDF was regenerated.
+
 ## Slide-to-notes handoffs
 
 Exercises 1–5 and instructor-led Demo 1 now share titles, start/finish

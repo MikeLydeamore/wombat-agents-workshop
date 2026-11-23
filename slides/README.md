@@ -16,7 +16,7 @@ prompts, expected exercise outcomes and demo caveats. Exercise slides
 stay on screen while participants work. Timings refer to the complete
 segment, including explanation, not additional exercise time.
 
-The deck contains 50 slides including the title, with a linked agenda and
+The deck contains 52 slides including the title, with a linked agenda and
 eight numbered, blue section dividers. Content slides show the current
 section and an eight-part progress indicator. The break and closing slides
 are visually distinct but are not additional numbered sections.
@@ -37,9 +37,13 @@ Generated HTML/PDF files are ignored by Git; the Quarto source and bundled
 assets are the versioned originals. CI renders the HTML but does not
 generate the optional PDF.
 
-Panel labels use raw `<h3>` elements intentionally: Markdown subheadings
-inside layout divs can become nested `<section>` elements that Reveal
-mistakes for additional slides.
+Use plain lists, short comparisons, tables and simple flow diagrams rather
+than rows of cards. The exercise instruction block and its QR code remain
+together, but conceptual slides do not use multi-card grids.
+
+The Git section explicitly contrasts `git diff` with `git diff --cached`
+(`--staged`) and follows a stage-then-edit example. The same explanation
+and expected diffs appear in the participant notes.
 
 ## Exercise handoffs and delivery URL
 

@@ -102,23 +102,9 @@ these slides are the projected discussion and exercise spine.
 
 ## Three different questions
 
-::: {.triptych}
-::: {.panel}
-<h3>Reproducibility</h3>
-
-Can we obtain the result again?
-:::
-::: {.panel}
-<h3>Validity</h3>
-
-Does the analysis answer a defensible question?
-:::
-::: {.panel}
-<h3>Auditability</h3>
-
-Can we explain what changed and why we accepted it?
-:::
-:::
+- **Reproducibility:** can we obtain the result again?
+- **Validity:** does the analysis answer a defensible question?
+- **Auditability:** can we explain what changed and why we accepted it?
 
 ::: {.notes}
 Use a concrete distinction. Repeating an incorrect calculation gives a
@@ -155,33 +141,11 @@ well as commands.
 
 ## One workflow, throughout
 
-::: {.workflow}
-::: {.panel}
-<h3>Specify</h3>
-
-Define the intended change.
-:::
-::: {.panel}
-<h3>Change</h3>
-
-Implement a bounded task.
-:::
-::: {.panel}
-<h3>Inspect</h3>
-
-Review what actually changed.
-:::
-::: {.panel}
-<h3>Check</h3>
-
-Obtain executable evidence.
-:::
-::: {.panel}
-<h3>Reproduce</h3>
-
-Rebuild the accepted version.
-:::
-:::
+1. **Specify:** define the intended change.
+2. **Change:** implement a bounded task.
+3. **Inspect:** review what actually changed.
+4. **Check:** obtain executable evidence.
+5. **Reproduce:** rebuild the accepted version.
 
 ::: {.notes}
 Give the three-hour shape verbally: framing 15 minutes; baseline 20;
@@ -350,33 +314,13 @@ checkpoint is separate from participant practice history.
 
 ## Three places, not one
 
-::: {.triptych}
-::: {.panel}
-<h3>Working tree</h3>
+```text
+Working tree  --git add-->  Index  --git commit-->  History
+```
 
-Files you edit.
-
-`git diff`
-:::
-::: {.panel}
-<h3>Staging area</h3>
-
-Proposed next snapshot.
-
-`git add -p`
-:::
-::: {.panel}
-<h3>Commit</h3>
-
-Recorded source version.
-
-`git commit`
-:::
-:::
-
-::: {.takeaway}
-`git diff --cached` shows what the next commit would change.
-:::
+- **Working tree:** the files you edit.
+- **Index (staging area):** the proposed next snapshot.
+- **Commit:** a recorded source version.
 
 ::: {.notes}
 The staging area is also called the index. git add copies current content
@@ -385,6 +329,61 @@ tracked working files with the index, while --cached compares the index
 with HEAD. --staged is an equivalent spelling. Untracked files need
 separate inspection and staging; .gitignore suppresses matching untracked
 files, not existing history or exposure of sensitive data.
+:::
+
+## What does `--cached` mean?
+
+| Command | Changes shown |
+|---|---|
+| `git diff` | Working tree versus index: **not yet staged** |
+| `git diff --cached` | Index versus `HEAD`: **proposed commit** |
+
+`git diff --staged` means the same as `git diff --cached`.
+
+::: {.takeaway}
+“Cached” refers to the index—not saved analysis output.
+Both commands inspect differences; neither changes files.
+:::
+
+::: {.notes}
+HEAD is the current commit in this comparison. Without --cached, Git
+compares tracked working files with their staged versions. With --cached,
+it compares the staged snapshot with HEAD. The two flags do not turn a
+performance cache on or off, and neither is a command to refresh results.
+If all edits are staged, ordinary git diff can be empty while --cached
+still shows the entire proposed change. Neither command normally shows
+new untracked files. Prefer --staged when explaining the meaning, while
+teaching --cached because participants will encounter it in existing
+instructions and tools. The notes include a concrete two-diff example.
+:::
+
+## One file, two different diffs
+
+You stage an edit, then edit the file again:
+
+| State of a tracked file | Content |
+|---|---|
+| Last commit | `Draft` |
+| Index, after `git add` | `Reviewed` |
+| Working file, edited afterwards | `Final` |
+
+- `git diff --cached`: **Draft → Reviewed**
+- `git diff`: **Reviewed → Final**
+
+::: {.fragment}
+The next commit records **Reviewed**, not Final.
+:::
+
+::: {.notes}
+This is a hypothetical one-line text file, not an instruction to edit
+the workshop project. Walk through the order: edit, stage, edit again.
+The index remains the earlier choice until another git add updates it.
+Ask participants to predict which command shows each transition and what
+the commit records. This explains why an unformatted index can still fail
+a hook after the working file has been formatted. git diff HEAD would
+compare the tracked working file with the last commit, Draft to Final;
+it does not replace inspecting the proposed commit. Do not create a new
+file here and accidentally leave it untracked before the fixture exercise.
 :::
 
 ## Read the change, not the summary
@@ -474,18 +473,8 @@ A program Git runs at a particular event.
 
 Our **pre-commit** hook runs before Git creates the commit.
 
-::: {.pair}
-::: {.panel}
-<h3>Check passes</h3>
-
-Git can create the commit.
-:::
-::: {.panel}
-<h3>Check fails</h3>
-
-No new commit. Inspect, fix, restage.
-:::
-:::
+- **Check passes:** Git can create the commit.
+- **Check fails:** no new commit. Inspect, fix, restage.
 
 ::: {.notes}
 Explain exit status: zero normally signals success, a non-zero result
@@ -546,23 +535,9 @@ files can still contain credentials.
 
 ## Hook, CI, review
 
-::: {.triptych}
-::: {.panel}
-<h3>Local hook</h3>
-
-Fast feedback before a commit.
-:::
-::: {.panel}
-<h3>CI</h3>
-
-Repeatable checks on published commits.
-:::
-::: {.panel}
-<h3>Review</h3>
-
-Scope, assumptions and meaning.
-:::
-:::
+- **Local hook:** fast feedback before a commit.
+- **CI:** repeatable checks on published commits.
+- **Review:** scope, assumptions and meaning.
 
 ::: {.takeaway}
 Required CI status and approval rules must be configured on the host.
@@ -627,18 +602,8 @@ Two tasks do not have to run concurrently if their assumptions are coupled.
 
 ## Branches are not separate folders
 
-::: {.pair}
-::: {.panel}
-<h3>Branch</h3>
-
-A name for a line of history.
-:::
-::: {.panel}
-<h3>Worktree</h3>
-
-Another checkout and staging area.
-:::
-:::
+- A **branch** names a line of history.
+- A **worktree** provides another checkout and staging area.
 
 ```text
 main                   melb-pedestrian-forecasts/
@@ -681,23 +646,9 @@ recreating them later.
 
 ## Three different controls
 
-::: {.triptych}
-::: {.panel}
-<h3>Instructions</h3>
-
-“Preserve the holdout split.”
-:::
-::: {.panel}
-<h3>Permissions</h3>
-
-“Ask before editing.”
-:::
-::: {.panel}
-<h3>Verification</h3>
-
-Did the split actually change?
-:::
-:::
+- **Instructions:** “Preserve the holdout split.”
+- **Permissions:** “Ask before editing.”
+- **Verification:** did the split actually change?
 
 ::: {.question}
 Which one could a more detailed prompt replace?
@@ -810,18 +761,9 @@ absence. Start with a fresh local clone before adding the container layer.
 
 ## What comes with a clone?
 
-::: {.pair}
-::: {.panel}
-<h3>Included</h3>
+**Included:** committed source, history and tracked inputs.
 
-Committed source, history and tracked inputs.
-:::
-::: {.panel}
-<h3>Not included</h3>
-
-Uncommitted edits, untracked helpers, ignored outputs.
-:::
-:::
+**Not included:** uncommitted edits, untracked helpers and ignored outputs.
 
 ::: {.fragment .question}
 The driver script is committed. Its local helper is not.
@@ -938,22 +880,11 @@ rather than skip verification or invent successful results.
 
 ## Two streams, shared assumptions
 
-::: {.pair}
-::: {.panel}
-<h3>A · Thursday trading</h3>
+**A · Thursday trading**  
+Retain the agreed hourly-window count through ingestion. Test the boundaries.
 
-Retain the agreed hourly-window count through ingestion.
-
-Test the boundaries.
-:::
-::: {.panel}
-<h3>B · Sensor quality</h3>
-
-Audit low counts and missing sensor-days in the holdout.
-
-State the denominators.
-:::
-:::
+**B · Sensor quality**  
+Audit low counts and missing sensor-days in the holdout. State the denominators.
 
 ::: {.takeaway}
 Different files can still disagree about what a valid observation means.

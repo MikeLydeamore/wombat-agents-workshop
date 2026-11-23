@@ -50,6 +50,59 @@ changes, but it means you must inspect what is actually staged.
 `git diff --staged` is an equivalent spelling. It is unrelated to the R
 package cache or cached analysis results.
 
+### With and without `--cached`
+
+The flag changes **which two snapshots you compare**. It does not choose
+between a fresh calculation and a saved result. Both commands are read-only:
+
+- **Without it:** `git diff` compares tracked working files with the index.
+  It shows edits you have not staged.
+- **With it:** `git diff --cached` compares the index with `HEAD`, the current
+  commit. It shows what the proposed commit would change.
+
+If you stage every edit, ordinary `git diff` can become empty even though
+there is plenty to commit. Conversely, an unstaged edit can appear in
+ordinary `git diff` without being included in the next commit. Inspecting
+only one comparison can therefore miss part of the picture.
+
+#### Worked example: stage, then edit again
+
+Imagine a tracked text file containing just one word. Its last committed
+content is `Draft`. You change it to `Reviewed` and stage that version.
+Then you change the working file again to `Final`, without staging again.
+This is a thought experiment, not another file to create in the exercise.
+
+| Snapshot | Content |
+|---|---|
+| Current commit (`HEAD`) | `Draft` |
+| Index | `Reviewed` |
+| Working tree | `Final` |
+
+The two diff commands now show different transitions:
+
+```diff
+# git diff --cached: current commit to index
+-Draft
++Reviewed
+```
+
+```diff
+# git diff: index to working tree
+-Reviewed
++Final
+```
+
+The next `git commit` would record **Reviewed**, because that is what you
+staged. A further `git add` would replace the staged copy with **Final**.
+This same distinction explains why formatting a working file does not
+repair its already-staged, unformatted copy.
+
+`git diff HEAD` would show the tracked working file's overall difference
+from the current commit—`Draft` to `Final` here—but does not tell you that
+the proposed commit stops at `Reviewed`. None of these comparisons
+normally includes new untracked files: inspect those through
+`git status` and your editor before deciding whether to stage them.
+
 A commit is **local**. It does not upload your work or create an off-machine
 backup; publishing involves a separate push to a remote repository.
 Neither committing nor pushing establishes that a change is correct.
