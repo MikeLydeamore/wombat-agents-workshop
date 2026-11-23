@@ -880,10 +880,10 @@ rather than skip verification or invent successful results.
 
 ## Two streams, shared assumptions
 
-**A · Thursday trading**  
+**A · Thursday trading**<br>
 Retain the agreed hourly-window count through ingestion. Test the boundaries.
 
-**B · Sensor quality**  
+**B · Sensor quality**<br>
 Audit low counts and missing sensor-days in the holdout. State the denominators.
 
 ::: {.takeaway}
