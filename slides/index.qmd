@@ -526,24 +526,96 @@ Do not resolve the failure by raising the accuracy threshold.
 
 ## Stage a decision
 
-```sh
-git add -p
-git diff --cached
-make verify
-git commit -m "Test zero-count handling in MAPE"
-```
+**Why:** The response mixed a requested test with unrequested edits.
+We want a commit that records **only the test we agreed to add**.
+
+| Change in the prepared response | Decision |
+|---|---|
+| `mape()` zero-exclusion/percentage test | Keep; format it |
+| Forecasting formula in `R/train.R` | Remove the unrequested edit |
+| Neural-network suggestion in `README.md` | Remove the unrelated suggestion |
 
 ::: {.takeaway}
-A focused commit groups one coherent change and its evidence.
+Staging selects content for a commit. It does not undo rejected edits.
 :::
 
 ::: {.notes}
-Demonstrate y, n and q in patch staging, and s when Git can split a hunk.
-If a pager opens, q exits the pager without discarding work. Unstaging with
-git restore --staged leaves working files intact. New files are not shown
-by ordinary git diff until tracked or marked with intent-to-add. Do not
-blindly stage the entire directory. make verify checks working files;
-the proposed commit must match the state you actually checked.
+Keep the same prompt-response example in view. We are deciding what to
+accept, not saving every file the agent touched. First inspect and manually
+remove the two known fixture edits from the working files. This restores
+the original model formula and removes only the added README suggestion.
+Do not delete unfamiliar user work or use a blanket restore command.
+Leaving the model edit unstaged would exclude it from the commit but
+would still make make verify run the wrong model. That is why cleaning up
+the working files is part of this walkthrough.
+:::
+
+## Select the test for the next commit
+
+After removing the two rejected fixture edits:
+
+```sh
+make format
+git add -p
+```
+
+Git shows a **hunk**: a group of nearby changed lines.
+
+- Check that it adds the requested test in `tests/testthat/test-train.R`.
+- Type **`y`** to stage that hunk; **`n`** leaves a hunk unstaged.
+
+::: {.takeaway}
+Result: the formatted test is selected for the next commit—not committed yet.
+:::
+
+::: {.notes}
+make format standardises R layout; inspect what it rewrites. git add -p
+is interactive: read the file name and actual lines before answering.
+Show the mape assertion with the expected value 10. If the model or README
+edit appears, stop and revisit the cleanup rather than approving it.
+Demonstrate q to stop patch staging, s when Git can split a hunk, and ?
+for help. For this fixture all files are tracked. New untracked files
+need separate inspection and staging. If you stage too much,
+git restore --staged path/to/file unstages it without deleting the edit.
+:::
+
+## Check the selection, then record it
+
+**Inspect the proposed commit:**
+
+```sh
+git status --short
+git diff --cached
+```
+
+Expect only the new `mape()` test—no model or README changes.
+
+**Check the working files, then commit if checks pass:**
+
+```sh
+make verify
+git commit -m "Test zero-count handling in MAPE"
+git status --short
+```
+
+::: {.takeaway}
+Result: one focused commit and an empty final status.
+:::
+
+::: {.notes}
+Before committing, status should show M in the first column for the test
+file and no other changes. git diff --cached must contain only the named
+zero-exclusion/percentage test. Ordinary git diff should be empty here:
+there should be no further tracked edits after staging. If a pager opens,
+q exits without discarding work.
+make verify is a project command that runs checks on working files, not
+automatically on the index. They must match the staged content we reviewed.
+If verification fails, investigate rather than committing. If a repair
+edits a file, inspect and stage the repair, then repeat review and checks.
+A successful git commit records the selected snapshot in local history;
+it does not publish or push it. The final short status should print
+nothing because we dealt with all fixture edits. This is not proof of
+analytical validity: it confirms the intended repository state.
 :::
 
 ## Exercise 2 — Review a flawed response {#exercise-02-slide data-activity-title="exercise-02"}

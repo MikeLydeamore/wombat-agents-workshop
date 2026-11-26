@@ -224,6 +224,24 @@ change pass.
 
 ## Keep only the intended change
 
+### Motivation: accept the request, not the whole response
+
+We want the next commit to mean “add the agreed `mape()` test”, not
+“accept everything in the agent's response”.
+
+| Change in the prepared response | Decision |
+|---|---|
+| Zero-exclusion/percentage test | Keep and format |
+| Model formula edit in `R/train.R` | Remove the unrequested edit |
+| Neural-network suggestion in `README.md` | Remove the unrelated suggestion |
+
+Staging is a selection for the next commit, not a way to undo edits.
+Leaving the model edit unstaged would still leave it in the working files
+that `make verify` runs. We therefore remove the rejected fixture edits
+before verifying the retained test.
+
+### Action: clean up, format and select the test
+
 Manually remove the unrelated production and README edits after inspecting
 them. Format the test, then stage it deliberately:
 
@@ -244,6 +262,22 @@ time. Use `y` to stage the displayed hunk, `n` to leave it unstaged, and
 `q` to stop. If Git offers `s`, it can split a hunk into smaller pieces.
 Type `?` at the prompt for help. You do not have to stage everything
 before quitting.
+
+For this fixture, read the test-file hunk and answer `y` only when it
+contains the requested zero-exclusion/percentage test. If a model or
+README edit still appears, revisit the cleanup rather than approving it.
+
+### Result: the test is staged, not yet committed
+
+Expect `git status --short` to show:
+
+```text
+M  tests/testthat/test-train.R
+```
+
+Here `M` is in the **first** column: the modification is staged.
+There should be no other entries, and ordinary `git diff` should be empty.
+If you edit after staging, stage the reviewed update before continuing.
 
 The intended staged result here is the single **“MAPE excludes zero actuals
 and reports percentages”** test addition in `tests/testthat/test-train.R`.

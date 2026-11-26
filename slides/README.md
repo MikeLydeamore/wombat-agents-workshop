@@ -16,7 +16,7 @@ prompts, expected exercise outcomes and demo caveats. Exercise slides
 stay on screen while participants work. Timings refer to the complete
 segment, including explanation, not additional exercise time.
 
-The deck contains 56 slides including the title, with a linked agenda and
+The deck contains 58 slides including the title, with a linked agenda and
 eight numbered, blue section dividers. Content slides show the current
 section and an eight-part progress indicator. The break and closing slides
 are visually distinct but are not additional numbered sections.

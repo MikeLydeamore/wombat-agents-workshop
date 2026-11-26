@@ -4,6 +4,15 @@ The executable example was checked from outer source commit `63e5cdf`.
 Subsequent edits add teaching notes and this verification record, not
 changes to the computational pipeline.
 
+## Staging walkthrough
+
+The former command-only “Stage a decision” slide is now three slides:
+decide what belongs, select the formatted test, then inspect/check/commit.
+Matching notes explain the motivation, actions and expected Git status.
+Both Quarto projects and all six activity handoff checks passed.
+Chromium checked all 58 slides at 1280×720, 1440×900 and 1024×768
+without detected content overflow; the PDF was regenerated.
+
 ## Explicit practice-test request
 
 The slides, preface, baseline lesson, Git review and shared exercise
