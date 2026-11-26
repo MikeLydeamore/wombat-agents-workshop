@@ -4,6 +4,31 @@ The executable example was checked from outer source commit `63e5cdf`.
 Subsequent edits add teaching notes and this verification record, not
 changes to the computational pipeline.
 
+## Context-first opening
+
+The opening now establishes the Thursday-night client question, what the
+hourly observations measure, and the gap in the existing daily pipeline
+before discussing fragile workflows and the effects of agents. The
+MAPE-test exercise is explicitly a small rehearsal for reviewing changes;
+the capstone returns to the original client question. The preface,
+baseline lesson and capstone introduction carry the same narrative.
+
+- Both Quarto projects rendered, and all six activity handoffs passed.
+- All ten notes pages passed the local HTML link/fragment check.
+- Chromium checked 55 slides at 1280×720, 1440×900 and 1024×768: 54
+  speaker-note blocks, eight dividers, six handoffs, no conceptual card
+  grids and no detected content overflow.
+- Representative opening and exercise-transition slides were inspected
+  visually. Offline rendering made no HTTP requests and raised no browser
+  runtime errors; the 55-page PDF was regenerated.
+- The original three-hour schedule and 15-minute opening were retained.
+  The opening has an explicit presenter timing guide, not a classroom
+  timing validation.
+
+Browser checks used the existing Node 22 installation because the default
+Homebrew Node executable failed to load its simdjson library. No system
+installation or library links were changed.
+
 ## Plain layouts and cached comparisons
 
 The conceptual card grids were replaced with plain lists, short prose,

@@ -15,7 +15,13 @@ than skipping verification. Container builds are not on the critical path.
 ## What you are practising
 
 The earlier lessons separated the ideas so you could inspect each one.
-Here the point is to connect them. A useful implementation is not finished
+Here we return to the Thursday-night question introduced at the start.
+The small MAPE-test task was practice in accepting a scoped change; now
+we apply that discipline to a measure and a quality audit the client
+actually needs. We are extending a daily pipeline to retain a particular
+hourly window, not assuming its daily forecast already answers that question.
+
+A useful implementation is not finished
 when an agent stops editing: it needs a reviewable diff, evidence against
 the criteria, a coherent integration and a rerun from the recorded source.
 

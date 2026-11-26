@@ -5,6 +5,47 @@ Melbourne consultancy. A retail and hospitality client requires reliable
 foot-traffic forecasts for its CBD locations. The client also expects every
 reported number to be reproducible, both next week and in twelve months.
 
+## The question behind the workshop {.unnumbered}
+
+The client now asks:
+
+> We’re considering opening late on Thursdays. What’s the Thursday-night
+> foot-traffic picture at our key locations, and can we trust the numbers?
+
+We have hourly pedestrian observations by sensor and date. These describe
+counts at a location, not unique customers, purchases or revenue. To make
+a useful summary, we need to agree the hours and locations, understand
+which observations are available, and explain how low or missing counts
+affect the interpretation. A missing row is not an observed zero, and a
+low count is not proof of a sensor failure.
+
+There is already an R pipeline that aggregates hourly observations to
+daily totals, fits a baseline forecast and renders a weekly report. It
+provides a starting point, but its daily output cannot recover a particular
+evening window after the hourly information has been discarded. The
+capstone therefore retains a defined Thursday-window count and audits
+the quality conventions that affect its interpretation.
+
+Our eventual handover should let another analyst inspect those changes,
+reconstruct the reported quantities and understand their limits. It is
+not a new-model competition or a causal estimate of the benefit of opening
+later.
+
+## Why the workflow needs attention {.unnumbered}
+
+Even without agents, an analysis can depend on objects created in an
+interactive R session, helpers that were never committed, or packages
+available only on its author's laptop. Decisions about missing values,
+dates or denominators can remain implicit. When many edits arrive
+together, it can be hard to tell which one changed a reported result.
+
+These are handover and reasoning problems, not just syntax errors.
+A script can run while implementing a different interpretation of the
+question, and a plausible number can be difficult for anyone else to
+reconstruct.
+
+## What coding agents change {.unnumbered}
+
 Coding agents may substantially reduce the time required for routine
 analytical work. The practical challenge is to retain the safeguards that
 make an analysis credible when several agents can inspect files, run
@@ -17,8 +58,14 @@ A coding agent uses a language model to choose and propose actions and
 tools to carry out operations such as reading files, editing code or
 running tests. That makes it more capable than a chat response you copy
 manually, but also makes the consequences of a mistaken instruction more
-direct. We will inspect both the proposed work and the capabilities used
-to produce it.
+direct. An agent can explore the code, draft tests and implement a first
+version quickly; it can also make consequential choices about several
+files before a person has reviewed any of them. Agents amplify existing
+workflow weaknesses rather than inventing every reproducibility problem.
+We will inspect both the proposed work and the capabilities used to
+produce it.
+
+## What would it mean to trust the result? {.unnumbered}
 
 In this setting, reproducibility means more than rerunning the final script.
 Another analyst should be able to reconstruct what an agent was asked to
@@ -91,11 +138,25 @@ The repository retains a realistic history, including a planted regression
 for an optional bisection exercise. The live workshop starts from a checked,
 passing baseline and introduces a deliberately flawed proposed change.
 
+### How the exercises build towards the answer {.unnumbered}
+
+We begin with a deliberately small test of the existing forecast's error
+metric. That task is not the client's Thursday-night question: it gives
+everyone the same manageable change on which to practise setting scope,
+reviewing a diff and interpreting check results.
+
+We then add automated feedback, separate task checkouts and bounded agent
+requests. The clean-rerun demonstration tests whether the recorded work
+can leave its original session. In the capstone, we return to the client:
+one stream retains the Thursday-window measure; the other audits
+sensor-day quality. The final deliverable is a reviewed, rerunnable
+description with explicit limitations—not merely two completed agent chats.
+
 ## The three hours {.unnumbered}
 
 | Time | Segment | Format |
 |------|---------|--------|
-| 0:00–0:15 | What makes an agent-assisted analysis trustworthy? | Discussion + flawed-change preview |
+| 0:00–0:15 | The client question, workflow fragility and what agents change | Scenario + discussion |
 | 0:15–0:35 | Specify the task and establish a baseline | Hands-on |
 | 0:35–1:00 | Git as the review boundary | Hands-on |
 | 1:00–1:20 | Automate the mechanical checks | Hands-on |

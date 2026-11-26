@@ -59,60 +59,146 @@ workshop, rather than an unlabelled preamble. The opening discussion and
 examples occupy the first 15 minutes, including the agenda.
 :::
 
-## The agent says it works
+## The decision we are supporting
 
-> “I’ve added the test and cleaned up a few things.
-> Everything looks good.”
+You are the analytics team at **Wombat Analytics**.
 
-::: {.fragment .question}
-What would you need to see before accepting the change?
+> “We’re considering opening late on Thursdays.
+> What’s the foot-traffic picture—and can we trust the numbers?”
+
+The client needs a useful answer, not a new model for its own sake.
+
+::: {.notes}
+Start with the client before tools or safeguards. Wombat Analytics and the
+client are fictional. Ask what participants would want to know before
+recommending an analysis: locations, hours, dates, units, available data
+and the meaning of “trust”. Do not begin with Git commands. An appropriate
+answer may be a clear description and a data-quality caveat rather than a
+more elaborate forecasting method. This is the question we return to in
+the capstone, not an unrelated story to motivate the first five minutes.
+:::
+
+## What do we actually observe?
+
+- A sensor records **pedestrian counts by location, date and hour**.
+- A low count could reflect quiet streets or a data-quality problem.
+- An absent observation is not the same as an observed zero.
+
+::: {.takeaway}
+These are not counts of unique customers, purchases or revenue.
 :::
 
 ::: {.notes}
-Opening discussion, not an invitation to list favourite models. Ask what
-participants would inspect: the request, actual diff, tests, inputs,
-environment, and interpretation. “Which model wrote it?” is not a check on
-the change. This is an illustrative message, not a quote from a recorded
-agent run. We will use a prepared flawed response later so everyone
-reviews the same example.
+Introduce the City of Melbourne Pedestrian Counting System and the public
+CC BY 4.0 snapshot used here. One person may pass a sensor repeatedly, and
+passing a location does not establish that they entered a business.
+The project's known quirks include outages, clock changes and different
+sensor start dates. Do not claim every low value is a diagnosed outage.
+The first challenge is defining an interpretable quantity and its
+denominator, before asking an agent to calculate it. Live work uses only
+the supplied public data, not confidential internal data.
 :::
 
-## More code is not the outcome
+## We already have an analysis—but not this answer
 
-::: {.lede}
-Agents make changes cheaper.
+```text
+Hourly counts -> Daily totals -> Features
+Features     -> Daily model  -> Weekly report
+```
+
+The existing pipeline aggregates away the hours.
+
+For Thursday evenings, we need the **agreed hourly window** and evidence
+about **which observations are usable**.
+
+::: {.notes}
+Explain the starting point without opening a wall of source files.
+The repository already ingests the snapshot, creates daily counts, fits
+a baseline forecast and renders a report. That pipeline is not inherently
+wrong: it was built for a daily question. A daily total cannot recover
+how many pedestrians were counted between particular evening hours.
+Our bounded extension retains the required information during ingestion
+and audits the quality conventions affecting interpretation. We are not
+promising a new trading-window forecast or a causal estimate of the
+benefit of changing opening hours.
 :::
+
+## Why does analytical work become fragile?
+
+- A result depends on an object or file that exists only on one laptop.
+- Decisions about time windows and missing values remain implicit.
+- Several edits arrive together, so nobody knows which changed the result.
 
 ::: {.fragment}
-They do not make those changes **correct**, **necessary** or **reproducible**.
-:::
-
-::: {.fragment .takeaway}
-The useful skill is deciding what to accept—and why.
+These problems existed **before coding agents**.
 :::
 
 ::: {.notes}
-Frame this as a practical workshop, not a case against agents. We want
-their help with routine implementation and exploration. The bottleneck
-shifts towards specifying a bounded task and evaluating the evidence.
-Do not imply that more elaborate prompting removes that responsibility.
-The expanded participant notes explain mechanisms and commands in detail;
-these slides are the projected discussion and exercise spine.
+Make the failure mechanisms recognisable. An analyst creates a helper
+interactively, adjusts a filter while exploring, installs a package, then
+shares the final script rather than the process that produced it. Each
+local action can be reasonable, but the handover can be incomplete.
+A colleague may get different counts or the same counts with a different
+meaning. This is not an accusation of carelessness or a claim that all
+existing workflows are broken. Ask for one brief familiar example rather
+than a long discussion of tools.
+:::
+
+## What changes when an agent helps?
+
+Agents can explore code, draft tests and implement routine changes quickly.
+
+They can also make **more decisions, in more files, before you inspect them**.
+
+::: {.takeaway}
+The benefit is faster implementation. The risk is accepting unexamined
+changes faster too.
+:::
+
+::: {.notes}
+Give a balanced reason for using agents. They can lower the cost of
+finding relevant code, writing a first implementation and repeating
+mechanical work. They can also interpret an ambiguous request by choosing
+their own assumptions, adding dependencies or rewriting adjacent code.
+Parallel sessions increase the volume and interaction of changes.
+Agents amplify existing workflow weaknesses; they do not invent every
+reproducibility problem. The workshop therefore teaches evaluation and
+handover alongside delegation, not a contest between model providers.
+:::
+
+## “I’ve made a few helpful changes”
+
+> “Added the Thursday counts, filled missing hours with zero,
+> and refreshed the model. Everything runs.”
+
+::: {.fragment .question}
+Which choices needed an analytical decision—not just code?
+:::
+
+::: {.notes}
+This is an illustrative agent message, not a recorded run or a description
+of accepted workshop changes. We have not yet agreed what to do with
+missing hours or authorised a new model specification. Filling a gap with
+zero changes the meaning of the data; refreshing or changing the model
+can affect comparability. Do not teach that imputation is always forbidden:
+teach that the choice needs a rationale and explicit approval.
+The broad client question does not settle these decisions. This is why
+we will define scope, inspect the actual changes and require evidence.
 :::
 
 ## Three different questions
 
-- **Reproducibility:** can we obtain the result again?
-- **Validity:** does the analysis answer a defensible question?
-- **Auditability:** can we explain what changed and why we accepted it?
+- **Reproducibility:** can another analyst rebuild the Thursday counts?
+- **Validity:** do the hours, exclusions and interpretation answer the question?
+- **Auditability:** can we explain the changes and why we accepted them?
 
 ::: {.notes}
-Use a concrete distinction. Repeating an incorrect calculation gives a
-reproducible wrong answer. A plausible result from an interactive session
-can still be impossible to hand over. An agent transcript may explain
-decisions but is not a replacement for the accepted source and rebuild
-procedure. We need not regenerate identical agent edits to reproduce the
-accepted analysis.
+Name the three goals after the audience has a reason to distinguish them.
+Repeating an incorrect time filter gives a reproducible wrong answer.
+A plausible result from an interactive session can still be impossible
+to hand over. An agent transcript may explain decisions but is not a
+replacement for the accepted source and rebuild procedure. We need not
+regenerate identical agent edits to reproduce the accepted analysis.
 :::
 
 ## A report that renders successfully
@@ -139,39 +225,24 @@ This distinction returns in the capstone: review must address claims as
 well as commands.
 :::
 
-## One workflow, throughout
+## From a request to a handover
 
-1. **Specify:** define the intended change.
-2. **Change:** implement a bounded task.
-3. **Inspect:** review what actually changed.
-4. **Check:** obtain executable evidence.
-5. **Reproduce:** rebuild the accepted version.
-
-::: {.notes}
-Give the three-hour shape verbally: framing 15 minutes; baseline 20;
-Git review 25; quality gates 20; break 10; delegation 20; reproducibility
-demo 15; capstone 45; debrief 10. This is a loop, not an automatic approval
-conveyor belt. A review or rerun failure may send us back to the request.
-Keep the full timetable in the notes rather than on a dense agenda slide.
-:::
-
-## Our project
-
-> “We’re considering opening late on Thursdays.
-> What’s the foot-traffic picture—and can we trust the numbers?”
-
-- Melbourne pedestrian-counting data
-- An R ingestion, modelling and reporting pipeline
-- A frozen snapshot and a recorded environment
+1. **Specify:** agree the quantity and permitted changes.
+2. **Change:** implement one reviewable piece of work.
+3. **Inspect:** check scope, assumptions and claims.
+4. **Check:** test the behaviour we require.
+5. **Reproduce:** rebuild and explain the accepted result.
 
 ::: {.notes}
-Wombat Analytics and the client are fictional. The project uses the City
-of Melbourne Pedestrian Counting System under CC BY 4.0. Participants use
-the instructor-prepared repository and workshop-start baseline, not the
-older public main branch. Today uses supplied public data; private internal
-data must not be sent to an unapproved provider. The capstone adds a
-trading-window measure and audits quality; it does not claim to estimate
-the causal benefit of opening later.
+Connect the coming tools to problems we have already identified.
+Git exposes and records a proposed change; hooks automate fast checks;
+worktrees separate editing locations; permissions bound tool requests;
+a clean rerun tests the handover. None decides the analytical question
+for us. The sequence is a loop: review or rerun findings may send us
+back to the request. The opening remains 15 minutes including the agenda:
+roughly four on the client/data, four on fragility and agents, four on
+evidence and the report example, and three on the workflow and transition.
+Keep the full three-hour timetable in the notes rather than on this slide.
 :::
 
 # Establish the baseline {#establish-the-baseline .section-slide data-background-color="#006dae" data-section-number="02" data-section-label="Establish the baseline"}
@@ -234,7 +305,9 @@ investigation; package startup messages alone are not failures. Do not
 carry an unexplained failure into every later exercise.
 :::
 
-## A small request
+## Practise on a small change first
+
+Before extending the Thursday analysis, practise reviewing **one test**:
 
 > Add a test showing that MAPE excludes zero actual counts
 > and returns a percentage.
@@ -245,11 +318,14 @@ Preserve the model, split, raw data, dependencies and existing thresholds.
 
 ::: {.notes}
 Define acceptance criteria as observations supporting acceptance rather
-than a wish such as “improve quality”. This task concerns the existing
-metric definition. It is not permission to select a new metric or improve
-the model. Explicit exclusions give a reviewer something concrete to
-compare with the diff. We will use a fixed teaching fixture rather than
-wait for different live models to generate different problems.
+than a wish such as “improve quality”. Explain why this exercise belongs:
+the existing daily forecast has an accuracy metric, and testing its
+definition gives us a small, independently checkable change to review.
+It does not answer the Thursday business question or promise better
+forecasts. We practise separating intended work from incidental changes
+before the larger capstone. It is not permission to select a new metric
+or improve the model. We use a fixed teaching fixture rather than wait
+for different live models to generate different problems.
 :::
 
 ## Work out the answer first

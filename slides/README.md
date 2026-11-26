@@ -16,7 +16,7 @@ prompts, expected exercise outcomes and demo caveats. Exercise slides
 stay on screen while participants work. Timings refer to the complete
 segment, including explanation, not additional exercise time.
 
-The deck contains 52 slides including the title, with a linked agenda and
+The deck contains 55 slides including the title, with a linked agenda and
 eight numbered, blue section dividers. Content slides show the current
 section and an eight-part progress indicator. The break and closing slides
 are visually distinct but are not additional numbered sections.
@@ -44,6 +44,12 @@ together, but conceptual slides do not use multi-card grids.
 The Git section explicitly contrasts `git diff` with `git diff --cached`
 (`--staged`) and follows a stage-then-edit example. The same explanation
 and expected diffs appear in the participant notes.
+
+The opening starts with the client's Thursday-night decision, the hourly
+observations and existing daily pipeline. It then explains familiar
+workflow failure modes and how agents amplify them before introducing
+the safeguards. The small MAPE-test task is explicitly a rehearsal for
+the larger client question, not the business deliverable itself.
 
 ## Exercise handoffs and delivery URL
 

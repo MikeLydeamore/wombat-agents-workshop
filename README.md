@@ -84,8 +84,10 @@ to reviewed full commit SHAs for a hardened deployment.
 ### Instructor preparation
 
 - Follow `site/setup/index.qmd` in a fresh participant clone.
-- Use the retained rolling-average wording defect as the opening example
-  of a report that renders successfully but makes an unsupported claim.
+- Open with the Thursday-night client question, what the observations
+  measure, and the gap between an hourly request and the daily pipeline.
+- Then use the retained rolling-average wording defect to illustrate a
+  report that renders successfully but makes an unsupported claim.
 - Rehearse both planted review problems and hook failure/recovery.
 - Build/test the container beforehand; keep recorded metrics as fallback.
 - Prepare a disposable hidden-helper demonstration.

@@ -140,6 +140,13 @@ different purposes.
 
 ## Worked example: turn a request into acceptance criteria
 
+The client needs a Thursday-night summary, so why begin with a metric test?
+The existing daily forecast already has an error metric. Checking one
+small part of its behaviour lets us practise reviewing an independently
+checkable change before we extend the analysis. It is a rehearsal of the
+workflow, not an answer to the business question or a promise to improve
+forecast accuracy.
+
 Our practice task is deliberately small:
 
 > Add a unit test showing that MAPE ignores zero actual counts and is
