@@ -493,21 +493,29 @@ file here and accidentally leave it untracked before the fixture exercise.
 
 ## Read the change, not the summary
 
-```sh
-git diff --stat
-git diff
-```
+**Prompt:** Add the `mape()` zero-exclusion/percentage test to
+`tests/testthat/test-train.R`. Do not change the model.
+
+**Resulting change:** The prepared response adds that test, **but also
+edits the model** in `R/train.R`:
 
 ```diff
 - lm(pedestriancount ~ dow + month + location_id, data = _)
 + lm(pedestriancount ~ is_weekend + month + location_id, data = _)
 ```
 
+This replaces separate day-of-week effects with a weekday/weekend distinction.
+
 ::: {.fragment .question}
-Does this belong in a test-only change?
+Does testing `mape()` require changing the forecasting model?
 :::
 
 ::: {.notes}
+Explicitly reconnect this to the same practice request from the baseline
+section, not the Thursday capstone or a new modelling task. The “resulting
+change” is part of a fixed teaching fixture, not a recorded live agent run.
+Use git diff --stat to locate changed files, then git diff to inspect
+their content. Finding the requested test does not approve the rest.
 This is the substantive formula substitution in the prepared fixture,
 shown without its pipeline indentation. Replacing day-of-week effects by
 a weekend indicator is not formatting. It changes the model, exceeds the

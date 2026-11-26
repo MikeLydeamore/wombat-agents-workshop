@@ -142,14 +142,22 @@ the same example change for everyone. It does not call a model. Using a
 fixed example means we can discuss review decisions without depending on
 what a live agent happens to generate.
 
-The fixture simulates an agent responding to Exercise 1's exact request:
-add a test for `mape()` in `tests/testthat/test-train.R`, without changing
-`R/train.R`. The new test is named **“MAPE excludes zero actuals and reports
+**Prompt (the same request as Exercise 1):** Add a test for `mape()` in
+`tests/testthat/test-train.R` covering zero exclusion and percentage units.
+Do not change the model or other production code.
+
+**Resulting change (a prepared agent-style response):** The fixture adds
+the requested test, but also changes the model in `R/train.R` and adds an
+unrelated README suggestion.
+
+The new test is named **“MAPE excludes zero actuals and reports
 percentages”** and expects `10` for actual values `c(0, 100)` and predictions
 `c(999, 90)`.
 
-It adds that useful test, but also makes unrelated production and
-documentation edits.
+The model edit replaces separate day-of-week effects (`dow`) with a
+weekday/weekend distinction (`is_weekend`). Testing `mape()` does not
+require this modelling decision: it is outside the prompt's scope,
+regardless of whether the revised model passes checks.
 Do not ask another agent to accept or repair the whole diff without first
 forming your own view.
 
