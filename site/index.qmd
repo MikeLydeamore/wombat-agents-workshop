@@ -140,10 +140,13 @@ passing baseline and introduces a deliberately flawed proposed change.
 
 ### How the exercises build towards the answer {.unnumbered}
 
-We begin with a deliberately small test of the existing forecast's error
-metric. That task is not the client's Thursday-night question: it gives
-everyone the same manageable change on which to practise setting scope,
-reviewing a diff and interpreting check results.
+We begin with a specific proposed unit test for the existing `mape()`
+function in `R/train.R`, to be added to `tests/testthat/test-train.R`.
+Exercise 1 defines its acceptance criteria without changing code;
+Exercise 2 reviews a supplied response to that request. That task is not
+the client's Thursday-night question: it gives everyone the same manageable
+change on which to practise setting scope, reviewing a diff and interpreting
+check results.
 
 We then add automated feedback, separate task checkouts and bounded agent
 requests. The clean-rerun demonstration tests whether the recorded work

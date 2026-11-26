@@ -142,8 +142,14 @@ the same example change for everyone. It does not call a model. Using a
 fixed example means we can discuss review decisions without depending on
 what a live agent happens to generate.
 
-The fixture simulates an agent responding to the MAPE-test request. It adds
-a useful test, but also makes unrelated production and documentation edits.
+The fixture simulates an agent responding to Exercise 1's exact request:
+add a test for `mape()` in `tests/testthat/test-train.R`, without changing
+`R/train.R`. The new test is named **“MAPE excludes zero actuals and reports
+percentages”** and expects `10` for actual values `c(0, 100)` and predictions
+`c(999, 90)`.
+
+It adds that useful test, but also makes unrelated production and
+documentation edits.
 Do not ask another agent to accept or repair the whole diff without first
 forming your own view.
 
@@ -231,8 +237,9 @@ time. Use `y` to stage the displayed hunk, `n` to leave it unstaged, and
 Type `?` at the prompt for help. You do not have to stage everything
 before quitting.
 
-The intended staged result here is a single test addition in
-`tests/testthat/test-train.R`. Check the *content*, not just that one file
+The intended staged result here is the single **“MAPE excludes zero actuals
+and reports percentages”** test addition in `tests/testthat/test-train.R`.
+Check the *content*, not just that one file
 appears in the summary. A file can contain both requested and unrelated
 changes.
 
@@ -303,8 +310,9 @@ The next chapter automates some of the checks you just performed.
 
 ### Finished: Exercise 2 {#exercise-02-finish}
 
-Stop after the intended MAPE test is committed and `git status --short`
-shows no unexplained changes. Be ready to explain which changes you
+Stop after that `mape()` test in `tests/testthat/test-train.R` is committed
+and `git status --short` shows no unexplained changes. Be ready to explain
+which changes you
 rejected. Stay on `practice-mape-test` for
 [Exercise 3 — Make a commit fail](../quality-gates/index.qmd#exercise-03).
 

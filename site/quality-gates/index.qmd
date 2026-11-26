@@ -135,7 +135,12 @@ that was not actually being committed.
 :::
 
 Continue on your clean `practice-mape-test` branch after the preceding
-lesson. Enable the inspected hook:
+lesson. Keep Exercise 2's zero-exclusion/percentage test. Here we add a
+**second, different test of `mape()`**: perfect predictions should have
+zero percentage error. Its deliberately poor layout demonstrates a hook
+failure; we are not replacing or rewriting the previous test.
+
+Enable the inspected hook:
 
 ```sh
 make hooks

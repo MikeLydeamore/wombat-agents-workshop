@@ -10,9 +10,9 @@
       "anchor": "exercise-01",
       "finish_anchor": "exercise-01-finish",
       "timing": "Baseline segment · 20 minutes total",
-      "start": "Open the prepared project; inspect its status and run make verify.",
-      "finish": "Record the baseline and the MAPE test’s acceptance criteria.",
-      "outcome": "An independently calculated expected answer and a clear permitted scope."
+      "start": "Run make verify; locate mape() in R/train.R.",
+      "finish": "Specify the test for tests/testthat/test-train.R; do not edit code yet.",
+      "outcome": "Criteria covering zero exclusion and percentage units: actual 100, predicted 90 gives 10."
     },
     {
       "id": "exercise-02",
@@ -22,9 +22,9 @@
       "anchor": "exercise-02",
       "finish_anchor": "exercise-02-finish",
       "timing": "Git review segment · 25 minutes total",
-      "start": "On a clean practice branch, run the supplied review fixture.",
-      "finish": "Keep only the intended test; format, verify, review the staged diff and commit.",
-      "outcome": "One focused commit, with no unexplained edits left over."
+      "start": "On a clean branch, run scripts/seed-review.R to add the proposed mape() test.",
+      "finish": "Keep the mape() test in tests/testthat/test-train.R; format, verify and commit.",
+      "outcome": "A commit containing only the requested test; no model or README changes."
     },
     {
       "id": "exercise-03",
@@ -34,9 +34,9 @@
       "anchor": "exercise-03",
       "finish_anchor": "exercise-03-finish",
       "timing": "Quality-gate segment · 20 minutes total",
-      "start": "Inspect and enable the hook on your clean practice branch.",
-      "finish": "Reject the unformatted test, then format, restage, verify and commit it.",
-      "outcome": "A passing commit and an explanation of why the staged copy mattered."
+      "start": "On the clean practice branch, enable the hook; keep the previous mape() test.",
+      "finish": "Add the separate perfect-prediction test; observe the style failure, fix, restage, verify and commit.",
+      "outcome": "Both added mape() tests retained, and an explanation of which copy the hook checked."
     },
     {
       "id": "exercise-04",

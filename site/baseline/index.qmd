@@ -147,13 +147,20 @@ checkable change before we extend the analysis. It is a rehearsal of the
 workflow, not an answer to the business question or a promise to improve
 forecast accuracy.
 
-Our practice task is deliberately small:
+Our practice task names the function, destination and required behaviour:
 
-> Add a unit test showing that MAPE ignores zero actual counts and is
-> reported as a percentage. Preserve the existing metric definition,
-> model specification, holdout split and dependencies.
+> Add one unit test for the existing `mape()` function in `R/train.R`.
+> Put it in `tests/testthat/test-train.R`. It must show that zero actual
+> counts are excluded and that the result is a percentage: actual `100`,
+> predicted `90` gives `10`. Do not change the function, model, split,
+> raw data, dependencies or existing thresholds.
 
-### Work out the expected result before asking for code
+In **Exercise 1**, inspect those files and write the criteria; do not add
+or edit a test yet. In **Exercise 2**, the prepared fixture supplies an
+agent-style response to this exact request for you to review. You are not
+being asked to choose an unspecified test somewhere else in the project.
+
+### What should this test expect?
 
 MAPE is mean absolute percentage error: for positive actual counts, take
 the absolute error divided by the actual count, average those ratios, and
@@ -161,9 +168,35 @@ multiply by 100. This project's `mape()` excludes actual counts of zero.
 We are testing that existing definition, not deciding that it is the best
 metric for every use.
 
-For actual counts `c(0, 100)` and predictions `c(999, 90)`, the zero-count
-pair is excluded. The remaining error is `abs(100 - 90) / 100 = 0.1`,
-or **10%**. The expected value is therefore `10`, not `0.1`.
+Start with **one positive observation**: actual count `100`, predicted
+count `90`. Its absolute error is `10`; as a proportion of the actual
+count that is `10 / 100 = 0.1`. Multiplying by 100 expresses it as
+**10%**. For this input, `mape()` should return `10`, not `0.1`.
+
+Now add a zero-actual observation:
+
+| Actual count | Predicted count | Treatment in this function |
+|---|---|---|
+| 0 | 999 | Excluded |
+| 100 | 90 | Included: error is 10% |
+
+These rows correspond to actual values `c(0, 100)` and predictions
+`c(999, 90)`. The first pair is excluded under this function's existing
+definition, regardless of its prediction; only the positive pair remains.
+The expected result is therefore **still `10`**. This is not a general
+recommendation to delete zero counts from analyses.
+
+The reference test supplied by Exercise 2's fixture is:
+
+```r
+test_that("MAPE excludes zero actuals and reports percentages", {
+  expect_equal(mape(c(0, 100), c(999, 90)), 10)
+})
+```
+
+It belongs in `tests/testthat/test-train.R`. Read it here to understand
+the requested behaviour; do not paste it into the project during
+Exercise 1, because Exercise 2's fixture adds it for everyone.
 
 A **unit test** checks a small piece of behaviour with controlled inputs.
 Here it needs neither the full dataset nor a newly fitted model. If a test
@@ -176,10 +209,12 @@ that the function agrees with itself.
 a change. “Improve the tests” is open-ended; “these two input pairs produce
 10, without production changes” is reviewable. Our criteria are:
 
-1. A deterministic unit test exercises both a zero actual and a positive actual.
-2. The expected percentage is calculated independently of `mape()`.
-3. Production code, raw data, dependencies and existing accuracy thresholds
-   are unchanged.
+1. The proposed change adds a deterministic `mape()` unit test to
+   `tests/testthat/test-train.R`, with a zero actual and a positive actual.
+2. Its expected value is `10` for `c(0, 100)` versus `c(999, 90)`, calculated
+   independently rather than by calling `mape()` again.
+3. `R/train.R`, other production code, raw data, dependencies and existing
+   thresholds are unchanged.
 4. The focused test and full verification pass.
 
 Explicit exclusions stop a helpful-looking model rewrite from becoming
@@ -201,7 +236,8 @@ be committed deliberately with their own task changes.
 A useful initial entry would say:
 
 ```text
-Task: test existing zero-count handling and percentage units in MAPE.
+Task: add a mape() test to tests/testthat/test-train.R.
+Behaviour: exclude zero actuals; return percentage error (100 vs 90 gives 10).
 Baseline: [the actual commit identifier].
 Observed: make verify passed; report rendered.
 Known limitation: the rolling-average wording is not checked by the suite.
@@ -221,7 +257,8 @@ before sharing them: they may contain sensitive data or credentials.
 
 Stop when your evidence record contains the baseline commit and observed
 verification result, the independently calculated MAPE answer, and the
-acceptance criteria and exclusions. Do not implement the test yet.
+acceptance criteria and exclusions naming `mape()` and
+`tests/testthat/test-train.R`. Do not implement the test yet.
 Next: [Exercise 2 — Review a flawed response](../git-hygiene/index.qmd#exercise-02).
 
 ## Troubleshooting

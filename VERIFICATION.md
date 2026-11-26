@@ -4,6 +4,20 @@ The executable example was checked from outer source commit `63e5cdf`.
 Subsequent edits add teaching notes and this verification record, not
 changes to the computational pipeline.
 
+## Explicit practice-test request
+
+The slides, preface, baseline lesson, Git review and shared exercise
+checkpoints now name `mape()` and `tests/testthat/test-train.R`. The worked
+example explains 100 versus 90 before adding the zero-actual observation.
+Exercise 1 specifies the test without editing code; Exercise 2 reviews
+the supplied test; Exercise 3 retains it and adds a separate
+perfect-prediction test for the hook demonstration.
+
+Both Quarto projects rendered and all six activity handoffs passed.
+Chromium checked all 56 slides (55 speaker-note blocks) at 1280×720,
+1440×900 and 1024×768 without detected content overflow. The 56-page PDF
+was regenerated; no browser runtime errors were recorded.
+
 ## Context-first opening
 
 The opening now establishes the Thursday-night client question, what the

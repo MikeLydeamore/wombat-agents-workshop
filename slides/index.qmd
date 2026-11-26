@@ -305,52 +305,79 @@ investigation; package startup messages alone are not failures. Do not
 carry an unexplained failure into every later exercise.
 :::
 
-## Practise on a small change first
+## Our practice task: test `mape()`
 
-Before extending the Thursday analysis, practise reviewing **one test**:
+Function: `mape()` in `R/train.R`.
 
-> Add a test showing that MAPE excludes zero actual counts
-> and returns a percentage.
+Add one unit test to `tests/testthat/test-train.R` showing that:
 
-::: {.fragment}
-Preserve the model, split, raw data, dependencies and existing thresholds.
-:::
+- zero actual counts are excluded;
+- the result is a **percentage**: actual `100`, predicted `90` gives `10`.
+
+Keep production code, data, the split, dependencies and existing thresholds
+unchanged.
 
 ::: {.notes}
-Define acceptance criteria as observations supporting acceptance rather
-than a wish such as “improve quality”. Explain why this exercise belongs:
-the existing daily forecast has an accuracy metric, and testing its
-definition gives us a small, independently checkable change to review.
-It does not answer the Thursday business question or promise better
-forecasts. We practise separating intended work from incidental changes
-before the larger capstone. It is not permission to select a new metric
-or improve the model. We use a fixed teaching fixture rather than wait
-for different live models to generate different problems.
+This is the exact request whose response participants will review.
+Name the existing function, its source file, the test file and the two
+behaviours; do not leave “one test” as an unspecified task. Exercise 1
+records the acceptance criteria without editing code. Exercise 2's
+prepared fixture supplies the proposed test plus unrelated edits.
+The existing daily forecast has an accuracy metric, so this is a small,
+independently checkable change on which to practise reviewing scope. It
+does not answer the Thursday business question, improve the model or
+authorise a different metric. The fixture gives everyone the same change
+rather than depending on what different live models generate.
 :::
 
-## Work out the answer first
+## What should this test expect?
 
-```r
-actual    <- c(0, 100)
-predicted <- c(999, 90)
-```
+**MAPE** means mean absolute percentage error.
 
-Ignore the zero actual. For the remaining pair:
+Start with one observation: **actual count 100, predicted count 90**.
+
+The absolute error is **10**.
 
 **10 / 100 × 100 = 10%**
 
-::: {.fragment .takeaway}
-The expected value is `10`, not another call to `mape()`.
+::: {.takeaway}
+For this input, `mape()` should return **10**, not 0.1.
 :::
 
 ::: {.notes}
-Invite a prediction before revealing the answer. A unit test controls
-small inputs and checks behaviour; it need not fit a model or load the
-full snapshot. Calling the same function to calculate expected and actual
-answers only proves self-agreement. The zero exclusion belongs to this
-function's existing definition and is distinct from the production
-evaluation's low-count exclusion. Whether those conventions are
-appropriate is a separate analytical question.
+Define MAPE as mean absolute percentage error before asking for a
+prediction. With one positive actual count, the mean is simply that
+observation's absolute percentage error. We calculate the expected answer
+independently, rather than calling the function to obtain its own expected
+result. This is about the expected output of a tiny unit test—not deciding
+what the client's analysis should conclude. Do not introduce the zero
+case until the audience understands why 100 versus 90 gives 10%.
+:::
+
+## Now include a zero actual count
+
+| Actual count | Predicted count | Treatment in this function |
+|---|---|---|
+| 0 | 999 | Excluded |
+| 100 | 90 | Included: error is 10% |
+
+The expected result is **still 10**.
+
+```r
+expect_equal(mape(c(0, 100), c(999, 90)), 10)
+```
+
+::: {.notes}
+The vectors correspond to the table's rows, in order. The first pair is
+omitted because this existing mape function excludes zero actual counts;
+999 is deliberately arbitrary and must not enter the calculation.
+The only remaining pair is the one we just calculated by hand.
+The assertion checks both zero exclusion and percentage scaling.
+This is not a general rule that zero observations should be removed from
+every analysis, nor the production evaluation's separate low-count
+threshold. It is the current function's contract. The full named test
+belongs in tests/testthat/test-train.R; participants see it in Exercise 2's
+fixture rather than adding it during Exercise 1.
 :::
 
 ## Exercise 1 — Define “done” {#exercise-01-slide data-activity-title="exercise-01"}
@@ -360,7 +387,9 @@ appropriate is a separate analytical question.
 
 ::: {.notes}
 This slide holds during hands-on work; the segment includes the preceding
-explanation. Use evidence/TEMPLATE.md as a compact record. Ask pairs to
+explanation. Participants specify the mape function test just described;
+they are not choosing an arbitrary test to review or writing it yet.
+Use evidence/TEMPLATE.md as a compact record. Ask pairs to
 identify one instruction in AGENTS.md, one executable check and one
 question needing judgement. Keep this initial record outside the example
 repository so the next fixture can start from a clean tree. If the tree

@@ -16,7 +16,7 @@ than skipping verification. Container builds are not on the critical path.
 
 The earlier lessons separated the ideas so you could inspect each one.
 Here we return to the Thursday-night question introduced at the start.
-The small MAPE-test task was practice in accepting a scoped change; now
+The `mape()` unit-test request was practice in accepting a scoped change; now
 we apply that discipline to a measure and a quality audit the client
 actually needs. We are extending a daily pipeline to retain a particular
 hourly window, not assuming its daily forecast already answers that question.

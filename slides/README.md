@@ -16,7 +16,7 @@ prompts, expected exercise outcomes and demo caveats. Exercise slides
 stay on screen while participants work. Timings refer to the complete
 segment, including explanation, not additional exercise time.
 
-The deck contains 55 slides including the title, with a linked agenda and
+The deck contains 56 slides including the title, with a linked agenda and
 eight numbered, blue section dividers. Content slides show the current
 section and an eight-part progress indicator. The break and closing slides
 are visually distinct but are not additional numbered sections.
@@ -52,6 +52,13 @@ the safeguards. The small MAPE-test task is explicitly a rehearsal for
 the larger client question, not the business deliverable itself.
 
 ## Exercise handoffs and delivery URL
+
+The practice request explicitly names `mape()` in `R/train.R`, the target
+`tests/testthat/test-train.R`, and the zero-exclusion and percentage-unit
+checks. Exercise 1 specifies that request without editing code; Exercise 2
+reviews the supplied test; Exercise 3 adds a separate perfect-prediction
+test for the hook demonstration. The expected result is explained first
+for 100 versus 90, then with a zero-actual row included in the input.
 
 Exercises 1–5 and instructor-led Demo 1 have matching titles in the deck
 and participant notes. Each activity slide shows **Start here**, **Finish
