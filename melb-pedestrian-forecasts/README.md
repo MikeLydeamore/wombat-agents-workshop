@@ -2,7 +2,7 @@
 
 ## Workshop quickstart
 
-Use the instructor-prepared `workshop-start-v3` baseline. Open R in the project
+Use the instructor-prepared `workshop-start-v4` baseline. Open R in the project
 root, beside this file and `run_pipeline.R`. Restore recorded packages once:
 
 ```r

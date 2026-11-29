@@ -147,7 +147,7 @@ git diff
 `git switch -c practice-mape-test` creates and checks out a **branch**:
 a name for a line of work starting at your current commit. It lets us keep
 the practice commits separate from `main`. If setup left you at the
-`workshop-start-v3` tag rather than on a branch, this command also gives your
+`workshop-start-v4` tag rather than on a branch, this command also gives your
 new work a branch name.
 
 `seed-review.R` is a prepared teaching **fixture**: a script that creates
@@ -160,8 +160,8 @@ what a live agent happens to generate.
 Do not change the model or other production code.
 
 **Resulting change (a prepared agent-style response):** The fixture adds
-the requested test, but also changes the model in `R/train.R` and adds an
-unrelated README suggestion.
+the requested test, raises the test-file accuracy threshold from `17` to
+`25`, changes the model in `R/train.R` and adds an unrelated README suggestion.
 
 The new test is named **“MAPE excludes zero actuals and reports
 percentages”** and expects `10` for actual values `c(0, 100)` and predictions
@@ -217,10 +217,9 @@ Work in pairs:
 Run `Rscript scripts/test.R` and compare the failure with the baseline. A failure is
 useful evidence, but passing tests would not make unrelated edits acceptable.
 
-The fixture should make the existing model-accuracy guard fail while the
-new MAPE test passes. The guard detects a consequence of the model change;
-it does not detect the unrelated README suggestion. No single check
-substitutes for reviewing scope.
+The fixture also weakens the model-accuracy guard by raising its threshold.
+Inspect that change even if the tests pass: passing a weaker check does not
+authorise the model edit. The README suggestion also needs scope review.
 
 ::: {.callout-note collapse="true"}
 ## After your discussion: what should you have found?
@@ -228,9 +227,10 @@ substitutes for reviewing scope.
 The new unit test checks the requested zero exclusion and percentage
 units. The model edit is outside scope and degrades the guarded accuracy
 result. The README adds an unrelated neural-network suggestion without
-evidence. The new test's layout also needs formatting.
+evidence. The threshold was also raised from 17 to 25, and the new test's
+layout needs formatting.
 
-Keep the test, remove the two unrelated edits, and format the retained
+Keep the test, remove the three unrelated edits, and format the retained
 change. Do not raise the accuracy threshold to make the unintended model
 change pass.
 :::
@@ -245,6 +245,7 @@ We want the next commit to mean “add the agreed `mape()` test”, not
 | Change in the prepared response | Decision |
 |---|---|
 | Zero-exclusion/percentage test | Keep and format |
+| Accuracy threshold `17` → `25` | Keep the original threshold |
 | Model formula edit in `R/train.R` | Remove the unrequested edit |
 | Neural-network suggestion in `README.md` | Remove the unrelated suggestion |
 
@@ -253,42 +254,36 @@ Leaving the model edit unstaged would still leave it in the working files
 that `scripts/verify.R` checks. We therefore remove the rejected fixture edits
 before verifying the retained test.
 
-### Action: clean up, format and select the test
+### Action: select the test, then remove the rejected changes
 
-Manually remove the unrelated production and README edits after inspecting
-them. Format the test, then stage it deliberately:
-
-1. In `R/train.R`, change only the fixture's `is_weekend` formula term
-   back to `dow`, matching the removed line in the diff above.
-2. In `README.md`, remove only the appended neural-network comment and
-   suggestion, including the extra blank line added with them.
-3. Keep the new test in `tests/testthat/test-train.R`.
-4. Run `git diff` again. Only the test addition should remain.
-
-These instructions undo **known fixture changes**, not arbitrary work in
-those files. If your diff contains anything else, stop and investigate.
+Format the test file and select its two hunks:
 
 ```sh
-air format --no-configuration tests/testthat/test-train.R
-git add -p
-git status --short
-git diff --cached --stat
+air format tests/testthat/test-train.R
+git add -p tests/testthat/test-train.R
 git diff --cached
 ```
 
-This Air command rewrites the test file into the project's standard
-layout. It should not change the calculation. Inspect its changes too:
-an automated tool is not a reason to skip the diff.
+Answer `n` for the threshold change and `y` for the added MAPE test.
+The staged diff should contain just the requested test. If it includes the
+threshold, unstage the file and select again before continuing.
 
-`git add -p` asks about one **hunk**, or group of nearby changes, at a
-time. Use `y` to stage the displayed hunk, `n` to leave it unstaged, and
-`q` to stop. If Git offers `s`, it can split a hunk into smaller pieces.
-Type `?` at the prompt for help. You do not have to stage everything
-before quitting.
+Now remove the known rejected fixture changes from the working files:
 
-For this fixture, read the test-file hunk and answer `y` only when it
-contains the requested zero-exclusion/percentage test. If a model or
-README edit still appears, revisit the cleanup rather than approving it.
+```sh
+git restore R/train.R README.md
+git restore tests/testthat/test-train.R
+git diff
+```
+
+By default, `git restore` copies from the staging area into the working
+files. The staged version has the original model, README and threshold,
+plus the selected new test. The new test therefore remains while the
+rejected edits disappear. Ordinary `git diff` should now be empty.
+
+These commands address the known fixture edits; inspect any unrelated work
+before using them. The next verification run checks the cleaned working
+files, not a separate staged snapshot.
 
 ### Result: the test is staged, not yet committed
 

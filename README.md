@@ -71,16 +71,21 @@ uncommitted source/configuration changes.
 
 ## Prepare the participant repository
 
+The updated two-hunk review fixture is prepared locally for v4. After
+committing these changes, publish a new `workshop-start-v4` participant
+release before distributing the updated clone instructions. The published
+v3 baseline remains unchanged.
+
 Commit the workshop source changes first, then choose a **new** destination:
 
 ```sh
-bash tools/prepare_workshop.sh ../wombat-participant workshop-start-v3
+bash tools/prepare_workshop.sh ../wombat-participant workshop-start-v4
 git -C ../wombat-participant log --oneline -3
 ```
 
 The script clones the historical bundle, replaces its tracked files with
 the example snapshot from the outer commit, commits the baseline on `main`
-and tags it `workshop-start-v3`. Removing the previous tracked snapshot
+and tags it `workshop-start-v4`. Removing the previous tracked snapshot
 ensures deleted helpers do not remain in the export. It never rewrites
 the nested development repository and does not publish anything.
 
@@ -89,7 +94,7 @@ third argument and a new tag as the second. This preserves published
 history and allows a normal fast-forward update to `main`:
 
 ```sh
-bash tools/prepare_workshop.sh ../wombat-release workshop-start-v3 \
+bash tools/prepare_workshop.sh ../wombat-release workshop-start-v4 \
   https://github.com/MikeLydeamore/wombat-agents-workshop-exercises.git
 ```
 
@@ -117,8 +122,8 @@ required checks and reviewer approval on the host, and test the setup on
 the teaching machines. Action versions use release-major tags; pin them
 to reviewed full commit SHAs for a hardened deployment.
 
-Participants use the versioned `workshop-start-v3` baseline. The earlier
-`workshop-start` and `workshop-start-v2` tags remain available for their
+Participants use the versioned `workshop-start-v4` baseline. The earlier
+`workshop-start`, `workshop-start-v2` and `workshop-start-v3` tags remain available for their
 materials. Website deployment does **not** update the exercise repository. Test each new
 prepared release before publishing it; never move an existing release tag.
 
@@ -146,7 +151,7 @@ self-contained deck embeds its assets and can also be presented offline.
 
 ### Instructor preparation
 
-- Follow `site/setup/index.qmd` in a fresh public clone at `workshop-start-v3`.
+- Follow `site/setup/index.qmd` in a fresh public clone at `workshop-start-v4`.
 - Rehearse the slide sequence: baseline, selective Git review, hook failure
   and correction, then two bounded test changes in separate worktrees.
 - Build the container before teaching and record its source commit and

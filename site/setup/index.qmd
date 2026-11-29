@@ -315,7 +315,7 @@ chosen model provider are reachable.
 The **prepared participant repository** contains the analytical project,
 history and exercise tools. It is separate from the repository containing
 this website. A **clone** creates a local checkout and its Git history.
-The `workshop-start-v3` **tag** names the prepared starting snapshot; a tag is
+The `workshop-start-v4` **tag** names the prepared starting snapshot; a tag is
 a reference to a version, not a request to update to whatever `main`
 happens to contain later.
 
@@ -324,7 +324,7 @@ The final argument gives the local directory a consistent name:
 
 ```sh
 WORKSHOP_URL="https://github.com/MikeLydeamore/wombat-agents-workshop-exercises.git"
-git clone --branch workshop-start-v3 "$WORKSHOP_URL" melb-pedestrian-forecasts
+git clone --branch workshop-start-v4 "$WORKSHOP_URL" melb-pedestrian-forecasts
 cd melb-pedestrian-forecasts
 Rscript -e 'renv::restore(prompt = FALSE)'
 Rscript scripts/verify.R
@@ -352,7 +352,7 @@ Run these commands from the repo directory; expected results in
 brackets:
 
 ```sh
-git describe --tags --exact-match  # workshop-start-v3
+git describe --tags --exact-match  # workshop-start-v4
 air --version                     # air 0.12.0
 Rscript -e 'stopifnot(rmarkdown::pandoc_available())'
 Rscript scripts/verify.R           # all checks pass; report renders

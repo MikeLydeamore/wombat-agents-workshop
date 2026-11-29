@@ -171,7 +171,7 @@ You will be able to:
 Our working repository is [`melb-pedestrian-forecasts`](https://github.com/MikeLydeamore/melb-pedestrian-forecasts): an R project that ingests the [City of Melbourne Pedestrian Counting System](https://data.melbourne.vic.gov.au/explore/dataset/pedestrian-counting-system-monthly-counts-per-hour/information/) (CC BY 4.0), engineers features, fits forecast models, and renders a weekly foot traffic report.
 
 That link identifies the source project; it is **not the setup instruction**.
-Use the instructor-supplied prepared repository and `workshop-start-v3` tag
+Use the instructor-supplied prepared repository and `workshop-start-v4` tag
 described in [Setup](setup/index.qmd#clone-the-workshop-repository).
 
 The repository retains a realistic history, including a planted regression

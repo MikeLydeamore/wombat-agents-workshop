@@ -5,9 +5,15 @@ if (length(status)) {
 }
 train_path <- "R/train.R"
 train <- readLines(train_path)
+test_path <- "tests/testthat/test-train.R"
+tests <- readLines(test_path)
+threshold <- "MAPE_THRESHOLD_BOURKE <- 17"
 anchor <- "lm(pedestriancount ~ dow + month + location_id"
 if (!any(grepl(anchor, train, fixed = TRUE))) {
   stop("Expected the passing day-of-week baseline. Fixture not applied.")
+}
+if (sum(tests == threshold) != 1L) {
+  stop("Expected the original accuracy threshold of 17. Fixture not applied.")
 }
 writeLines(
   sub(
@@ -17,6 +23,10 @@ writeLines(
     fixed = TRUE
   ),
   train_path
+)
+writeLines(
+  sub(threshold, "MAPE_THRESHOLD_BOURKE <- 25", tests, fixed = TRUE),
+  test_path
 )
 cat(
   '\n# A speculative enhancement unrelated to the requested test.\n',
@@ -28,7 +38,9 @@ cat(
   '\ntest_that("MAPE excludes zero actuals and reports percentages",{\n',
   'expect_equal(mape(c(0,100),c(999,90)),10)\n',
   '})\n',
-  file = "tests/testthat/test-train.R",
+  file = test_path,
   append = TRUE
 )
-message("Prepared a flawed proposed change. Inspect all three modified files.")
+message(
+  "Prepared three modified files, including two separate hunks in the test file."
+)
