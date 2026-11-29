@@ -15,10 +15,10 @@ than skipping verification. Container builds are not on the critical path.
 ## What you are practising
 
 The earlier lessons separated the ideas so you could inspect each one.
-Here we return to the Thursday-night question introduced at the start.
+Here we use a worked **extension scenario** for the existing pipeline.
 The `mape()` unit-test request was practice in accepting a scoped change; now
 we apply that discipline to a measure and a quality audit the client
-actually needs. We are extending a daily pipeline to retain a particular
+could use. We are extending a daily pipeline to retain a particular
 hourly window, not assuming its daily forecast already answers that question.
 
 A useful implementation is not finished
@@ -33,7 +33,7 @@ Your deliverables are:
 4. A clean rerun and an honest response to the stakeholder.
 
 **Starting point:** original checkout on clean `main`; clean
-`feature-thursday-late` and `audit-sensor-dropouts` worktrees from
+`task-a` and `task-b` worktrees from
 Exercise 4. The practice-test commits stay on `practice-mape-test`.
 They taught the review workflow; they are not prerequisites to merge.
 
@@ -53,25 +53,25 @@ needs a decision. Throughput is not the assessment criterion.
 ::: {.activity-checkpoint data-activity="exercise-05"}
 :::
 
-### The stakeholder question
+### Extension scenario
 
-> We're considering opening late on Thursdays. What's the Thursday night
-> foot-traffic picture at our key locations, and can we trust the numbers?
+> Could we extend the daily analysis to summarise an evening trading
+> window, and explain how sensor quality affects those numbers?
 
 The question contains two distinct forms of analytical work. One stream
 constructs the requested measure; the other examines a known data-quality
 risk that affects its interpretation. Before either agent begins, each
 request is expressed as observable acceptance criteria.
 
-“Thursday night” is not yet an operational definition. It might refer to
-different hours, time zones or dates around midnight. “Can we trust the
+“Evening trading window” is not yet an operational definition. It might
+refer to different weekdays, hours, time zones or dates around midnight. “Can we trust the
 numbers?” also cannot be answered by one accuracy statistic. We need to
 know which observations were available and how suspect or missing values
 affect the interpretation.
 
-### Stream A — Thursday trading window
+### Extension task A — trading-window measure
 
-Preserve a Thursday-late-trading count when the hourly feed is aggregated
+Preserve an agreed trading-window count when the hourly feed is aggregated
 in `R/ingest.R`, with tests. The change must:
 
 - define the window and time zone explicitly;
@@ -79,7 +79,7 @@ in `R/ingest.R`, with tests. The change must:
 - include boundary cases in `tests/testthat/test-ingest.R`; and
 - make `Rscript scripts/verify.R` pass before it is proposed for integration.
 
-### Stream B — sensor-dropout audit
+### Extension task B — sensor-quality audit
 
 Create `notebooks/02_sensor_dropouts.Rmd` to quantify recent sensor-dropout
 days in the holdout window. The notebook must:
@@ -90,8 +90,9 @@ days in the holdout window. The notebook must:
 - render without manual intervention; and
 - avoid changing the production model.
 
-Agree a precise window before implementation (for example, hourly bins
-starting at 18:00 through 22:00, Melbourne local time). Do not assume the
+Agree a precise weekday and window before implementation. For example,
+use hourly bins starting at 18:00 through 22:00 on the selected weekday,
+Melbourne local time. Record the chosen weekday explicitly. Do not assume the
 hourly feed uses UTC. Preserve existing daily totals and explicitly retain
 the new measure through the ingestion output-column selection.
 
@@ -105,8 +106,8 @@ assumptions. Do not silently “fix” conventions while auditing them.
 
 If you choose bins starting at 18:00 through 22:00 inclusive, the elapsed
 window is 18:00 up to, but not including, 23:00. Useful test cases include
-Thursday bins 17 (excluded), 18 and 22 (included), and 23 (excluded), plus
-the same hours on a non-Thursday. Check the source's date/hour convention
+bins 17 (excluded), 18 and 22 (included), and 23 (excluded) on the selected
+weekday, plus the same hours on a different weekday. Check the source's date/hour convention
 before implementing a time-zone conversion; do not silently reinterpret
 local clock hours as UTC.
 
@@ -146,8 +147,8 @@ Use the worktrees created in the delegation segment. If they do not yet
 exist, create them from a clean `main` checkout:
 
 ```sh
-git worktree add ../task-thursday -b feature-thursday-late
-git worktree add ../task-dropouts -b audit-sensor-dropouts
+git worktree add ../task-a -b task-a
+git worktree add ../task-b -b task-b
 ```
 
 Launch OpenCode in a separate terminal for each worktree. In both
@@ -158,12 +159,12 @@ Restore the recorded R library in each worktree and confirm the hook is
 enabled. Copy `evidence/TEMPLATE.md` to a task-specific record and write
 the acceptance criteria and baseline commit.
 
-Use a distinct name such as `evidence/thursday-window.md` or
+Use a distinct name such as `evidence/extension-measure.md` or
 `evidence/sensor-audit.md`; do not overwrite the template. In each
 worktree, `git branch --show-current` should name that stream's branch.
 `git config --get core.hooksPath` should print `.githooks`.
 
-In `../task-thursday` (exploration is optional):
+In `../task-a` (exploration is optional):
 
 ```text
 @explore Map the code and tests affected by the Stream A acceptance
@@ -179,19 +180,19 @@ with the window you agreed, and send this to the primary agent, not the
 read-only explorer.
 
 ```text
-Read AGENTS.md. In this worktree, preserve a Thursday-window count through
-R/ingest.R and its output-column selection. Window: [hours, time zone,
+Read AGENTS.md. In this worktree, preserve an agreed trading-window count through
+R/ingest.R and its output-column selection. Window: [weekday, hours, time zone,
 locations and missing-hour policy agreed above].
 Preserve existing daily totals, train/holdout split, production model,
 raw inputs and dependencies. First identify affected files and unresolved
 assumptions; ask before deciding them. Add tests in
-tests/testthat/test-ingest.R for hour boundaries, a non-Thursday and
+tests/testthat/test-ingest.R for hour boundaries, a non-selected weekday and
 retention in the ingestion output. Implement the smallest change.
 Run Rscript scripts/verify.R and report actual outcomes and checks not performed.
 Do not stage or commit; I will inspect and select the changes first.
 ```
 
-In `../task-dropouts`, exploration is also optional:
+In `../task-b`, exploration is also optional:
 
 ```text
 @explore Find the existing train/holdout and sensor-outage conventions
@@ -339,8 +340,8 @@ git status --short
 git switch main
 main_checkout=$(pwd)
 capstone_base=$(git rev-parse HEAD)
-git merge feature-thursday-late
-git merge audit-sensor-dropouts
+git merge task-a
+git merge task-b
 git log --oneline -6
 git diff "$capstone_base"..HEAD
 ```
@@ -402,8 +403,8 @@ Return to the original main checkout before cleanup:
 
 ```sh
 cd "$main_checkout"
-git worktree remove ../task-thursday
-git worktree remove ../task-dropouts
+git worktree remove ../task-a
+git worktree remove ../task-b
 ```
 
 `main_checkout` was set in the original integration terminal. If you opened

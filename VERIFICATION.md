@@ -4,6 +4,19 @@ This records successive checks, newest first. Historical results describe
 the source and environment named in their section, not a guarantee about
 later versions.
 
+## Extension naming correction
+
+The current deck uses the existing daily-report scenario and contains
+no weekday-specific exercise or extension references, including its
+speaker notes and worktree names. Participant notes call the worked
+scenario an extension; its task branches/checkouts are consistently
+`task-a` and `task-b`. No weekday-specific names remain in participant
+chapter sources. Historical verification entries below retain the
+wording applicable to their original revisions.
+
+Both projects rendered, all six handoffs and assembled links passed,
+and all 59 slides fit the three checked viewports. The PDF was rebuilt.
+
 ## Public-site publishing setup
 
 The configured public root is

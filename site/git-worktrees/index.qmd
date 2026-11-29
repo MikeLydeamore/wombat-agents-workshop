@@ -33,8 +33,8 @@ database and branch names, so commits made in either are visible from both.
 ```text
 Shared repository history
   ├── main                  → melb-pedestrian-forecasts/
-  ├── feature-thursday-late  → task-thursday/
-  └── audit-sensor-dropouts  → task-dropouts/
+  ├── task-a                → task-a/
+  └── task-b                → task-b/
 ```
 
 The branch records *which line of work*; the directory separates *where
@@ -72,16 +72,16 @@ branch's extra tests into `main`. Those commits remain on
 ### 2. Create separate checkouts
 
 ```sh
-git worktree add ../task-thursday -b feature-thursday-late
-git worktree add ../task-dropouts -b audit-sensor-dropouts
+git worktree add ../task-a -b task-a
+git worktree add ../task-b -b task-b
 git worktree list
 ```
 
 For the first `worktree add` command:
 
-- `../task-thursday` is the new sibling directory; `..` means the parent
+- `../task-a` is the new sibling directory; `..` means the parent
   of your current directory.
-- `-b feature-thursday-late` creates the branch with that name.
+- `-b task-a` creates the branch with that name.
 - With no separate starting commit supplied, the new branch starts at
   the current `HEAD`, which should now be `main`.
 
@@ -90,8 +90,8 @@ differ on your machine, but the shape is:
 
 ```text
 .../melb-pedestrian-forecasts  <commit> [main]
-.../task-thursday             <commit> [feature-thursday-late]
-.../task-dropouts             <commit> [audit-sensor-dropouts]
+.../task-a                    <commit> [task-a]
+.../task-b                    <commit> [task-b]
 ```
 
 The repeated starting commit is expected: the tasks have not diverged yet.
@@ -99,7 +99,7 @@ Each branch can subsequently acquire its own commits.
 
 ### 3. Inspect the new checkout
 
-Open another terminal in `../task-thursday` and run:
+Open another terminal in `../task-a` and run:
 
 ```sh
 pwd
@@ -108,14 +108,14 @@ git status --short
 Rscript -e 'renv::restore(prompt = FALSE)'
 ```
 
-For example, from the original repository root, `cd ../task-thursday`
+For example, from the original repository root, `cd ../task-a`
 opens the first worktree. Open the second terminal separately and use
-`cd ../task-dropouts` **from the original repository root**, not from
-inside `task-thursday`. These are sibling directories.
+`cd ../task-b` **from the original repository root**, not from
+inside `task-a`. These are sibling directories.
 
 `pwd` prints the current directory; the branch command should print
-`feature-thursday-late`; the status should be clean. Repeat the environment
-restore in `../task-dropouts`.
+`task-a`; the status should be clean. Repeat the environment
+restore in `../task-b`.
 
 Tracked source files are available in both directories. Ignored generated
 data and R project libraries are not copied from the original checkout.
@@ -136,8 +136,8 @@ The remaining sections here are background and troubleshooting.
 
 ## Separate responsibility, not just filenames
 
-The capstone tasks concern Thursday late-trading counts and a sensor-dropout
-audit. They mostly change different files, but both depend on the meaning
+The extension scenario pairs an hourly-window measure with a sensor-quality
+audit. These tasks mostly change different files, but both depend on the meaning
 of a valid sensor-day. Agree the definitions before launching either agent.
 
 For each task, state:
@@ -188,8 +188,8 @@ Once the capstone branches contain commits, these commands let you review
 each proposed change from the original checkout:
 
 ```sh
-git diff main...feature-thursday-late
-git diff main...audit-sensor-dropouts
+git diff main...task-a
+git diff main...task-b
 ```
 
 The three dots compare the branch tip with the branches' common ancestor,
@@ -216,7 +216,7 @@ conflict for the integration to be wrong.
   branch and status before authorising edits.
 
 After the capstone is committed and integrated, `git worktree remove
-../task-thursday` removes that checkout. It does **not** delete the branch
+../task-a` removes that checkout. It does **not** delete the branch
 or its commits. Run it from another checkout, save any local material you
 need first, and do not force removal of a directory with unexplained edits.
 Removing a checkout also removes its local generated files.

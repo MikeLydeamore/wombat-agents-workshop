@@ -63,15 +63,15 @@ examples occupy the first 15 minutes, including the agenda.
 
 You are the analytics team at **Wombat Analytics**.
 
-> “We’re considering opening late on Thursdays.
-> What’s the foot-traffic picture—and can we trust the numbers?”
+> “We need a reliable daily foot-traffic report.
+> Can another analyst reproduce the numbers—and explain their limits?”
 
 The client needs a useful answer, not a new model for its own sake.
 
 ::: {.notes}
 Start with the client before tools or safeguards. Wombat Analytics and the
 client are fictional. Ask what participants would want to know before
-recommending an analysis: locations, hours, dates, units, available data
+recommending an analysis: locations, dates, units, available data
 and the meaning of “trust”. Do not begin with Git commands. An appropriate
 answer may be a clear description and a data-quality caveat rather than a
 more elaborate forecasting method. This is the question we return to in
@@ -99,28 +99,25 @@ denominator, before asking an agent to calculate it. Live work uses only
 the supplied public data, not confidential internal data.
 :::
 
-## We already have an analysis—but not this answer
+## The analysis we are working with
 
 ```text
 Hourly counts -> Daily totals -> Features
 Features     -> Daily model  -> Weekly report
 ```
 
-The existing pipeline aggregates away the hours.
+The pipeline produces daily counts, model-evaluation metrics and a report.
 
-For Thursday evenings, we need the **agreed hourly window** and evidence
-about **which observations are usable**.
+Our job is to make changes **reviewable**, results **rerunnable** and
+claims **supported by evidence**.
 
 ::: {.notes}
 Explain the starting point without opening a wall of source files.
 The repository already ingests the snapshot, creates daily counts, fits
-a baseline forecast and renders a report. That pipeline is not inherently
-wrong: it was built for a daily question. A daily total cannot recover
-how many pedestrians were counted between particular evening hours.
-Our bounded extension retains the required information during ingestion
-and audits the quality conventions affecting interpretation. We are not
-promising a new trading-window forecast or a causal estimate of the
-benefit of changing opening hours.
+a baseline model and renders a report. We start by running that existing
+analysis and inspecting its outputs. We are not presenting a proposed
+business-specific extension as an existing feature or a projected task.
+The detailed analytical examples remain in the participant notes.
 :::
 
 ## Why does analytical work become fragile?
@@ -168,8 +165,8 @@ handover alongside delegation, not a contest between model providers.
 
 ## “I’ve made a few helpful changes”
 
-> “Added the Thursday counts, filled missing hours with zero,
-> and refreshed the model. Everything runs.”
+> “Added the requested metric test, simplified the model,
+> and updated the README. Everything runs.”
 
 ::: {.fragment .question}
 Which choices needed an analytical decision—not just code?
@@ -177,19 +174,17 @@ Which choices needed an analytical decision—not just code?
 
 ::: {.notes}
 This is an illustrative agent message, not a recorded run or a description
-of accepted workshop changes. We have not yet agreed what to do with
-missing hours or authorised a new model specification. Filling a gap with
-zero changes the meaning of the data; refreshing or changing the model
-can affect comparability. Do not teach that imputation is always forbidden:
-teach that the choice needs a rationale and explicit approval.
-The broad client question does not settle these decisions. This is why
-we will define scope, inspect the actual changes and require evidence.
+of accepted workshop changes. It previews the prepared response to the
+metric-test request. A test request does not authorise a changed model
+or an unrelated README suggestion. Ask which edits help meet the request
+and which require a separate decision. We later inspect the concrete diff
+rather than accept the summary.
 :::
 
 ## Three different questions
 
-- **Reproducibility:** can another analyst rebuild the Thursday counts?
-- **Validity:** do the hours, exclusions and interpretation answer the question?
+- **Reproducibility:** can another analyst rebuild the reported results?
+- **Validity:** do the definitions, exclusions and interpretation answer the question?
 - **Auditability:** can we explain the changes and why we accepted them?
 
 ::: {.notes}
@@ -351,7 +346,7 @@ records the acceptance criteria without editing code. Exercise 2's
 prepared fixture supplies the proposed test plus unrelated edits.
 The existing daily forecast has an accuracy metric, so this is a small,
 independently checkable change on which to practise reviewing scope. It
-does not answer the Thursday business question, improve the model or
+does not answer the client's full question, improve the model or
 authorise a different metric. The fixture gives everyone the same change
 rather than depending on what different live models generate.
 :::
@@ -538,7 +533,7 @@ Does testing `mape()` require changing the forecasting model?
 
 ::: {.notes}
 Explicitly reconnect this to the same practice request from the baseline
-section, not the Thursday capstone or a new modelling task. The “resulting
+section, not a new capstone request or modelling task. The “resulting
 change” is part of a fixed teaching fixture, not a recorded live agent run.
 Use git diff --stat to locate changed files, then git diff to inspect
 their content. Finding the requested test does not approve the rest.
@@ -817,9 +812,10 @@ Two tasks do not have to run concurrently if their assumptions are coupled.
 - A **worktree** provides another checkout and staging area.
 
 ```text
-main                   melb-pedestrian-forecasts/
-feature-thursday-late  task-thursday/
-audit-sensor-dropouts  task-dropouts/
+Branch                 Working directory
+main                   original checkout/
+task-a                 separate checkout A/
+task-b                 separate checkout B/
 ```
 
 ::: {.notes}
@@ -829,23 +825,29 @@ cause confusion. Worktrees share commits and branch names but have
 separate working files and indexes. They are not independent clones or
 security sandboxes: host credentials, external services, absolute output
 paths and many Git settings can still be shared.
+The task names here illustrate the mechanism; participants use the exact
+names in the linked exercise instructions.
 :::
 
 ## One task, one worktree
 
+**Illustration:** two task branches starting from clean `main`.
+
 ```sh
 git status --short
 git switch main
-git worktree add ../task-thursday -b feature-thursday-late
-git worktree add ../task-dropouts -b audit-sensor-dropouts
+git worktree add ../task-a -b task-a
+git worktree add ../task-b -b task-b
 git worktree list
 ```
 
 ::: {.takeaway}
-Restore the R library in each checkout; do not assume ignored outputs exist.
+Use the names in the Exercise 4 notes. Restore the R library in each checkout.
 :::
 
 ::: {.notes}
+This is a worked illustration, not an additional pair of checkouts to
+create during the exercise. Use the linked notes for its exact commands.
 Run from the original clean participant checkout. Earlier practice commits
 stay on the practice branch; switching main does not merge them. The
 commands start both task branches at the current main commit. Restore
@@ -1089,47 +1091,45 @@ maximise concurrency. If time is tight, reduce the explicit deliverable
 rather than skip verification or invent successful results.
 :::
 
-## Two streams, shared assumptions
+## Two tasks, one reviewed handover
 
-**A · Thursday trading**<br>
-Retain the agreed hourly-window count through ingestion. Test the boundaries.
+**For each task:** agree the output, permitted changes and acceptance checks.
 
-**B · Sensor quality**<br>
-Audit low counts and missing sensor-days in the holdout. State the denominators.
+**Before combining:** inspect both diffs and compare assumptions.
+
+**After combining:** rerun the committed analysis from a clean clone.
 
 ::: {.takeaway}
 Different files can still disagree about what a valid observation means.
 :::
 
 ::: {.notes}
-Use the capstone notes for full acceptance criteria. Stream A preserves
-daily totals, the split and model; its measure must survive ingestion's
-output-column selection. Stream B renders non-interactively and adds that
-render to run_pipeline.R, without changing the production model. Both must use
-the agreed data conventions and existing dependencies. If authoritative
-deployment dates are unavailable, disclose the assumption used for
-expected sensor-days rather than inventing dates.
+Keep the projected slide focused on the workflow, not the detailed
+analytical extension. The linked notes provide the two task definitions
+and full acceptance criteria. Both tasks need reviewable source, actual
+checks and a clear account of limitations. Any new required output must
+be regenerated by run_pipeline.R so verification checks it too.
 :::
 
 ## Settle the meaning before the code
 
-“18:00 through 22:00” could mean different windows.
+Before implementation, agree:
 
-**Bins starting at 18, 19, 20, 21 and 22:**
+1. The quantity or behaviour to produce.
+2. Inputs, exclusions and denominators.
+3. Small examples with independently known results.
+4. What must remain unchanged.
 
-18:00 up to, but not including, 23:00.
-
-::: {.fragment}
-Test 17, 18, 22 and 23—and a non-Thursday.
+::: {.takeaway}
+An unresolved definition is a reason to ask—not to choose silently.
 :::
 
 ::: {.notes}
-This is an example definition, not a mandatory choice of business hours.
-Agree and record the window and local-time convention before coding.
-The source's date/hour representation must be understood before any
-conversion; do not silently reinterpret local clock hours as UTC.
-The point is to make the same request mean the same thing in implementation,
-test and report. Small constructed cases help reveal boundary mistakes.
+Connect this to the metric-test example: we specified the existing
+function's behaviour, calculated the expected percentage and excluded
+model changes. Apply the same discipline to the tasks described in the
+notes. The request must mean the same thing in implementation, test and
+report; detailed domain-specific examples do not need to be projected.
 :::
 
 ## Two flags are not five confirmed outages

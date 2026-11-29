@@ -9,8 +9,8 @@ reported number to be reproducible, both next week and in twelve months.
 
 The client now asks:
 
-> We’re considering opening late on Thursdays. What’s the Thursday-night
-> foot-traffic picture at our key locations, and can we trust the numbers?
+> We need a reliable daily foot-traffic report. Can another analyst
+> reproduce the numbers and explain their limits?
 
 We have hourly pedestrian observations by sensor and date. These describe
 counts at a location, not unique customers, purchases or revenue. To make
@@ -23,8 +23,9 @@ There is already an R pipeline that aggregates hourly observations to
 daily totals, fits a baseline forecast and renders a weekly report. It
 provides a starting point, but its daily output cannot recover a particular
 evening window after the hourly information has been discarded. The
-capstone therefore retains a defined Thursday-window count and audits
-the quality conventions that affect its interpretation.
+extension scenario in the capstone notes shows how a new hourly-window
+measure and a quality audit could be specified and reviewed. It is an
+extension to the existing pipeline, not an existing feature.
 
 Our eventual handover should let another analyst inspect those changes,
 reconstruct the reported quantities and understand their limits. It is
@@ -156,14 +157,14 @@ We begin with a specific proposed unit test for the existing `mape()`
 function in `R/train.R`, to be added to `tests/testthat/test-train.R`.
 Exercise 1 defines its acceptance criteria without changing code;
 Exercise 2 reviews a supplied response to that request. That task is not
-the client's Thursday-night question: it gives everyone the same manageable
+the client's full analytical question: it gives everyone the same manageable
 change on which to practise setting scope, reviewing a diff and interpreting
 check results.
 
 We then add automated feedback, separate task checkouts and bounded agent
 requests. The clean-rerun demonstration tests whether the recorded work
-can leave its original session. In the capstone, we return to the client:
-one stream retains the Thursday-window measure; the other audits
+can leave its original session. The capstone notes provide an extension
+scenario: one stream retains an hourly-window measure; the other audits
 sensor-day quality. The final deliverable is a reviewed, rerunnable
 description with explicit limitations—not merely two completed agent chats.
 
@@ -233,7 +234,7 @@ there for later independent use.
    (Git Bash or WSL on Windows).
 - **Where to run commands:** unless stated otherwise, use the root of the
   prepared analytical repository, where `run_pipeline.R` and `AGENTS.md` live.
-  `../task-thursday` and `../task-dropouts` are sibling checkouts, not
+  `../task-a` and `../task-b` are sibling checkouts, not
   subfolders of that repository. Before changing files, check `pwd` and
   `git branch --show-current` if you are unsure which terminal you are in.
 - **What to type into an agent:** blocks labelled **Prompt** are requests

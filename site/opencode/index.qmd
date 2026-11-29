@@ -222,7 +222,7 @@ commands or repair the branch. Keeping repair separate makes its findings
 easier to evaluate.
 
 For example, a useful finding would identify that ingestion calculates
-a Thursday count but drops it in the final column selection, citing the
+an extension's new count but drops it in the final column selection, citing the
 relevant lines. “Looks good overall” gives you little to investigate.
 Check whether each finding is supported by the diff and whether a proposed
 repair stays inside the task.

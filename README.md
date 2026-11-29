@@ -135,7 +135,7 @@ The original rendered layout retains working offline links.
 ### Instructor preparation
 
 - Follow `site/setup/index.qmd` in a fresh participant clone.
-- Open with the Thursday-night client question, what the observations
+- Open with the reliable daily-report question, what the observations
   measure, and the gap between an hourly request and the daily pipeline.
 - Then use the retained rolling-average wording defect to illustrate a
   report that renders successfully but makes an unsupported claim.

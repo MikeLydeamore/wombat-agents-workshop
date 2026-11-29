@@ -81,6 +81,8 @@ def main():
     slides_path = ROOT / "slides/_output/index.html"
     require(slides_path.exists(), "Render slides and site before checking handoffs.")
     slides = Document(slides_path)
+    require("thursday" not in (ROOT / "slides/index.qmd").read_text().lower(),
+            "Use generic workflow framing in the deck; keep extension details in the notes.")
     notes_root = ROOT / "site/_site"
     index = Document(notes_root / "index.html")
     require("exercises" in index.ids, "Notes exercise index is missing.")

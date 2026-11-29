@@ -18,8 +18,8 @@ source("run_pipeline.R")
 This reads the frozen hourly snapshot, writes
 `data/processed/daily_counts.csv`, fits and evaluates the daily model into
 `data/processed/metrics.json`, and renders `reports/weekly_report.html`.
-Open that HTML file in your browser. This is the existing daily analysis,
-not yet the capstone's Thursday-window extension.
+Open that HTML file in your browser. This runs the existing daily analysis;
+worked extensions are described separately in the participant notes.
 
 To verify a proposed change, install Air 0.12.0 and run:
 

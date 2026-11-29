@@ -47,11 +47,16 @@ The Git section explicitly contrasts `git diff` with `git diff --cached`
 (`--staged`) and follows a stage-then-edit example. The same explanation
 and expected diffs appear in the participant notes.
 
-The opening starts with the client's Thursday-night decision, the hourly
+The opening starts with a request for a reliable daily report, the hourly
 observations and existing daily pipeline. It then explains familiar
 workflow failure modes and how agents amplify them before introducing
 the safeguards. The small MAPE-test task is explicitly a rehearsal for
 the larger client question, not the business deliverable itself.
+
+Business-specific extension details are retained in the participant
+notes, not projected in the deck. Worktree names on the conceptual slides
+are explicitly illustrative; Exercise 4's linked instructions supply the
+actual names to use.
 
 The baseline walkthrough first runs `source("run_pipeline.R")` in R and
 opens the generated report. `Rscript scripts/verify.R` is a separate

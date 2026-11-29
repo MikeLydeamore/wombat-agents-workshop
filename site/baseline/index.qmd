@@ -109,7 +109,7 @@ progress messages.
 writes `data/processed/daily_counts.csv` and
 `data/processed/metrics.json`. The JSON contains evaluation metrics, not
 future hourly forecasts. This daily pipeline does not yet answer the
-Thursday-evening question.
+extension scenario described later in the notes.
 
 In a terminal, the equivalent command is:
 
@@ -184,7 +184,7 @@ different purposes.
 
 ## Worked example: turn a request into acceptance criteria
 
-The client needs a Thursday-night summary, so why begin with a metric test?
+Why begin with a metric test rather than the full analysis or an extension?
 The existing daily forecast already has an error metric. Checking one
 small part of its behaviour lets us practise reviewing an independently
 checkable change before we extend the analysis. It is a rehearsal of the
