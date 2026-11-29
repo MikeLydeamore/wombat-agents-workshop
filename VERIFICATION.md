@@ -20,8 +20,39 @@ to same-site links and checks internal files, assets and anchors.
 Exercise QR codes were regenerated for the public HTTPS address.
 
 Local publication checks passed: both Quarto builds, all six activity
-handoffs, a 59-page PDF, and all assembled internal links. Live deployment
-and exercise-repository checks are recorded separately after publication.
+handoffs, a 59-page PDF, and all assembled internal links.
+
+### Live publication: 29 November 2026
+
+- Website source:
+  <https://github.com/MikeLydeamore/wombat-agents-workshop>.
+  Default/deployment branch: `reproducibility-redesign`. The original
+  `main` and `pre-reproducibility-redesign` tag were also pushed unchanged.
+- Exercises:
+  <https://github.com/MikeLydeamore/wombat-agents-workshop-exercises>.
+  The annotated `workshop-start` tag resolves to
+  `3130bd0e6e2fdeb841832814171ca0f6b0db54de`; historical exercise branches
+  and the `renv-pinned` tag were preserved. This is a separately prepared
+  repository, not the nested development `.git`.
+- The Pages build/deployment passed in Actions run `46216683285`,
+  attempt 2. The initial attempt built successfully but GitHub's newly
+  created environment allowed only `main`. Its single deployment rule
+  was changed to `reproducibility-redesign` and deployment rerun.
+- Workshop checks passed in run `46216683290`; exercise-repository
+  analytics passed in run `46216762081`.
+- Public HTTPS checks retrieved the notes root, all six activity pages
+  with their required anchors, slides, the 59-page PDF and the exact
+  setup-script download. The published deck has same-site notes links
+  and no unconfigured-delivery warning.
+- Chromium loaded the live notes and deck without runtime/resource
+  errors, confirmed 59 slides and six same-site handoffs, opened the
+  first exercise, and checked its phone-width layout.
+- A fresh clone from the public exercise URL at `workshop-start`
+  restored its recorded library and passed nine assertions through
+  `Rscript scripts/verify.R`.
+- Existing Cloudflare hosting rejected Python's default urllib requests;
+  ordinary curl downloads and Chromium browsing succeeded. No
+  Cloudflare, DNS or account-wide website settings were changed.
 
 ## R-first analysis entry points
 

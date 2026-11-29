@@ -13,6 +13,9 @@ Three-hour workshop: **specify → change → inspect → check → reproduce**.
 PDF on pushes to `reproducibility-redesign`. GitHub Pages inherits the
 account's existing website domain; this does not replace the main website.
 The workflow can also be run manually from GitHub Actions.
+The `github-pages` environment permits deployment only from
+`reproducibility-redesign`; keep that rule and the workflow branch trigger
+aligned if the publishing branch changes.
 
 ## Preview
 
