@@ -1097,32 +1097,6 @@ installation and system libraries; it tests fewer assumptions than a
 container. No need to manufacture a new broken helper during the live lesson.
 :::
 
-## Recap {#docker-recap .docker-lecture}
-
-* Git records the changes we accept
-* Hooks automate routine checks
-* Worktrees give separate tasks separate working files
-* `renv` records the R package environment
-
-::: {.fragment}
-Today we move one layer lower: the computer environment itself.
-:::
-
-## Docker: what we will cover {#docker-docker-what-we-will-cover .docker-lecture}
-
-::: {.callout-important}
-
-## Aim
-
-* Explain what Docker adds to reproducible research
-* Distinguish images, containers, registries, mounts, and volumes
-* Run an R container using the Rocker images
-* Write a small `Dockerfile` for an R project
-* Use bind mounts and Docker Compose for a development environment
-* Decide when Docker is worth using
-
-:::
-
 ## Why Docker? {#docker-why-docker .docker-topic data-background-color="#f2f6f9"}
 
 
@@ -1149,20 +1123,6 @@ But on someone else's machine:
 
 ::: {.fragment}
 Reproducibility is not only about code.
-:::
-
-## Layers of reproducibility {#docker-layers-of-reproducibility .docker-lecture .docker-dense}
-
-| Layer | Tool | What it records |
-| --- | --- | --- |
-| Code history | `git` | What changed, when, and why |
-| Documents | R Markdown | Text, code, and outputs together |
-| R packages | `renv` | Package versions for the project |
-| Workflow | `run_pipeline.R` | The analysis steps to run |
-| Computer environment | Docker | Operating system, system libraries, and commands |
-
-::: {.fragment}
-Docker does not replace the earlier tools. It wraps them in a portable environment.
 :::
 
 ## What Docker gives us {#docker-what-docker-gives-us .docker-lecture}
@@ -1649,38 +1609,6 @@ write in container <-> saved on host
 This is how we use Docker while still editing files normally.
 :::
 
-## RStudio Server in Docker {#docker-rstudio-server-in-docker .docker-lecture}
-
-RStudio Server runs in the container and opens in your browser.
-
-```bash
-docker run --rm -d \
-  -p 8787:8787 \
-  -e PASSWORD=changeme \
-  --mount type=bind,source="${PWD}",target=/home/rstudio/project \
-  rocker/rstudio
-```
-
-Then open:
-
-```text
-http://localhost:8787
-```
-
-## What the flags mean {#docker-what-the-flags-mean .docker-lecture}
-
-```bash
-docker run --rm -d -p 8787:8787 -e PASSWORD=changeme rocker/rstudio
-```
-
-* `-d` runs the container in the background
-* `-p 8787:8787` maps a browser port to the container
-* `-e PASSWORD=changeme` sets an environment variable
-* `--rm` removes the container when it stops
-
-::: {.fragment}
-Use a stronger password for anything that is not just local teaching work.
-:::
 
 ## Stop the container {#docker-stop-the-container .docker-lecture}
 
@@ -1698,54 +1626,6 @@ docker stop <container-id>
 
 ::: {.fragment}
 You only need enough of the container ID to make it unique.
-:::
-
-## Named volumes {#docker-named-volumes .docker-lecture}
-
-Create a Docker-managed volume:
-
-```bash
-docker volume create mydata
-```
-
-Use it:
-
-```bash
-docker run --rm \
-  --mount type=volume,source=mydata,target=/app/data \
-  myimage
-```
-
-::: {.fragment}
-Volumes are useful when the data belongs to the service, not directly to your project folder.
-:::
-
-## Bind mounts versus volumes {#docker-bind-mounts-versus-volumes .docker-lecture}
-
-| Feature | Bind mount | Named volume |
-| --- | --- | --- |
-| Managed by | You | Docker |
-| Easy to inspect in Finder or Explorer | Yes | Less directly |
-| Portable across computers | Depends on path | Managed by Docker |
-| Best for | Code and project files | Databases and service state |
-
-## Permissions {#docker-permissions .docker-lecture .docker-dense}
-
-Bind mounts can expose permission differences between:
-
-* macOS
-* Windows
-* Linux
-* The user inside the container
-
-Symptoms include:
-
-* Files created by the container cannot be edited on the host
-* R cannot write to a mounted project folder
-* Package libraries are not writable
-
-::: {.fragment}
-This is normal Docker friction. It is not a sign that the project is broken.
 :::
 
 ## Docker Compose {#docker-docker-compose .docker-topic data-background-color="#f2f6f9"}
@@ -1846,41 +1726,6 @@ A data science project might use:
 ::: {.fragment}
 Compose describes the small system, not just one container.
 :::
-
-## Environment variables {#docker-environment-variables .docker-lecture}
-
-Environment variables configure software without hard-coding values.
-
-```yaml
-services:
-  rstudio:
-    image: rocker/rstudio
-    environment:
-      PASSWORD: changeme
-      RENV_CONFIG_REPOS_OVERRIDE: https://packagemanager.posit.co/cran/latest
-```
-
-Common uses:
-
-* Passwords for local services
-* API endpoints
-* R package repository settings
-* Application configuration
-
-## Secrets warning {#docker-secrets-warning .docker-lecture}
-
-::: {.callout-warning}
-Do not commit real passwords, API keys, or tokens to a repository.
-:::
-
-For real projects, use:
-
-* `.env` files that are not committed
-* GitHub Actions secrets
-* A password manager
-* Cloud secret stores
-
-## Docker In A Reproducible Workflow {#docker-docker-in-a-reproducible-workflow .docker-topic data-background-color="#f2f6f9"}
 
 
 ## How the pieces fit together {#docker-how-the-pieces-fit-together .docker-lecture .docker-code}
@@ -2067,30 +1912,6 @@ empty folder over reports or mount the entire project over /work.
 * Using absolute paths from the host machine
 * Committing secrets inside `compose.yaml`
 
-## A good Docker README section {#docker-a-good-docker-readme-section .docker-lecture .docker-code}
-
-````markdown
-## Reproduce with Docker
-
-Build the image:
-
-```bash
-docker build -t melb-pedestrian .
-```
-
-Run the analysis:
-
-```bash
-docker run --rm \
-  --mount type=bind,source="${PWD}/reports",target=/work/reports \
-  melb-pedestrian
-```
-````
-
-::: {.fragment}
-Make the default path easy for a new person to follow.
-:::
-
 ## Minimal project checklist {#docker-minimal-project-checklist .docker-lecture}
 
 Before sharing a Dockerised project, check:
@@ -2157,72 +1978,6 @@ prints metrics only after a successful pipeline and test run. Compare
 numeric quantities at the stored precision, not HTML bytes. If the image
 cannot run live, show an actual prepared result from the same source version,
 or explicitly record that the container check was not performed.
-:::
-
-## Your turn: reconstruct or inspect {#your-turn-reproduce .your-turn .small-code}
-
-**Goal:** distinguish source from environment. **10 minutes.**
-
-**Start:** original checkout, clean and committed. Docker is optional.
-
-```sh
-git clone --no-local . ../reproduce-check
-cd ../reproduce-check
-Rscript -e 'renv::restore(prompt = FALSE)'
-Rscript scripts/verify.R
-```
-
-**Do:** compare the regenerated metrics with the original. While a restore
-runs, inspect `Dockerfile`: locate R, system tools and package restoration.
-
-**Finished when:** you can compare the regenerated metrics with the
-original, or explain the recipe and a blocker that prevented your rerun.
-
-::: {.notes}
-Use a fresh sibling name if reproduce-check already exists. With no
-Docker, this is a clean-clone check on the same host, not container evidence.
-If restoration exceeds the timebox, inspect the Dockerfile and explain the
-instructor's comparison; record the participant rerun as incomplete. With
-Docker already available, participants may run a newly built image from
-the same commit and use the preceding metrics-printing command. A full
-build is optional and must not hold up the lesson. No requirement to
-finish package downloads inside ten minutes.
-:::
-
-## Same numbers. What have we established?
-
-We rebuilt the committed analysis without the original working folder’s
-outputs or interactive R session.
-
-The container also supplied its declared R and system environment.
-
-::: {.question}
-Would either check detect a misleading sentence in the report?
-:::
-
-::: {.notes}
-Two-minute comparison. Rebuilding establishes evidence about the recipe
-and observed outputs. It does not establish that the analytical question,
-model or labels are appropriate. Use a short example of a plausible but
-incorrect label without launching another repair task. Do not claim the
-container check ran unless it actually did, or that every future machine
-will reproduce exact bytes.
-:::
-
-## What would you show a colleague? {#debrief .debrief-slide}
-
-| Claim | Evidence from today |
-|---|---|
-| “I kept the intended change” | Reviewed commit diff |
-| “The routine checks ran” | Hook and verification results |
-| “The tasks were kept separate” | Worktree paths and branch diffs |
-| “Someone else can rerun it” | Clean checkout, recipe and output comparison |
-
-::: {.notes}
-Start the ten-minute debrief. Ask participants for evidence from their own
-checkout rather than general definitions. A command copied into a record
-is not evidence that it passed. Include unfinished checks. These are the
-items that make a handover useful without preserving an entire agent chat.
 :::
 
 ## Your turn: take one practice home {#your-turn-reflect .your-turn .debrief-slide}
