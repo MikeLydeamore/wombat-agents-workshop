@@ -296,7 +296,7 @@ source("run_pipeline.R")
 3. Render `reports/weekly_report.html`—open it in a browser.
 
 ::: {.takeaway}
-No agent or Make needed. This is not yet the Thursday-evening extension.
+No agent or Make needed.
 :::
 
 ::: {.notes}
