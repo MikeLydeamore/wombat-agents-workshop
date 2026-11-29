@@ -4,6 +4,33 @@ This records successive checks, newest first. Historical results describe
 the source and environment named in their section, not a guarantee about
 later versions.
 
+## Participant release v3 — simpler teaching hook
+
+Prepared `workshop-start-v3` at
+`beca83cf65327134ba4f69c6a753165b04802203` from workshop source `26b5e61`.
+The executable `.githooks/pre-commit` contains only the shell shebang and
+`air format --check R tests scripts run_pipeline.R`. Deleted
+`scripts/check-staged.sh`; the hook checks working files directly.
+
+- The on-screen lesson shows the entire hook and a fail/format/stage/commit
+  exercise. Removed the staged-snapshot prediction task. The clone slide
+  and setup instructions select v3 so participants receive the matching hook.
+- Disposable-repository checks exercised actual rejected and successful
+  commits, verified the unchanged commit identifier after rejection, and
+  checked that the corrected staged file commits with a clean final tree.
+- Broader raw-data and large-file checks passed through the CI diff checker;
+  the native-pipe policy passed through the separate source checker.
+- The exact export file-set check confirms the removed wrapper is absent
+  and the executable hook is preserved. The prepared baseline passes full
+  verification: 17 assertions with no failures, warnings or skips.
+- The v3 container builds and passes the same 17 baseline assertions;
+  its JSON metrics equal the host's. Local image ID:
+  `sha256:ab514804a843b84fd03c9d1b8c433595026c9ed6ca6b14e3d9045269cc4f550d`.
+  The `melb-pedestrian` alias now selects this v3 image.
+- Both Quarto projects, slide/notes checks, the 44-page PDF and publication
+  assembly passed. The new clone slide and simplified hook slides were
+  visually checked. Earlier release tags are retained unchanged.
+
 ## Participant release v2 — 29 November 2026
 
 Published `workshop-start-v2` in the standalone exercise repository:
