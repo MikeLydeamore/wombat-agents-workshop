@@ -23,9 +23,10 @@ I’ll show a small example, then it’s your turn.
 :::
 
 ::: {.notes}
-Five-minute introduction, including the title. Three hours total: opening
-25 minutes; Git 40; hooks 30; break 10; worktrees 40; containers 25;
-debrief 10. No capstone. Ask who has used an agent to edit several files
+Introduce the workshop and its four practical lessons. The original
+opening/Git/hooks/worktrees timings remain as a guide. Docker is now an
+expanded lecture imported from ETC5513; Michael will manage its length and
+the overall running time. No capstone. Ask who has used an agent to edit several files
 and then wondered what actually changed. Assume basic R and terminal
 use, but explain staging, hooks, worktrees and containers from scratch.
 All participant instructions are on the slides. There is no notes handoff.
@@ -36,7 +37,7 @@ All participant instructions are on the slides. There is no notes handoff.
 In a **terminal**, start in the folder where you keep your projects:
 
 ```sh
-git clone --branch workshop-start-v3 \
+git clone --branch workshop-start-v4 \
   https://github.com/MikeLydeamore/wombat-agents-workshop-exercises.git \
   melb-pedestrian-forecasts
 cd melb-pedestrian-forecasts
@@ -45,12 +46,7 @@ git describe --tags --exact-match
 ```
 
 **Ready when:** package restoration completes and the last command prints
-`workshop-start-v3`.
-
-::: {.small}
-Already set up? Use your existing clean v3 checkout. Open this folder in
-your editor; keep the terminal here for the first exercise.
-:::
+`workshop-start-v4`.
 
 ::: {.notes}
 Show this during arrival and include it in the opening setup check. The
@@ -132,9 +128,6 @@ Pandoc, Git and OpenCode already available.
 
 ![](assets/outputs/weekly-report.png){width=900px fig-alt="The existing report’s chart of observed daily pedestrian counts with a fitted smoother."}
 
-::: {.chapter-ref}
-A real output from the supplied analysis. The line is a smoother.
-:::
 
 ::: {.notes}
 Show the real report screenshot, then the live HTML. We are preserving a
@@ -150,18 +143,17 @@ later source version.
 **Goal:** find the output you will be protecting. **5 minutes.**
 
 **Start:** terminal in your `melb-pedestrian-forecasts` checkout, after
-cloning `workshop-start-v3` and restoring its packages.
+cloning `workshop-start-v4` and restoring its packages.
 
 ```sh
 git status --short
-git rev-parse HEAD
 Rscript run_pipeline.R
 ```
 
 Open `reports/weekly_report.html` and `data/processed/metrics.json`.
 
-**Finished when:** you can show the report and have recorded the commit
-identifier outside the project. Your working tree should still be clean.
+**Finished when:** you can show the report and metrics, and your working
+tree is still clean.
 
 ::: {.notes}
 This is the first analysis exercise, following the on-screen clone,
@@ -171,6 +163,32 @@ inspect before continuing; seed-review later requires a clean checkout.
 If the pipeline fails, resolve setup before adding changes. Pair anyone
 still restoring packages with someone ready to continue. We do not infer
 correctness just from the command exiting successfully.
+:::
+
+## What is a unit test? {#unit-test}
+
+A unit test checks a small piece of code against an answer we already know.
+
+```r
+test_that("MAPE reports a percentage", {
+  expect_equal(mape(100, 90), 10)
+})
+```
+
+* `test_that()` gives the check a name.
+* `expect_equal(result, expected)` compares the result with our known answer.
+
+::: {.question}
+If `mape()` returned `0.1`, would this test pass?
+:::
+
+::: {.notes}
+Answer: no, because 0.1 is not the expected 10. A unit test uses a small
+controlled example. The expected answer is calculated independently, not
+obtained by calling the same function again. This slide introduces the
+syntax before we request the additional zero-count case. Do not add this
+illustrative test to the repository; the prepared response supplies the
+requested test in the following exercise.
 :::
 
 ## Now we ask for a small change
@@ -187,6 +205,11 @@ expect_equal(mape(c(0, 100), c(999, 90)), 10)
 
 The zero row is excluded. The remaining row gives **10**.
 
+::: {.fragment}
+We will review a prepared response to this request in the next exercise.
+:::
+
+
 ::: {.notes}
 Locate mape in R/train.R and the existing model-accuracy test beside it.
 This requested unit test uses known inputs; it does not need to fit a new
@@ -200,6 +223,7 @@ for all analyses. Do not add the test yet: the prepared response supplies it.
 | Proposed change | Did we request it? |
 |---|---|
 | A new `mape()` test | Yes |
+| A weaker accuracy threshold: `17` → `25` | No |
 | A different forecasting formula | No |
 | A neural-network suggestion in the README | No |
 
@@ -253,8 +277,9 @@ In the instructor checkout, create practice-mape-test from the clean
 baseline and run Rscript scripts/seed-review.R. Show the three changed
 files. The formula replacement groups weekdays together instead of
 estimating separate day-of-week effects. It is a substantive change, not
-formatting, and the supplied accuracy guard catches its regression. Do
-not accept an agent's assurance that everything runs or raise a threshold.
+formatting. The prepared response also raises the accuracy threshold from
+17 to 25, weakening the check. Both edits are outside the test-only request;
+participants must inspect them rather than trust a successful check.
 :::
 
 ## Working files, staging area, commit
@@ -271,6 +296,9 @@ Working files  ── git add ──→  Staging area  ── git commit ──�
 
 A **hunk** is a group of nearby changed lines.
 
+**`--cached`** shows what is staged for the next commit. `--staged` means
+the same thing.
+
 ::: {.notes}
 The staging area is also called the index. --staged is an alias for
 --cached. Use the same changed test file to point out the two comparisons.
@@ -281,18 +309,18 @@ git diff does not show their contents.
 
 ## Which version would we commit?
 
-| Last commit | Staged version | Working file |
+| Last commit | Staged version | Working Area |
 |---|---|---|
-| `Draft` | `Reviewed` | `Final` |
+| `Final` | `Reviewed` | `Draft` |
 
 You edited, staged, then edited again.
 
 ::: {.fragment}
-`git diff --cached` shows **Draft → Reviewed**.
+`git diff --cached` shows **Final → Reviewed**.
 
-`git diff` shows **Reviewed → Final**.
+`git diff` shows **Reviewed → Draft**.
 
-The next commit records **Reviewed**.
+The next commit records **Reviewed**, the staged version.
 :::
 
 ::: {.notes}
@@ -301,26 +329,140 @@ another file to create. Keep this as a Git staging example. Any later
 edit, including formatting, still needs staging before it can be committed.
 :::
 
-## Our selection
+## Formatting R code with Air {#air-formatting}
 
-First remove the two unwanted edits from the working files.
+**Air** is a command-line formatter for R. It makes spacing and layout
+consistent.
 
-Then format and select the test:
+Before:
+
+```r
+expect_equal(mape(c(0,100),c(999,90)),10)
+```
+
+After:
+
+```r
+expect_equal(mape(c(0, 100), c(999, 90)), 10)
+```
+
+Run it in the terminal, then inspect the changes:
 
 ```sh
-air format --no-configuration tests/testthat/test-train.R
+air format tests/testthat/test-train.R
+git diff
+```
+
+::: {.notes}
+Introduce Air before its first use in the Git demonstration. The prepared
+response contains a useful but poorly formatted test. Air rewrites the
+file's layout; the expected value is still 10. Show the actual before and
+after diff. We are choosing the test's behaviour ourselves and asking the
+formatter to handle its presentation. Participants need not learn a set
+of formatting rules here. In the hooks lesson we will run the same tool
+with --check, which reports formatting problems without rewriting files.
+:::
+
+## One file, two hunks {#two-hunks}
+
+The prepared `tests/testthat/test-train.R` contains two separate changes.
+
+```diff
+- MAPE_THRESHOLD_BOURKE <- 17
++ MAPE_THRESHOLD_BOURKE <- 25
+```
+
+**Reject:** a higher threshold makes the accuracy check easier to pass.
+
+```diff
++ test_that("MAPE excludes zero actuals and reports percentages", {
++   expect_equal(mape(c(0, 100), c(999, 90)), 10)
++ })
+```
+
+**Keep:** this is the test we requested.
+
+## Choose the hunks {#choose-hunks}
+
+First format the proposed test, then select changes interactively:
+
+```sh
+air format tests/testthat/test-train.R
 git add -p tests/testthat/test-train.R
+```
+
+Git asks **`Stage this hunk [y,n,...]?`** for each change.
+
+* Threshold `17` → `25`: type **`n`**.
+* New zero-count test: type **`y`**.
+
+```sh
 git diff --cached
 ```
 
-**`y`** stages a hunk; **`n`** leaves it; **`q`** stops; **`?`** shows help.
+**Expect:** only the new test is staged. The rejected edits are still in
+the working files.
 
 ::: {.notes}
-Demonstrate manually restoring just the original formula and removing the
-two added README lines. Staging alone does not remove unwanted edits from
-the working files that verification will run. Explain s for splitting a
-hunk when available. If too much is staged, git restore --staged path
-unstages it while keeping the working edit. Avoid blanket restore commands.
+Use the actual prepared diff. Formatting leaves two separated hunks in the
+test file, with the threshold first and added test second. -p means patch
+mode: inspect and select each hunk. q stops; ? shows help. If the wrong
+hunk was selected, git restore --staged tests/testthat/test-train.R removes
+its staging without deleting the working changes; then select again.
+:::
+
+## Remove the changes we rejected {#remove-rejected-edits}
+
+Staging chose the next commit. Now clean up the working files:
+
+```sh
+git restore R/train.R README.md
+git restore tests/testthat/test-train.R
+git diff
+```
+
+**`git restore` copies the staged version back into the working file.**
+
+The model, README and threshold edits disappear. The staged test remains.
+
+::: {.question}
+What should `git diff` show now?
+:::
+
+::: {.notes}
+Answer: nothing. Only run these targeted restore commands after confirming
+that the staged diff contains just the requested test. The index still
+has the baseline model/README and original threshold, plus the accepted
+new test. Restoring from it therefore removes the rejected changes while
+keeping the accepted one. Do not use --source=HEAD for the test file here:
+that would remove its accepted addition from the working file. These
+commands address the known fixture edits, not unrelated participant work.
+:::
+
+## Check the change before committing {#verification-script}
+
+**`scripts/verify.R` is this project's verification script.**
+
+```sh
+Rscript scripts/verify.R
+```
+
+It runs:
+
+1. Air's formatting check.
+2. R parsing and source conventions.
+3. The pipeline and report render.
+4. The test suite.
+
+**Expect:** a final “Verification complete” message. If a check fails,
+inspect the error before committing.
+
+::: {.notes}
+Open the file briefly to connect the command to a script in the repository;
+do not walk through every implementation detail. It checks the working
+files, so we removed rejected edits before running it. A successful run
+supplies evidence about these checks; we still review the diff against
+the request. This command does not make or publish a Git commit.
 :::
 
 ## Your turn: inspect the proposed change {#your-turn-git-inspect .your-turn}
@@ -336,7 +478,10 @@ git diff --stat
 git diff
 ```
 
-**Do:** find the requested test, the model change and the README suggestion.
+`seed-review.R` creates the same prepared response for everyone.
+
+**Do:** find the requested test, the threshold change, the model change and
+the README suggestion.
 
 **Finished when:** you can explain your decision for all three files.
 
@@ -348,33 +493,46 @@ If a branch already exists from an earlier attempt, inspect its state
 before reusing it rather than deleting it to make the instructions fit.
 :::
 
-## Your turn: keep and commit the test {#your-turn-git-commit .your-turn}
+## Your turn: select the test hunk {#your-turn-git-stage .your-turn}
 
-**Goal:** one commit containing only the requested test. **13 minutes.**
+**Goal:** stage the requested test and reject the threshold change.
+**6 minutes.**
 
-**Start:** `practice-mape-test` with the three proposed edits.
-
-**Do:** undo the model and README edits in your editor. Then:
+**Start:** `practice-mape-test` with the prepared response.
 
 ```sh
-air format --no-configuration tests/testthat/test-train.R
+air format tests/testthat/test-train.R
 git add -p tests/testthat/test-train.R
 git diff --cached
+```
+
+**Do:** answer **`n`** for the threshold hunk, then **`y`** for the new test.
+
+**Finished when:** the staged diff contains only the new test, with no
+change to the accuracy threshold.
+
+## Your turn: clean up, check and commit {#your-turn-git-commit .your-turn}
+
+**Goal:** keep only the accepted change. **7 minutes.**
+
+**Start:** the new test is staged; rejected changes remain in working files.
+
+```sh
+git restore R/train.R README.md
+git restore tests/testthat/test-train.R
 git diff
 Rscript scripts/verify.R
 git commit -m "Test zero-count handling in MAPE"
 ```
 
 **Finished when:** verification passes, the commit contains only the new
-test and `git status --short` is empty.
+test, the threshold is still `17`, and `git status --short` is empty.
 
 ::: {.notes}
-The expected assertion is mape(c(0, 100), c(999, 90)) == 10. Review the
-staged diff before committing. Ordinary diff should now be empty so the
-working files checked by verify match the staged content. Verification
-checks formatting and source conventions, rebuilds the analysis and
-report, and runs tests. If a fix changes files, review and stage again.
-Inspect the resulting commit with git show --stat and git show if needed.
+Confirm the staged diff before the restore commands. The new test remains
+because git restore uses the index by default. Ordinary git diff should
+then be empty. If verification needs a repair, review and stage it before
+committing. Inspect the resulting commit with git show when debriefing.
 :::
 
 ## What did we choose to accept?
@@ -384,7 +542,7 @@ Inspect the resulting commit with git show --stat and git show if needed.
 - The commit records the change we intended to keep.
 
 ::: {.question}
-Which parts of that decision could a passing test suite make for us?
+Suppose the checks pass, but the model changed too. Would you keep that edit?
 :::
 
 ::: {.notes}
@@ -440,7 +598,8 @@ File: **`.githooks/pre-commit`**
 air format --check R tests scripts run_pipeline.R
 ```
 
-Git runs it before committing. Air checks the R files’ formatting.
+Git runs it before committing. **`--check`** reports formatting problems
+without changing the files.
 
 Enable it once for this repository:
 
@@ -612,6 +771,26 @@ before participants ask their agents. The prompts name separate files so
 integration should be straightforward, but review remains necessary.
 :::
 
+## What does this worktree command do? {#worktree-command}
+
+Run from the original checkout on `practice-mape-test`:
+
+```sh
+git worktree add ../check-inputs -b check-inputs
+```
+
+| Part | Meaning |
+|---|---|
+| `git worktree add` | Create another working checkout |
+| `../check-inputs` | Put it beside the original project folder |
+| `-b check-inputs` | Create and check out a branch named `check-inputs` |
+
+The new branch starts from the version you currently have checked out.
+
+::: {.question}
+If you edit a file in `check-inputs`, does the copy in the original folder change?
+:::
+
 ## Your turn: prepare two working folders {#your-turn-worktree-setup .your-turn}
 
 **Goal:** two task branches starting from your accepted work. **8 minutes.**
@@ -640,17 +819,39 @@ Use two terminals or split the tasks between partners sharing one checkout.
 Do not create worktrees on different machines and expect shared history.
 Run the restore and inspection commands from each actual new directory.
 Do not snapshot over renv.lock. A shared cache may reduce restoration time.
-Check the recorded Git commit in both folders: they should start identically.
+Both worktrees start from the same accepted practice branch.
 If names exist from an earlier attempt, inspect instead of deleting work.
 :::
 
-## Your turn: ask for the input test {#your-turn-input-test .your-turn}
+## Working in multiple folders gets confusing {.workspace-tips}
 
-**Goal:** one proposed test in `check-inputs`. **4 minutes.**
+I often lose track of which terminal is doing which tasks. There are a few things that may help you:
+
+- You can add the branch name to the front of your terminal prompt. This is the code I use  
+  ```sh
+  branch_colour=$((31 + RANDOM % 6))
+  PS1="\[\e[${branch_colour}m\]"'[$(git branch --show-current 2>/dev/null)]\[\e[0m\] \w \$ '
+  ```
+- The [Peacock extension](https://marketplace.visualstudio.com/items?itemName=johnpapa.vscode-peacock) can set a VSCode/Positron theme per workspace.
+
+## Your turn: two changes in parallel {#your-turn-parallel-tests .your-turn}
+
+We will now perform **two changes in parallel**.
+
+**Goal:** one proposed test in each worktree. **8 minutes.**
+
+::: {.small}
+Work with a partner, or use the [prepared changes](#worktree-fallback) if
+you have no agent access.
+:::
+
+:::: {.panel-tabset}
+
+### Input validation
 
 **Start:** launch `opencode` inside `../check-inputs`. Send:
 
-```text
+```markdown
 Read AGENTS.md. Add one test in tests/testthat/test-ingest.R
 showing that validate_hourly() rejects a missing pedestrian count.
 Use make_fixture_hourly() and set one count to NA_integer_.
@@ -660,23 +861,11 @@ Implement the test, run Rscript scripts/verify.R and report
 what passed or failed. Do not stage or commit.
 ```
 
-**Finished when:** the agent has proposed a diff and reported its checks.
-
-::: {.notes}
-Show where the prompt is entered; this block is an agent request, not a
-shell command. Launch the second task while the first is running if setup
-allows. The combined implementation allowance is eight minutes. Review
-an edit approval against this request. If the agent claims the validation
-function needs modifying, inspect its existing anyNA check first.
-:::
-
-## Your turn: ask for the metric test {#your-turn-metric-test .your-turn}
-
-**Goal:** one proposed test in `check-metric`. **4 minutes.**
+### Metric calculation
 
 **Start:** launch a separate `opencode` inside `../check-metric`. Send:
 
-```text
+```markdown
 Read AGENTS.md. Add one test in tests/testthat/test-train.R
 showing that mape(c(100, 200), c(90, 160)) returns 15.
 The two percentage errors are 10 and 20; their mean is 15.
@@ -686,13 +875,60 @@ Implement the test, run Rscript scripts/verify.R and report
 what passed or failed. Do not stage or commit.
 ```
 
-**Finished when:** each task has its own proposed diff in its own folder.
+::::
+
+**Finished when:** each worktree has a proposed diff and verification
+results ready for review.
 
 ::: {.notes}
-Both tasks start from the practice branch containing the earlier MAPE
-tests. This case checks averaging two different errors rather than
-repeating the perfect-prediction test. No minimum accuracy threshold
-needs to change. Participants can run the sessions sequentially if needed.
+Show where the prompts are entered; these are agent requests, not shell
+commands. Start the input-validation task, then switch tabs and launch
+the metric task while the first is running. The combined allowance is
+eight minutes. Review edit approvals against the relevant request.
+If the input agent proposes production changes, inspect the existing
+anyNA check first. Both tasks start from the accepted practice branch.
+The metric test checks averaging two different errors rather than repeating
+the perfect-prediction case; no accuracy threshold needs changing.
+Participants can run the sessions sequentially if their setup requires it.
+:::
+
+## No agent access? Prepared changes {#worktree-fallback .your-turn}
+
+**Goal:** prepare the same two diffs. **8 minutes**, using patches
+instead of the agent route.
+
+**Start:** [download the prepared patches](worktree-fallbacks.zip){download="worktree-fallbacks.zip"}
+and unzip `fallbacks/` beside your original checkout, outside the repository.
+
+In **`../check-inputs`**:
+
+```sh
+git apply ../fallbacks/input-validation.patch
+Rscript scripts/verify.R
+```
+
+In **`../check-metric`**:
+
+```sh
+git apply ../fallbacks/metric-calculation.patch
+Rscript scripts/verify.R
+```
+
+**Finished when:** both worktrees have one new test and verification
+results. Continue with the same review-and-commit steps.
+
+::: {.notes}
+This is an alternative route within the same eight-minute implementation
+period, not an additional exercise. The download link supplies both patches
+and a README. Extracting it creates fallbacks beside the original checkout
+and the two task worktrees; keeping it outside the repository preserves the
+clean starting tree required by the earlier review fixture. Participants
+use either an agent or a patch for each task. The patches work on the v3
+baseline and on the practice branch containing both earlier MAPE tests.
+They modify only their respective test files and do not stage or commit.
+If a patch fails, inspect whether an agent has already added that test;
+do not force it over existing work. Ask participants using this route to
+review the patch against the same request and run verification themselves.
 :::
 
 ## Your turn: review each task {#your-turn-worktree-review .your-turn}
@@ -720,10 +956,34 @@ Use an informative commit message for each task; the shown message is
 acceptable but can be made specific. Confirm the agents did not change
 production files or weaken existing tests. In check-inputs expect a
 missing-value error assertion; in check-metric expect a literal 15.
-If formatting is needed, run air format --no-configuration followed by
+If formatting is needed, run air format followed by
 the exact changed test path before verification. Resolve findings before
 committing. A second read-only reviewer is optional, not a vote that
 replaces inspecting evidence.
+:::
+
+## What do the merge options do? {#merge-options}
+
+```sh
+git merge --ff-only check-inputs
+```
+
+**`--ff-only`** permits a fast-forward: move our branch to the task's commit.
+Stop if a merge commit would be needed.
+
+```sh
+git merge --no-edit check-metric
+```
+
+**`--no-edit`** accepts Git's default merge message. This second merge
+combines the two task histories in a merge commit.
+
+::: {.notes}
+Both tasks branched from the same accepted practice commit. Our original
+branch has not changed while the tasks ran, so the first merge can move
+its pointer forward. After that, the second task diverges from our updated
+branch and normally needs a merge commit. --no-edit controls the message,
+not conflict handling or whether the changes are acceptable.
 :::
 
 ## Putting the two changes together
@@ -738,7 +998,9 @@ Rscript scripts/verify.R
 git log --oneline -5
 ```
 
-Separate folders helped us work. The combined result still needs checking.
+::: {.question}
+Which files should change when we integrate the second task?
+:::
 
 ::: {.notes}
 Five-minute instructor demonstration. The first branch can fast-forward;
@@ -762,6 +1024,18 @@ Leave worktrees available; cleanup is not required during the session.
 Could either agent still change a file outside its task folder?
 :::
 
+::: {.fragment}
+As you get more comfortable with the worktree process, you can even just
+ask your agents to set up a worktree for you!
+:::
+
+::: {.fragment}
+You will still need to manage the merge process on a central branch
+but this is how people are starting to highly parallelise their work.
+:::
+
+
+
 ::: {.notes}
 Yes, depending on effective permissions and host access. A worktree is
 not an enforced filesystem boundary. Briefly inspect the supplied OpenCode
@@ -782,10 +1056,13 @@ Our Git commit records the code. What else did the run need?
 :::
 
 ::: {.notes}
-25 minutes, ending at 2:50. Five-minute fresh-clone prediction and demo,
-eight-minute container explanation/demo, ten-minute participant task,
-two-minute comparison. Prepare the Docker image before teaching; do not
-make the room wait for a build. Participants need no Docker installation.
+Expanded from the ETC5513 week 11 lecture at ~/teaching/rcp/week11/index.qmd.
+The full Docker progression is retained for Michael to select and time.
+Docker installation remains optional for participants; use instructor
+demonstrations or let prepared participants follow along. Keep the images
+ready before teaching and do not build large examples while the room waits.
+All analysis examples use the workshop's pedestrian project, its existing
+Dockerfile and the R Markdown pipeline.
 :::
 
 ## What comes with a clone?
@@ -803,76 +1080,1060 @@ If the report is missing, what command should recreate it?
 
 ::: {.notes}
 Answer: Rscript run_pipeline.R, after restoring dependencies and tools.
-Show a disposable local clone and the absence of ignored outputs. Record
-the source commit in both checkouts. A clone still shares the host R
+Show a disposable local clone and the absence of ignored outputs. This is
+the one place we compare commit identifiers. In the instructor checkout:
+
+```sh
+git rev-parse HEAD
+git clone --no-local . ../reproduce-demo
+cd ../reproduce-demo
+git rev-parse HEAD
+```
+
+Explain that each command prints the current commit's identifier. The two
+identifiers should match: we are about to compare runs of the same code.
+Participants do not need to record them. A clone still shares the host R
 installation and system libraries; it tests fewer assumptions than a
 container. No need to manufacture a new broken helper during the live lesson.
 :::
 
-## Three pieces of the environment
+## Recap {#docker-recap .docker-lecture}
 
-| Piece | What it supplies |
-|---|---|
-| Git commit | Source and frozen input snapshot |
-| `renv.lock` | Recorded R package versions |
-| Container image | R, system tools, packages and copied project files |
+* Git records the changes we accept
+* Hooks automate routine checks
+* Worktrees give separate tasks separate working files
+* `renv` records the R package environment
 
-A **Dockerfile** is the build recipe. An **image** is its built result.
-A **container** is an instance started from that image.
-
-::: {.notes}
-Show the real Dockerfile. FROM selects the base, RUN installs system tools
-and restores the library, COPY includes files, CMD defines the default run.
-The image copies code at build time, so rebuild after source changes.
-A lockfile alone does not install R, Pandoc or OS libraries.
+::: {.fragment}
+Today we move one layer lower: the computer environment itself.
 :::
 
-## The recipe and the run
+## Docker: what we will cover {#docker-docker-what-we-will-cover .docker-lecture}
 
-From the project root, with Docker available:
+::: {.callout-important}
 
-```sh
+## Aim
+
+* Explain what Docker adds to reproducible research
+* Distinguish images, containers, registries, mounts, and volumes
+* Run an R container using the Rocker images
+* Write a small `Dockerfile` for an R project
+* Use bind mounts and Docker Compose for a development environment
+* Decide when Docker is worth using
+
+:::
+
+## Why Docker? {#docker-why-docker .docker-topic data-background-color="#f2f6f9"}
+
+
+## The familiar problem {#docker-the-familiar-problem .docker-lecture}
+
+::: {.columns}
+::: {.column width="48%"}
+It works on my machine.
+
+```r
+source("run_pipeline.R")
+```
+:::
+::: {.column width="52%"}
+But on someone else's machine:
+
+* R is a different version
+* A package was compiled differently
+* A system library is missing
+* The operating system behaves differently
+* The project path is different
+:::
+:::
+
+::: {.fragment}
+Reproducibility is not only about code.
+:::
+
+## Layers of reproducibility {#docker-layers-of-reproducibility .docker-lecture .docker-dense}
+
+| Layer | Tool | What it records |
+| --- | --- | --- |
+| Code history | `git` | What changed, when, and why |
+| Documents | R Markdown | Text, code, and outputs together |
+| R packages | `renv` | Package versions for the project |
+| Workflow | `run_pipeline.R` | The analysis steps to run |
+| Computer environment | Docker | Operating system, system libraries, and commands |
+
+::: {.fragment}
+Docker does not replace the earlier tools. It wraps them in a portable environment.
+:::
+
+## What Docker gives us {#docker-what-docker-gives-us .docker-lecture}
+
+Docker lets us describe and run a small computer environment.
+
+That environment can include:
+
+* An operating system
+* R and system libraries
+* R packages
+* Project files
+* A default command to run
+
+::: {.fragment}
+The description is plain text, so it can be committed to `git`.
+:::
+
+## What Docker is not {#docker-what-docker-is-not .docker-lecture}
+
+Docker is not:
+
+* A substitute for readable code
+* A substitute for tests or checks
+* A place to hide manual steps
+* A magic fix for missing data
+* Always worth the extra complexity
+
+::: {.callout-tip}
+Use Docker when the environment itself is part of the reproducibility problem.
+:::
+
+## A useful mental model {#docker-a-useful-mental-model .docker-lecture}
+
+```text
+Dockerfile  --->  image  --->  container
+   recipe          frozen       running copy
+                  template
+```
+
+An image is like a saved template. A container is a running instance of that template.
+
+## Docker vocabulary {#docker-docker-vocabulary .docker-lecture}
+
+| Term | Meaning |
+| --- | --- |
+| `Dockerfile` | A text file with instructions to build an image |
+| Image | A reusable template for a container |
+| Container | A running environment created from an image |
+| Registry | A place to publish and download images |
+| Mount | A way to connect host files to a container |
+| Volume | Storage managed by Docker |
+
+## Containers and virtual machines {#docker-containers-and-virtual-machines .docker-lecture}
+
+Containers are like virtual machines, but lighter.
+
+| Virtual machine | Container |
+| --- | --- |
+| Simulates a whole computer | Shares the host system kernel |
+| Usually larger | Usually smaller |
+| Slower to start | Faster to start |
+| Stronger isolation | Enough isolation for many data workflows |
+
+::: {.fragment}
+For reproducible R projects, containers are usually the more practical option.
+:::
+
+## Host and container {#docker-host-and-container .docker-lecture}
+
+```text
+Your laptop or server
+  |
+  | docker run
+  v
+Container
+  - Linux
+  - R
+  - packages
+  - project code
+```
+
+The container is isolated, but it can still connect to:
+
+* Files you mount from the host
+* Ports you expose to the host
+* The internet, if available
+
+## Running Containers {#docker-running-containers .docker-topic data-background-color="#f2f6f9"}
+
+
+## Install Docker Desktop {#docker-install-docker-desktop .docker-lecture}
+
+Docker Desktop gives us:
+
+* The Docker engine
+* A visual interface
+* Image and container management
+* Logs and resource information
+
+Download: <https://www.docker.com/products/docker-desktop>
+
+::: {.fragment}
+After installation, open Docker Desktop before running Docker commands.
+:::
+
+## Check that Docker is working {#docker-check-that-docker-is-working .docker-lecture}
+
+In the terminal:
+
+```bash
+docker --version
+docker run hello-world
+```
+
+If Docker is working, `hello-world` downloads a tiny image and runs it.
+
+::: {.fragment}
+This is the smallest possible "does my Docker setup work?" check.
+:::
+
+## R images from Rocker {#docker-r-images-from-rocker .docker-lecture}
+
+The [Rocker project](https://rocker-project.org/) provides Docker images for R.
+
+Common examples include:
+
+* `r-base`: a minimal R image
+* `rocker/r-ver`: versioned R images
+* `rocker/rstudio`: RStudio Server in a browser
+* `rocker/verse`: RStudio plus many common data science tools
+
+::: {.fragment}
+Rocker saves us from writing a full Linux and R installation from scratch.
+:::
+
+## Search and pull in Docker Desktop {#docker-search-and-pull-in-docker-desktop .docker-lecture .docker-screenshot}
+
+![](assets/docker/2025-05-15-12-37-47.png){fig-align="center" width=900px}
+
+Docker Desktop can search for images and download them.
+
+::: {.fragment}
+For teaching, the terminal is still clearer because the command documents exactly what happened.
+:::
+
+## Run a basic R container {#docker-run-a-basic-r-container .docker-lecture}
+
+```bash
+docker run -ti --rm r-base
+```
+
+This starts R inside a container.
+
+::: {.fragment}
+The prompt looks familiar, but R is running inside the container, not directly on your computer.
+:::
+
+## Command flags {#docker-command-flags .docker-lecture}
+
+```bash
+docker run -ti --rm r-base
+```
+
+* `run` creates and starts a container
+* `-t` gives the container a terminal
+* `-i` keeps input open
+* `--rm` removes the container after it stops
+* `r-base` is the image name
+
+::: {.fragment}
+Use `q()` to exit the R session.
+:::
+
+## Is the container running? {#docker-is-the-container-running .docker-lecture .docker-screenshot}
+
+![](assets/docker/2025-05-15-12-40-16.png){fig-align="center" width=900px}
+
+You can also check in the terminal:
+
+```bash
+docker ps
+```
+
+For stopped containers:
+
+```bash
+docker ps -a
+```
+
+## Containers are disposable by default {#docker-containers-are-disposable-by-default .docker-lecture}
+
+Start a container:
+
+```bash
+docker run -ti --rm r-base
+```
+
+Install a package by hand inside it.
+
+Exit the container.
+
+Start the container again.
+
+::: {.fragment}
+The package is gone. That is a feature, not a bug.
+:::
+
+## Why disposable is good {#docker-why-disposable-is-good .docker-lecture}
+
+Disposable containers make it harder to accidentally depend on:
+
+* Packages installed by hand
+* Objects left in memory
+* Files saved in an unknown place
+* Local configuration on one person's computer
+
+::: {.callout-tip}
+If you need something every time, put it in the image or mount it from the host.
+:::
+
+## Images And Dockerfiles {#docker-images-and-dockerfiles .docker-topic data-background-color="#f2f6f9"}
+
+
+## A Dockerfile is a recipe {#docker-a-dockerfile-is-a-recipe .docker-lecture}
+
+A `Dockerfile` describes how to build an image.
+
+```dockerfile
+FROM rocker/r-ver:4.6.1
+```
+
+Start from a versioned R image. We will build up the recipe used by our
+pedestrian analysis.
+
+## Add system tools {#docker-add-system-tools .docker-lecture}
+
+```dockerfile
+FROM rocker/r-ver:4.6.1
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        cmake curl libuv1-dev libx11-dev pandoc \
+    && rm -rf /var/lib/apt/lists/*
+```
+
+**`RUN`** executes a command while the image is built.
+
+Pandoc is installed here so the R Markdown report can render.
+
+## Add a default command {#docker-add-a-default-command .docker-lecture}
+
+At the end of our completed `Dockerfile`:
+
+```dockerfile
+CMD ["Rscript", "-e", "source('run_pipeline.R'); testthat::test_dir('tests/testthat', stop_on_failure = TRUE)"]
+```
+
+**`CMD`** says what a new container should run.
+
+Our image runs the existing pipeline and then the test suite.
+
+## Build the image {#docker-build-the-image .docker-lecture}
+
+In the folder containing the `Dockerfile`:
+
+```bash
+docker build -t melb-pedestrian .
+```
+
+Then run it:
+
+```bash
+docker run --rm melb-pedestrian
+```
+
+::: {.fragment}
+The `.` at the end of `docker build` means "use this folder as the build context".
+:::
+
+## Image tags {#docker-image-tags .docker-lecture}
+
+```bash
+docker build -t melb-pedestrian .
+docker build -t melb-pedestrian:workshop .
+docker build -t yourname/melb-pedestrian:workshop .
+```
+
+Tags are labels for images.
+
+::: {.fragment}
+Avoid relying on `latest` when you need long-term reproducibility.
+:::
+
+## Pin the base image {#docker-pin-the-base-image .docker-lecture}
+
+Less reproducible:
+
+```dockerfile
+FROM rocker/r-ver
+```
+
+More reproducible:
+
+```dockerfile
+FROM rocker/r-ver:4.6.1
+```
+
+::: {.fragment}
+The second version says exactly which R version family the image starts from.
+:::
+
+## Our Dockerfile: the environment {#docker-workshop-environment .docker-lecture .docker-code}
+
+From the project's existing `Dockerfile`:
+
+```dockerfile
+FROM rocker/r-ver:4.6.1@sha256:bafb3b9a72791eeeb810f0bc0472e74c7f4939b20b46c96cb7ebc6838b6a25ef
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        cmake curl libuv1-dev libx11-dev pandoc \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN R -e "install.packages('renv', repos = 'https://cloud.r-project.org')"
+```
+
+The first line pins an exact base image. The build adds system tools and
+installs `renv`.
+
+## Restore the project's R packages {#docker-workshop-restore .docker-lecture .docker-code}
+
+Continue in the same `Dockerfile`:
+
+```dockerfile
+WORKDIR /work
+COPY renv.lock renv.lock
+COPY .Rprofile DESCRIPTION ./
+COPY renv/activate.R renv/activate.R
+COPY renv/settings.json renv/settings.json
+
+RUN R -e "renv::restore(prompt = FALSE)"
+```
+
+* **`WORKDIR`** sets the container's working directory.
+* **`COPY`** brings in the package records and project setup.
+* **`renv::restore()`** installs the recorded R packages.
+
+## Copy the analysis and set its command {#docker-workshop-command .docker-lecture .docker-code}
+
+Finish the same `Dockerfile`:
+
+```dockerfile
+COPY . .
+
+CMD ["Rscript", "-e", "source('run_pipeline.R'); testthat::test_dir('tests/testthat', stop_on_failure = TRUE)"]
+```
+
+**`COPY . .`** adds the project files to `/work`.
+
+The default command runs our analysis and report, then the tests.
+
+## Why copy `renv.lock` first? {#docker-why-copy-renv-lock-first .docker-lecture}
+
+Docker builds in layers.
+
+If the package lockfile has not changed, Docker can reuse the package installation layer.
+
+```dockerfile
+COPY renv.lock renv.lock
+COPY .Rprofile DESCRIPTION ./
+COPY renv/activate.R renv/activate.R
+COPY renv/settings.json renv/settings.json
+
+RUN R -e "renv::restore(prompt = FALSE)"
+
+COPY . .
+```
+
+::: {.fragment}
+This makes rebuilds much faster when only your analysis code changes.
+:::
+
+## The `.dockerignore` file {#docker-the-dockerignore-file .docker-lecture .docker-code}
+
+Our project excludes local state from the build context:
+
+```text
+.git
+.Rproj.user
+.Rhistory
+.RData
+data/processed
+renv/library
+renv/staging
+reports/*.html
+notebooks/*.html
+```
+
+Docker receives the source and frozen inputs, without your installed
+project library or previously generated reports.
+
+## Copying project files {#docker-copying-project-files .docker-lecture}
+
+The workshop image includes:
+
+```text
+run_pipeline.R
+R/
+data/raw/
+reports/weekly_report.Rmd
+tests/
+.Rprofile
+DESCRIPTION
+renv.lock
+renv/
+Dockerfile
+```
+
+`run_pipeline.R` is the same entry point we have been using all workshop.
+
+## A useful rule {#docker-a-useful-rule .docker-lecture}
+
+::: {.callout-tip}
+Commit the recipe, not the leftovers.
+:::
+
+In `git`, keep:
+
+* `Dockerfile`
+* `.dockerignore`
+* `renv.lock`
+* Project source files
+
+Do not commit the built image itself.
+
+## Getting Work In And Out {#docker-getting-work-in-and-out .docker-topic data-background-color="#f2f6f9"}
+
+
+## Three storage patterns {#docker-three-storage-patterns .docker-lecture}
+
+| Pattern | What happens | Good for |
+| --- | --- | --- |
+| Container filesystem | Files live inside one container | Short experiments |
+| Bind mount | Host folder appears inside container | Active development |
+| Named volume | Docker manages persistent storage | Databases and service data |
+
+::: {.fragment}
+For active development, bind mounts are the most useful pattern.
+:::
+
+## Bind mount a project folder {#docker-bind-mount-a-project-folder .docker-lecture}
+
+```bash
+docker run -ti --rm \
+  --mount type=bind,source="${PWD}",target=/project \
+  -w /project \
+  rocker/r-ver:4.6.1
+```
+
+This means:
+
+* The current folder on your computer appears as `/project`
+* The container starts in `/project`
+* Changes are saved on your computer
+
+## Why bind mounts matter {#docker-why-bind-mounts-matter .docker-lecture}
+
+Without a bind mount:
+
+```text
+edit on host -> not visible in container
+write in container -> disappears when container is removed
+```
+
+With a bind mount:
+
+```text
+edit on host <-> visible in container
+write in container <-> saved on host
+```
+
+::: {.fragment}
+This is how we use Docker while still editing files normally.
+:::
+
+## RStudio Server in Docker {#docker-rstudio-server-in-docker .docker-lecture}
+
+RStudio Server runs in the container and opens in your browser.
+
+```bash
+docker run --rm -d \
+  -p 8787:8787 \
+  -e PASSWORD=changeme \
+  --mount type=bind,source="${PWD}",target=/home/rstudio/project \
+  rocker/rstudio
+```
+
+Then open:
+
+```text
+http://localhost:8787
+```
+
+## What the flags mean {#docker-what-the-flags-mean .docker-lecture}
+
+```bash
+docker run --rm -d -p 8787:8787 -e PASSWORD=changeme rocker/rstudio
+```
+
+* `-d` runs the container in the background
+* `-p 8787:8787` maps a browser port to the container
+* `-e PASSWORD=changeme` sets an environment variable
+* `--rm` removes the container when it stops
+
+::: {.fragment}
+Use a stronger password for anything that is not just local teaching work.
+:::
+
+## Stop the container {#docker-stop-the-container .docker-lecture}
+
+List running containers:
+
+```bash
+docker ps
+```
+
+Stop one:
+
+```bash
+docker stop <container-id>
+```
+
+::: {.fragment}
+You only need enough of the container ID to make it unique.
+:::
+
+## Named volumes {#docker-named-volumes .docker-lecture}
+
+Create a Docker-managed volume:
+
+```bash
+docker volume create mydata
+```
+
+Use it:
+
+```bash
+docker run --rm \
+  --mount type=volume,source=mydata,target=/app/data \
+  myimage
+```
+
+::: {.fragment}
+Volumes are useful when the data belongs to the service, not directly to your project folder.
+:::
+
+## Bind mounts versus volumes {#docker-bind-mounts-versus-volumes .docker-lecture}
+
+| Feature | Bind mount | Named volume |
+| --- | --- | --- |
+| Managed by | You | Docker |
+| Easy to inspect in Finder or Explorer | Yes | Less directly |
+| Portable across computers | Depends on path | Managed by Docker |
+| Best for | Code and project files | Databases and service state |
+
+## Permissions {#docker-permissions .docker-lecture .docker-dense}
+
+Bind mounts can expose permission differences between:
+
+* macOS
+* Windows
+* Linux
+* The user inside the container
+
+Symptoms include:
+
+* Files created by the container cannot be edited on the host
+* R cannot write to a mounted project folder
+* Package libraries are not writable
+
+::: {.fragment}
+This is normal Docker friction. It is not a sign that the project is broken.
+:::
+
+## Docker Compose {#docker-docker-compose .docker-topic data-background-color="#f2f6f9"}
+
+
+## The problem with long commands {#docker-the-problem-with-long-commands .docker-lecture}
+
+This is useful, but hard to remember:
+
+```bash
+docker run --rm -d \
+  -p 8787:8787 \
+  -e PASSWORD=changeme \
+  --mount type=bind,source="${PWD}",target=/home/rstudio/project \
+  rocker/rstudio
+```
+
+::: {.fragment}
+Docker Compose lets us write this configuration once.
+:::
+
+## A Compose file {#docker-a-compose-file .docker-lecture}
+
+`compose.yaml`
+
+```yaml
+services:
+  rstudio:
+    image: rocker/rstudio
+    ports:
+      - "8787:8787"
+    environment:
+      PASSWORD: changeme
+    volumes:
+      - .:/home/rstudio/project
+    working_dir: /home/rstudio/project
+```
+
+Run:
+
+```bash
+docker compose up -d
+```
+
+## Stopping Compose services {#docker-stopping-compose-services .docker-lecture}
+
+```bash
+docker compose ps
+docker compose logs
+docker compose down
+```
+
+::: {.fragment}
+Older examples may use `docker-compose`. The newer command is `docker compose`.
+:::
+
+## Multiple services (1/2) {#docker-multiple-services-1-2 .docker-lecture .docker-code}
+
+Some projects need more than R.
+
+```yaml
+services:
+  rstudio:
+    image: rocker/rstudio
+    ports:
+      - "8787:8787"
+    environment:
+      PASSWORD: changeme
+    volumes:
+      - .:/home/rstudio/project
+
+  db:
+    image: postgres
+    environment:
+      POSTGRES_PASSWORD: example
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+```
+
+## Multiple services (2/2) {#docker-multiple-services-2-2 .docker-lecture .docker-code}
+
+Continue in the same file:
+
+```yaml
+volumes:
+  pgdata:
+```
+
+## Why multiple services? {#docker-why-multiple-services .docker-lecture}
+
+A data science project might use:
+
+* RStudio Server for analysis
+* PostgreSQL for a database
+* A web app for results
+* A separate service for an API
+
+::: {.fragment}
+Compose describes the small system, not just one container.
+:::
+
+## Environment variables {#docker-environment-variables .docker-lecture}
+
+Environment variables configure software without hard-coding values.
+
+```yaml
+services:
+  rstudio:
+    image: rocker/rstudio
+    environment:
+      PASSWORD: changeme
+      RENV_CONFIG_REPOS_OVERRIDE: https://packagemanager.posit.co/cran/latest
+```
+
+Common uses:
+
+* Passwords for local services
+* API endpoints
+* R package repository settings
+* Application configuration
+
+## Secrets warning {#docker-secrets-warning .docker-lecture}
+
+::: {.callout-warning}
+Do not commit real passwords, API keys, or tokens to a repository.
+:::
+
+For real projects, use:
+
+* `.env` files that are not committed
+* GitHub Actions secrets
+* A password manager
+* Cloud secret stores
+
+## Docker In A Reproducible Workflow {#docker-docker-in-a-reproducible-workflow .docker-topic data-background-color="#f2f6f9"}
+
+
+## How the pieces fit together {#docker-how-the-pieces-fit-together .docker-lecture .docker-code}
+
+```text
+git
+  records project source
+
+renv
+  records R packages
+
+run_pipeline.R
+  runs the analysis workflow
+
+Docker
+  records the computer environment
+```
+
+::: {.fragment}
+The strongest projects use these tools together, each doing a different job.
+:::
+
+## A containerised workshop workflow {#docker-containerised-workshop .docker-lecture}
+
+From a clean checkout of our project:
+
+```bash
 docker build -t melb-pedestrian .
 docker run --rm melb-pedestrian
 ```
 
-- **Build:** package the current project and its environment.
-- **Run:** rebuild the analysis, render the report and run tests.
-- **`--rm`:** remove the stopped container; keep the image.
+The image contains the recorded R library, source and input snapshot.
 
-::: {.notes}
-Instructor demo only; show the prepared image instead of waiting for a
-network build. Ensure the build context is clean and at the recorded commit.
-The Dockerfile runs the analysis and tests, not scripts/verify.R: Air is
-not installed inside it. Host verification and container reconstruction
-are different observed checks. Docker build uses the current directory,
-including non-ignored uncommitted files, rather than automatically selecting
-HEAD. Rebuild the image for the exact source version being demonstrated.
-:::
+The container rebuilds daily counts, model metrics and the report, then
+runs the tests.
 
-## Where do the files go?
+## What this gives the collaborator {#docker-what-this-gives-the-collaborator .docker-lecture}
 
-By default, generated files stay **inside the container**.
-
-A **bind mount** connects a host directory to a container directory:
+Instead of saying:
 
 ```text
-Host: an output folder  ←→  Container: /export
+Install R, install packages, maybe install system libraries,
+then run these scripts in this order.
 ```
 
-That lets the container write into the mounted host folder.
+You can say:
 
-::: {.takeaway}
-Our demonstration prints the metrics. It needs no host mount.
+```bash
+docker build -t melb-pedestrian .
+docker run --rm melb-pedestrian
+```
+
+::: {.fragment}
+That is a much smaller surface area for mistakes.
 :::
+
+## But Docker is not enough {#docker-but-docker-is-not-enough .docker-lecture}
+
+A Docker image can still fail if:
+
+* Required data are missing
+* Private credentials are unavailable
+* The analysis uses absolute paths
+* The Dockerfile depends on changing remote resources
+* Results depend on randomness without fixed seeds
+* The instructions are not documented
+
+::: {.fragment}
+Docker reduces environment drift. It does not remove the need for good project design.
+:::
+
+## When Docker is worth it {#docker-when-docker-is-worth-it .docker-lecture}
+
+Use Docker when:
+
+* Collaborators have different operating systems
+* The project needs system libraries
+* You need to deploy an analysis or app
+* A journal, client, or supervisor needs a runnable environment
+* You want automated checks to run in the same environment every time
+
+## When Docker may be too much {#docker-when-docker-may-be-too-much .docker-lecture}
+
+For a small class project, you may be fine with:
+
+* A clear folder structure
+* An R Markdown report
+* `renv.lock`
+* A short README
+* A scripted entry point such as `run_pipeline.R`
+
+::: {.callout-tip}
+Choose the simplest tool that makes the project trustworthy.
+:::
+
+
+## Worked Example {#docker-worked-example .docker-topic data-background-color="#f2f6f9"}
+
+
+## Containerise our analysis {#docker-containerise-workshop .docker-lecture .docker-dense .docker-code}
+
+The project is already on your computer:
+
+```text
+melb-pedestrian-forecasts/
+|-- run_pipeline.R
+|-- R/
+|-- data/raw/
+|-- reports/weekly_report.Rmd
+|-- tests/testthat/
+|-- .Rprofile
+|-- renv.lock
+|-- renv/
+|-- .dockerignore
+`-- Dockerfile
+```
+
+We want **`docker run --rm melb-pedestrian`** to rebuild it.
+
+## What does the container run? {#docker-pipeline-entry-point .docker-lecture}
+
+The `Dockerfile` uses the existing `run_pipeline.R` entry point, then runs
+the test suite.
+
+| Step | Output |
+|---|---|
+| Aggregate hourly observations | `data/processed/daily_counts.csv` |
+| Fit and evaluate the model | `data/processed/metrics.json` |
+| Render the report | `reports/weekly_report.html` |
+
+The container supplies Pandoc and the R packages needed to do this.
+
+## Build and run {#docker-build-and-run .docker-lecture}
+
+From the project root containing `Dockerfile`:
+
+```bash
+docker build -t melb-pedestrian .
+docker run --rm melb-pedestrian
+```
+
+**Expect:** the three pipeline progress messages, a completed report
+render and passing tests.
+
+The generated files are inside the container. With `--rm`, they disappear
+when that container is removed.
+
+## Keep the report on the host {#docker-keep-report-on-host .docker-lecture}
+
+Mount just the existing `reports/` folder:
+
+```bash
+docker run --rm \
+  --mount type=bind,source="${PWD}/reports",target=/work/reports \
+  melb-pedestrian
+```
+
+Open **`reports/weekly_report.html`** on your computer after the run.
+
+The image's R library stays in `/work/renv/library`. Other generated files,
+including `metrics.json`, remain inside the container.
 
 ::: {.notes}
-Do not mount the whole project over /work: that hides the source and library
-already packaged in the image. A mount intentionally grants access to host
-files; a worktree did not provide that boundary either. Explain only what
-is necessary to understand output persistence and agent execution. Avoid
-claiming a container blocks all network, credential or host access.
+Run this from a clean project checkout so its mounted report template
+matches the source used to build the image. The reports folder already
+contains weekly_report.Rmd. Mounting only that folder exposes the new HTML
+on the host without hiding the image's project library. Do not mount an
+empty folder over reports or mount the entire project over /work.
 :::
+
+## Practical Advice {#docker-practical-advice .docker-topic data-background-color="#f2f6f9"}
+
+
+## Common mistakes {#docker-common-mistakes .docker-lecture .docker-dense}
+
+* Forgetting that containers are disposable
+* Copying generated reports into the image
+* Copying `renv/library/` into the image
+* Restoring with `renv` but not activating the project library at runtime
+* Hiding `/work/renv/library` by mounting a folder over `/work`
+* Installing `rmarkdown` but forgetting the Pandoc system tool
+* Relying on `latest` tags for long-term work
+* Installing packages interactively but not updating the Dockerfile or `renv.lock`
+* Using absolute paths from the host machine
+* Committing secrets inside `compose.yaml`
+
+## A good Docker README section {#docker-a-good-docker-readme-section .docker-lecture .docker-code}
+
+````markdown
+## Reproduce with Docker
+
+Build the image:
+
+```bash
+docker build -t melb-pedestrian .
+```
+
+Run the analysis:
+
+```bash
+docker run --rm \
+  --mount type=bind,source="${PWD}/reports",target=/work/reports \
+  melb-pedestrian
+```
+````
+
+::: {.fragment}
+Make the default path easy for a new person to follow.
+:::
+
+## Minimal project checklist {#docker-minimal-project-checklist .docker-lecture}
+
+Before sharing a Dockerised project, check:
+
+* `Dockerfile` builds from a clean clone
+* `.dockerignore` excludes local state
+* `renv.lock` is current
+* The pipeline, report render and tests run inside the container
+* Outputs can be written somewhere useful
+* README explains build and run commands
+
+
+## The main trade-off {#docker-the-main-trade-off .docker-lecture}
+
+::: {.columns}
+::: {.column width="50%"}
+Docker costs:
+
+* More files
+* More concepts
+* Larger downloads
+* More setup time
+* Occasional permissions issues
+:::
+::: {.column width="50%"}
+Docker buys:
+
+* Portable environments
+* Fewer "works on my machine" problems
+* Deployment readiness
+* Stronger automated checks
+* A clear computational record
+:::
+:::
+
+## Summary {#docker-summary .docker-lecture}
+
+* Docker describes and runs portable computational environments
+* Images are templates; containers are running instances
+* `Dockerfile` records how an image is built
+* Bind mounts connect project files to containers
+* Docker Compose records longer container configurations
+* Docker complements Git, `renv`, R Markdown and the scripted pipeline
 
 ## Demo: compare the actual numbers {.small-code}
 
@@ -890,12 +2151,11 @@ Compare with the host’s `data/processed/metrics.json`.
 **Check:** same source version, same inputs, same reported quantities?
 
 ::: {.notes}
-Prepare a clean clone of the selected commit, run host verification there,
-and build the image from that exact directory. Record git rev-parse HEAD
-alongside the build; the image name alone is not provenance. The command
+Prepare a clean clone, run host verification there, and build the image
+from that exact directory. The command
 prints metrics only after a successful pipeline and test run. Compare
 numeric quantities at the stored precision, not HTML bytes. If the image
-cannot run live, show an actual prepared result with its source identifier,
+cannot run live, show an actual prepared result from the same source version,
 or explicitly record that the container check was not performed.
 :::
 
@@ -906,10 +2166,8 @@ or explicitly record that the container check was not performed.
 **Start:** original checkout, clean and committed. Docker is optional.
 
 ```sh
-git rev-parse HEAD
 git clone --no-local . ../reproduce-check
 cd ../reproduce-check
-git rev-parse HEAD
 Rscript -e 'renv::restore(prompt = FALSE)'
 Rscript scripts/verify.R
 ```
@@ -917,8 +2175,8 @@ Rscript scripts/verify.R
 **Do:** compare the regenerated metrics with the original. While a restore
 runs, inspect `Dockerfile`: locate R, system tools and package restoration.
 
-**Finished when:** you have matching source identifiers and a result
-comparison, or a recorded blocker and an explanation of the recipe.
+**Finished when:** you can compare the regenerated metrics with the
+original, or explain the recipe and a blocker that prevented your rerun.
 
 ::: {.notes}
 Use a fresh sibling name if reproduce-check already exists. With no
@@ -958,7 +2216,7 @@ will reproduce exact bytes.
 | “I kept the intended change” | Reviewed commit diff |
 | “The routine checks ran” | Hook and verification results |
 | “The tasks were kept separate” | Worktree paths and branch diffs |
-| “Someone else can rerun it” | Source identifier, recipe and output comparison |
+| “Someone else can rerun it” | Clean checkout, recipe and output comparison |
 
 ::: {.notes}
 Start the ten-minute debrief. Ask participants for evidence from their own
@@ -995,6 +2253,6 @@ required extension after this slide.
 **What evidence do we have?**
 
 ::: {.notes}
-Close at three hours. Keep the final questions grounded in the report and
+Keep the final questions grounded in the report and
 small test changes participants actually inspected today.
 :::

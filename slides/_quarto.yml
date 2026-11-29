@@ -24,7 +24,7 @@ format:
     slide-level: 2
     include-after-body: section-nav.html
     code-overflow: wrap
-    code-copy: false
+    code-copy: true
     code-line-numbers: false
     html-math-method: plain
     highlight-style: github
