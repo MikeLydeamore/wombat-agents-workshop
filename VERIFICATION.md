@@ -4,6 +4,45 @@ This records successive checks, newest first. Historical results describe
 the source and environment named in their section, not a guarantee about
 later versions.
 
+## Participant release v2 — 29 November 2026
+
+Published `workshop-start-v2` in the standalone exercise repository:
+<https://github.com/MikeLydeamore/wombat-agents-workshop-exercises/releases/tag/workshop-start-v2>.
+The tag resolves to `b7aab5ab998db25bc329d12a3ff5e1e50b687fde`, prepared from
+the analytical snapshot in workshop source commit `7f37535`. Public `main`
+was advanced normally from its existing head. The original `workshop-start`
+tag and both legacy branches were checked and remain unchanged.
+
+- The export is an exact match for the tracked analytical source, including
+  the report-window helper and tests. Removed files, including
+  `scripts/install-hooks.sh`, are absent. The hook retains mode `100755`.
+- A fresh clone from the public HTTPS URL at `workshop-start-v2` restored
+  the recorded R library and passed `scripts/verify.R`: 17 assertions,
+  no failures, warnings or skips, and a clean final working tree.
+- Rehearsed the prepared review response, retaining only its requested
+  MAPE test. Verified hook rejection, formatting without restaging still
+  failing, and successful commit after restaging.
+- Rehearsed the two slide worktree tasks, reviewed and committed their
+  tests, merged them and passed full verification. A fresh clone of that
+  integrated result passed 21 assertions and regenerated identical metrics.
+- Built the supplied Dockerfile from the clean release checkout and ran
+  its analysis, report and tests: 17 assertions, no warnings or skips.
+  Container metrics exactly matched the host JSON at its recorded precision.
+  Local image `wombat-workshop:workshop-start-v2` (also tagged
+  `melb-pedestrian` for the slide commands) has image ID
+  `sha256:41f7ff97d907bf91c656fce58646eab7404f1d57cc76d5a770919089f64f23a7`.
+  This image is prepared locally, not published to a registry.
+- Updated setup clone/check commands to use the new immutable version.
+  Package preparation accepts a release tag and an optional base repository,
+  allowing a fast-forward public release without replacing history.
+- Both Quarto projects, the slide/notes checker, the 43-page PDF and local
+  publication assembly passed. The slides now have four practical lessons,
+  self-contained tasks and a tools check, with no notes links or QR handoffs.
+
+The report's retained rolling-average wording is still a deliberate
+analytical-review example. Model-provider authentication is participant
+configuration; the tools slide includes a short connectivity check.
+
 ## Concrete outputs in the introduction
 
 The opening now shows the actual figure from a fresh baseline report,

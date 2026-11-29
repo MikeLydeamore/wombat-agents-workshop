@@ -33,6 +33,20 @@ def main():
             # Discard only the changes created by this test in its own temp repo.
             run("git", "restore", "--source=HEAD", "--staged", "--worktree", path)
 
+        # An export must also remove files deleted from the workshop source.
+        source_files = subprocess.check_output(
+            ["git", "ls-files", "melb-pedestrian-forecasts"],
+            cwd=ROOT, text=True,
+        ).splitlines()
+        expected = {
+            str(Path(path).relative_to("melb-pedestrian-forecasts"))
+            for path in source_files
+        }
+        actual = set(run("git", "ls-files").splitlines())
+        assert actual == expected, (actual - expected, expected - actual)
+        assert (repo / ".githooks/pre-commit").stat().st_mode & 0o111
+        print("PASS: exact exported file set and executable hook")
+
         run("git", "config", "--local", "core.hooksPath", ".githooks")
         run("sh", ".githooks/pre-commit")
         test = repo / "tests/testthat/test-train.R"
