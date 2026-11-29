@@ -31,8 +31,10 @@ Each practical lesson uses a short explanation and worked demonstration,
 then a “Your turn” task. Four numbered section dividers and the agenda
 provide navigation. The opening uses the existing pedestrian pipeline as
 an example of data → analysis → report, without a forecasting lecture.
-There is no capstone. A tools-check slide after the agenda lists the
-required software, terminal checks and optional Docker daemon check.
+There is no capstone. After the agenda, a setup slide gives the exact
+repository URL, versioned clone command, package restoration and expected
+tag. The tools check follows inside that checkout. The first analysis
+exercise explicitly starts from this prepared directory.
 
 ## Instructor preparation
 
@@ -44,7 +46,8 @@ and OpenCode available before the session. The project root contains
 1. Verify a clean baseline with `Rscript scripts/verify.R` and open its
    generated report and metrics. Confirm the seed-review fixture applies.
 2. Rehearse reviewing the three-file fixture and retaining just its MAPE
-   test. The hook exercise adds a separate perfect-prediction test.
+   test. The hook exercise adds a separate perfect-prediction test and demonstrates
+   a formatting failure followed by a successful commit.
 3. Create the worktrees from the completed `practice-mape-test` branch,
    preserving both practice tests. Tasks add a missing-count rejection
    test and a two-observation MAPE test in different files.

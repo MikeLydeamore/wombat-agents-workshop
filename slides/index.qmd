@@ -31,6 +31,42 @@ use, but explain staging, hooks, worktrees and containers from scratch.
 All participant instructions are on the slides. There is no notes handoff.
 :::
 
+## Get the workshop project {#get-the-project}
+
+In a **terminal**, start in the folder where you keep your projects:
+
+```sh
+git clone --branch workshop-start-v3 \
+  https://github.com/MikeLydeamore/wombat-agents-workshop-exercises.git \
+  melb-pedestrian-forecasts
+cd melb-pedestrian-forecasts
+Rscript -e 'renv::restore(prompt = FALSE)'
+git describe --tags --exact-match
+```
+
+**Ready when:** package restoration completes and the last command prints
+`workshop-start-v3`.
+
+::: {.small}
+Already set up? Use your existing clean v3 checkout. Open this folder in
+your editor; keep the terminal here for the first exercise.
+:::
+
+::: {.notes}
+Show this during arrival and include it in the opening setup check. The
+repository URL and starting version are on screen: nobody needs the written
+notes to obtain the project. Clone into a new directory inside a projects
+folder, not inside another copy of the exercise repository. The software
+listed on the following slide should already be installed. If Git or R
+is missing, use that slide to identify the problem before retrying.
+A detached-HEAD message is expected when cloning this version tag; the
+Git exercise later creates practice-mape-test before editing. Restoration
+can take time on a new machine. Participants already prepared should check
+the tag and clean status rather than clone again or overwrite their work.
+The next slide checks the tools from inside this exact project. All later
+uses of project root refer to the directory containing run_pipeline.R.
+:::
+
 ## Before we start: tools check {#tools-check}
 
 Run these in a **terminal at the analysis project root**.
@@ -52,8 +88,8 @@ to check model access.
 :::
 
 ::: {.notes}
-Include this readiness check in the five-minute introduction, immediately
-after the overview. Participants should already have completed installation.
+Include this readiness check in the five-minute introduction, after
+cloning the project and restoring its recorded packages. Participants should already have completed installation.
 Use the same terminal they will use for the exercises, in the prepared
 analysis repository containing renv.lock and run_pipeline.R. R 4.6.1 is the
 version recorded by that lockfile; Air must print air 0.12.0. renv::status()
@@ -113,7 +149,8 @@ later source version.
 
 **Goal:** find the output you will be protecting. **5 minutes.**
 
-**Start:** terminal in the prepared analysis project, beside `run_pipeline.R`.
+**Start:** terminal in your `melb-pedestrian-forecasts` checkout, after
+cloning `workshop-start-v3` and restoring its packages.
 
 ```sh
 git status --short
@@ -127,8 +164,8 @@ Open `reports/weekly_report.html` and `data/processed/metrics.json`.
 identifier outside the project. Your working tree should still be clean.
 
 ::: {.notes}
-This is the first participant action, within the opening rather than after
-a long conceptual introduction. Empty status means no tracked or untracked
+This is the first analysis exercise, following the on-screen clone,
+package restoration and tools check. Empty status means no tracked or untracked
 changes; ignored generated outputs can still exist. If status is dirty,
 inspect before continuing; seed-review later requires a clean checkout.
 If the pipeline fails, resolve setup before adding changes. Pair anyone
@@ -260,9 +297,8 @@ The next commit records **Reviewed**.
 
 ::: {.notes}
 Ask for a prediction before revealing. This is an illustration, not
-another file to create. Keep the explanation short; the hook exercise
-will make it concrete. Formatting is another edit and therefore does
-not change an already staged copy.
+another file to create. Keep this as a Git staging example. Any later
+edit, including formatting, still needs staging before it can be committed.
 :::
 
 ## Our selection
@@ -389,31 +425,39 @@ A **hook** is a script Git runs at a particular event.
 A failed pre-commit hook stops this commit attempt. Your edits remain.
 
 ::: {.notes}
-Show .githooks/pre-commit, which delegates to scripts/check-staged.sh.
+Show the complete .githooks/pre-commit file on the next slide.
 A hook is ordinary executable code. Read it before enabling it. It is not
 another agent and does not require the separate pre-commit framework.
 A rejected commit normally leaves both working files and index intact.
 :::
 
-## What our hook checks
+## Our complete hook
 
-- Staged whitespace and conflict markers.
-- Changes to frozen raw inputs and files larger than 5 MiB.
-- R formatting and source conventions in the staged snapshot.
+File: **`.githooks/pre-commit`**
+
+```sh
+#!/bin/sh
+air format --check R tests scripts run_pipeline.R
+```
+
+Git runs it before committing. Air checks the R files’ formatting.
+
+Enable it once for this repository:
 
 ```sh
 git config --local core.hooksPath .githooks
-git config --get core.hooksPath
 ```
 
-Expected setting: **`.githooks`**.
-
 ::: {.notes}
-The hook exports the staged snapshot into a temporary directory. It does
-not format, stage, fit the model or run the full tests. The git config
-command enables the hook for this repository. The hook is already committed
-as executable. Downloading the repository does not enable its hook.
-Demonstrate the configuration and inspect the check script before practice.
+Read both lines of the hook aloud. The first selects the shell; the second
+is the same formatter command we could run manually, with --check to
+report formatting problems without changing files. A failing command
+returns a non-zero exit status, so Git stops this commit attempt. The
+hook is already committed as executable. It checks working files; it does
+not inspect a separate staged snapshot. Teach that refinement another time.
+The Git configuration enables this directory of hooks for this repository.
+Downloading the files alone does not enable them. There is no wrapper,
+temporary directory, raw-data gate or file-size gate in this hook.
 :::
 
 ## Your turn: make a commit fail {#your-turn-hook-fail .your-turn}
@@ -444,43 +488,39 @@ pasted test was autoformatted by the editor. Do not weaken the hook.
 The existing MAPE test remains; this is a second test with a different case.
 :::
 
-## Your turn: fix it, then look again {#your-turn-hook-fix .your-turn}
+## Your turn: fix the formatting and commit {#your-turn-hook-fix .your-turn}
 
-**Goal:** make the staged copy match the intended file. **9 minutes.**
+**Goal:** get a successful commit after correcting the file. **9 minutes.**
 
-**Start:** the rejected commit, with the unformatted test still staged.
+**Start:** your failed commit attempt; the test is still in the file.
 
 ```sh
-air format --no-configuration tests/testthat/test-train.R
+air format tests/testthat/test-train.R
 git diff
-git diff --cached
-```
-
-**Pause:** which copy is now formatted? Then:
-
-```sh
-git add -p tests/testthat/test-train.R
-Rscript scripts/verify.R
-git diff --cached
+git add tests/testthat/test-train.R
 git commit -m "Test perfect predictions"
+git status --short
 ```
 
-**Finished when:** the commit succeeds and `git status --short` is empty.
+**Finished when:** Air passes, Git creates the commit and the working tree
+is clean. Both of your new tests should still be there.
 
 ::: {.notes}
-Before restaging, the index still holds the unformatted addition. Status
-may show MM: staged and unstaged changes in the same file. git add -p now
-selects the formatting update, not the original addition. After restaging,
-ordinary git diff should be empty. Participants should retain both new
-tests. This is the concrete payoff from the earlier staging explanation.
+The exercise is a simple fail/fix/succeed loop. Formatting changes the
+working file; inspect that change, stage it and retry the commit. The hook
+checks formatting again automatically. Do not add an index-versus-working-
+copy prediction task here. The hook does not run tests; full verification
+is a separate check. Keep both the earlier zero-count test and this new
+perfect-prediction test. Ask what Git did automatically before the second
+commit succeeded.
 :::
 
 ## What belongs in the hook?
 
 | Check | Where it fits here |
 |---|---|
-| Formatting and staged-file rules | Fast local hook |
-| Rebuild, tests and report render | Full verification / CI |
+| Formatting | Our pre-commit hook |
+| Source checks, rebuild, tests and report render | Full verification / CI |
 | Whether an analytical change is appropriate | Review |
 
 ::: {.question}

@@ -35,8 +35,8 @@
       "finish_anchor": "exercise-03-finish",
       "timing": "Quality-gate segment · 20 minutes total",
       "start": "On the clean practice branch, enable the hook; keep the previous mape() test.",
-      "finish": "Add the separate perfect-prediction test; observe the style failure, fix, restage, verify and commit.",
-      "outcome": "Both added mape() tests retained, and an explanation of which copy the hook checked."
+      "finish": "Add the separate perfect-prediction test; observe the style failure, format, stage and commit.",
+      "outcome": "Both added mape() tests retained, and a successful commit after correcting the formatting."
     },
     {
       "id": "exercise-04",

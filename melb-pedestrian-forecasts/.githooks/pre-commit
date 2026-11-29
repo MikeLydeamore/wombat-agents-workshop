@@ -1,3 +1,2 @@
 #!/bin/sh
-set -eu
-exec sh scripts/check-staged.sh
+air format --check R tests scripts run_pipeline.R

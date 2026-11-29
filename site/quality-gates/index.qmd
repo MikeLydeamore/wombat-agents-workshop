@@ -10,7 +10,7 @@ commit and distinguish local feedback from an integration requirement.
 
 **Starting point:** the clean `practice-mape-test` branch from Exercise 2.
 **Action:** enable an inspected hook, deliberately stage an unformatted
-second test, observe rejection, then format and restage it.
+second test, observe rejection, then format, stage and commit it.
 **Expected result:** both tests are committed, the hook passes and the
 working tree is clean. The failed first commit is intentional.
 
@@ -92,7 +92,7 @@ more expensive reconstruction can run before integration.
 |---|---|---|
 | Layout | Air 0.12.0, checked by `scripts/verify.R` | Whether the code is useful or correct |
 | Source conventions | Parsing and native-pipe check, `scripts/check-source.R` | General code quality or statistical validity |
-| Commit hygiene | Staged whitespace/conflict-marker checks; frozen-input and large-file checks | Whether data are confidential or conclusions are defensible |
+| Proposed changes in CI | Whitespace, frozen-input and large-file checks in `scripts/check-diff.sh` | Whether data are confidential or conclusions are defensible |
 | Computational checks | `scripts/verify.R`: analysis rebuild, report rendering and tests | Properties that no test or comparison examines |
 | Analytical review | Human + constrained reviewer against criteria | Certainty that every possible error has been excluded |
 
@@ -109,31 +109,21 @@ which makes failures easier to diagnose.
 
 ## Worked example: read the hook before enabling it
 
-Open `.githooks/pre-commit`. Its main action is:
+Open `.githooks/pre-commit`. This is the whole file:
 
 ```sh
-exec sh scripts/check-staged.sh
+#!/bin/sh
+air format --check R tests scripts run_pipeline.R
 ```
 
-The hook delegates to a script we can also inspect. Open
-`scripts/check-staged.sh` and follow its sequence:
+The first line selects the shell. The second runs Air in check-only mode:
+it reports formatting problems without changing files. Git runs this
+script when you attempt a commit. If Air fails, Git stops that attempt;
+if Air passes, Git continues.
 
-1. Check the staged diff for whitespace errors and introduced conflict markers.
-2. Refuse changes to the frozen files under `data/raw/`.
-3. Check the sizes of added, copied or modified staged files against 5 MiB.
-4. Export the staged snapshot into a temporary directory.
-5. Run the pinned formatter in check-only mode and the source checker there.
-
-The export is a copy for inspection, not a commit. It is removed after the
-check. The script does not fit a model, run the full test suite, reformat
-your files or stage anything on your behalf.
-
-**Pause and predict:** if you stage an unformatted file and then format
-only your working copy, which version will this hook inspect?
-
-It inspects the **index**. This is the snapshot the next commit would
-record. A hook that checked only the working copy could approve content
-that was not actually being committed.
+This simple hook checks the working files. It does not run tests, fit the
+model, stage changes or inspect a separate copy of the Git index. We will
+format the file, stage the corrected version and retry the commit.
 
 ## Exercise 3 — Make a commit fail {#exercise-03 data-activity-title="exercise-03"}
 
@@ -189,53 +179,29 @@ one particular message.
 Use `git status --short` and `git diff --cached` to confirm that the
 addition is still staged. You have not lost the test.
 
-### 2. Repair the working copy, then inspect both states
+### 2. Fix the formatting and retry
 
 ```sh
-air format --no-configuration tests/testthat/test-train.R
-git status --short
+air format tests/testthat/test-train.R
 git diff
-git diff --cached
-```
-
-The working file is now formatted, but the index still contains the
-unformatted version. You may see `MM` in the short status: one set of
-changes is staged and another is unstaged. The hook would still refuse
-that index. This is not a broken formatter; it is Git preserving your
-earlier staging decision.
-
-### 3. Restage and commit the intended version
-
-This time `git add -p` compares the formatted working file with the
-unformatted staged copy. You are accepting the **formatting update**,
-not adding the original test for the first time.
-
-```sh
-git add -p
-git diff --cached
-Rscript scripts/verify.R
+git add tests/testthat/test-train.R
 git commit -m "Test perfect predictions"
 git status --short
 ```
 
-Accept the formatting hunk for the test, then confirm the staged version
-is what you intended. The hook should pass and Git should create the
-commit. The status should then be empty.
+Inspect the formatter's changes, then stage the corrected file. The hook
+runs the formatting check again when you retry the commit. This time it
+should pass, Git should create the commit and the final status should be
+empty. Both added tests should remain in the file.
 
-**Discuss:** what would change if the hook ran the formatter automatically
-and staged the results without asking? That can be convenient, but it
-also changes the snapshot after your staging decision. Our workshop
-keeps that decision explicit.
-
-You do not need to alter frozen inputs or create a huge file during the
-live lesson. Read those checks in the script; the supplied instructor
-smoke test exercises them in a disposable repository.
+The hook checks formatting only. Run `Rscript scripts/verify.R` separately
+when you want the source checks, analysis rebuild, report render and tests.
 
 ### Finished: Exercise 3 {#exercise-03-finish}
 
 Stop after the corrected test is committed and the working tree is clean.
-Explain why formatting without restaging did not repair the proposed
-commit. Read the CI explanation below during the discussion, then take
+Explain which command Git ran automatically and why the first commit
+attempt stopped. Read the CI explanation below during the discussion, then take
 the scheduled break. After the break, start
 [Exercise 4 — Prepare bounded tasks](../git-worktrees/index.qmd#exercise-04).
 
@@ -294,17 +260,17 @@ part of that list.
   you ran `git config --local core.hooksPath .githooks` in this repository.
 - **Air is missing or the wrong version:** use the version pinned in
   [Setup](../setup/index.qmd); do not remove the check to proceed.
-- **The file looks formatted but the commit fails:** inspect
-  `git diff --cached`. You probably need to stage the corrected version.
-- **The script reports a frozen-data change:** inspect the diff and
-  separate a legitimate data-update process from this exercise. Do not
-  bypass the protection to smuggle it into an unrelated commit.
+- **The file looks formatted but the commit fails:** read the path in
+  Air's output; the hook checks all the listed R directories and the root
+  entry point, so another file may need formatting.
+- **CI reports a frozen-data change:** inspect the diff and separate a
+  legitimate data update from this exercise.
 - **The commit passes but the analysis fails:** the hook is intentionally
   narrower than `scripts/verify.R`. Run and interpret the computational checks.
 
 ## Check your understanding
 
 Explain what happens to your files after a rejected commit, why a cloned
-hook is not automatically enabled, and why checking the index matters.
+hook is not automatically enabled, and what its formatting check establishes.
 For your own project, choose one fast check for a hook, one longer check
 for CI and one question that must remain in analytical review.

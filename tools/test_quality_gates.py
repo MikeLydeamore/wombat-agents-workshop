@@ -29,9 +29,8 @@ def main():
             assert contains is None or contains in output, (args, output)
             return output
 
-        def restore(path):
-            # Discard only the changes created by this test in its own temp repo.
-            run("git", "restore", "--source=HEAD", "--staged", "--worktree", path)
+        run("git", "config", "user.name", "Workshop check")
+        run("git", "config", "user.email", "check@example.invalid")
 
         # An export must also remove files deleted from the workshop source.
         source_files = subprocess.check_output(
@@ -49,49 +48,55 @@ def main():
 
         run("git", "config", "--local", "core.hooksPath", ".githooks")
         run("sh", ".githooks/pre-commit")
+        baseline = run("git", "rev-parse", "HEAD").strip()
         test = repo / "tests/testthat/test-train.R"
         test.write_text(
             test.read_text()
             + '\ntest_that("perfect",{expect_equal(mape(10,10),0)})\n'
         )
         run("git", "add", "tests/testthat/test-train.R")
-        run("sh", ".githooks/pre-commit", success=False)
-        run("air", "format", "--no-configuration", "tests/testthat/test-train.R")
-        run("sh", ".githooks/pre-commit", success=False)
+        run("git", "commit", "-m", "Add unformatted test", success=False)
+        assert run("git", "rev-parse", "HEAD").strip() == baseline
+        run("air", "format", "tests/testthat/test-train.R")
+        run("sh", ".githooks/pre-commit")  # The simple hook checks working files.
         run("git", "add", "tests/testthat/test-train.R")
-        run("sh", ".githooks/pre-commit")
-        restore("tests/testthat/test-train.R")
-        print("PASS: clean snapshot, formatting failure, index/working-copy separation")
+        run("git", "commit", "-m", "Add formatted test")
+        assert not run("git", "status", "--short")
+        print("PASS: rejected commit, format, stage and successful commit")
+        # Reset only this disposable repository's test-created commits.
+        run("git", "reset", "--hard", baseline)
 
         entry = repo / "run_pipeline.R"
         entry.write_text(entry.read_text() + "\ninvisible( 1 )\n")
-        run("git", "add", "run_pipeline.R")
         run("sh", ".githooks/pre-commit", success=False)
-        restore("run_pipeline.R")
-        print("PASS: root R entry point is included in staged formatting checks")
+        run("git", "restore", "run_pipeline.R")
+        print("PASS: formatting hook includes the root R entry point")
 
+        # Broader safeguards remain in CI's diff checker, outside the hook.
         raw = repo / "data/raw/sensor_locations.csv"
         raw.write_text(raw.read_text().replace(",", ",changed,", 1))
         run("git", "add", "data/raw/sensor_locations.csv")
-        run("sh", ".githooks/pre-commit", success=False, contains="Frozen raw-data")
-        restore("data/raw/sensor_locations.csv")
-        print("PASS: frozen-input gate")
+        run("git", "commit", "-m", "Exercise CI raw-data check")
+        run("sh", "scripts/check-diff.sh", baseline,
+            success=False, contains="Frozen raw-data")
+        run("git", "reset", "--hard", baseline)
+        print("PASS: CI frozen-input check")
 
         large = repo / "oversized.bin"
         large.write_bytes(b"x" * (6 * 1024**2))
         run("git", "add", "oversized.bin")
-        run("sh", ".githooks/pre-commit", success=False, contains="exceeds 5 MiB")
-        run("git", "restore", "--staged", "oversized.bin")
-        large.unlink()
-        print("PASS: large-file gate")
+        run("git", "commit", "-m", "Exercise CI size check")
+        run("sh", "scripts/check-diff.sh", baseline,
+            success=False, contains="exceeds 5 MiB")
+        run("git", "reset", "--hard", baseline)
+        print("PASS: CI large-file check")
 
         pipe = repo / "R/native-pipe.R"
         pipe.write_text("1:3 %>% sum()\n")
-        run("git", "add", "R/native-pipe.R")
-        run("sh", ".githooks/pre-commit", success=False, contains="native pipe")
-        run("git", "restore", "--staged", "R/native-pipe.R")
+        run("Rscript", "--vanilla", "scripts/check-source.R",
+            success=False, contains="native pipe")
         pipe.unlink()
-        print("PASS: source-policy gate")
+        print("PASS: separate source-policy check")
 
         # Also check the CI command on an unchanged baseline.
         run("sh", "scripts/check-diff.sh", "HEAD")

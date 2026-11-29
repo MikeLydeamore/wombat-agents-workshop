@@ -39,7 +39,7 @@ reference; their legacy checkpoints are maintained through `activities.json`.
 The slides do not link to the notes or use QR handoffs.
 
 After committing source changes, run `python3 tools/test_quality_gates.py`
-to smoke-test the staged-snapshot hook and review fixture in a disposable
+to smoke-test the formatting hook and review fixture in a disposable
 participant repository. This instructor check requires Python, Git, R and
 Air, but does not install R packages or alter the development repository.
 
@@ -74,13 +74,13 @@ uncommitted source/configuration changes.
 Commit the workshop source changes first, then choose a **new** destination:
 
 ```sh
-bash tools/prepare_workshop.sh ../wombat-participant workshop-start-v2
+bash tools/prepare_workshop.sh ../wombat-participant workshop-start-v3
 git -C ../wombat-participant log --oneline -3
 ```
 
 The script clones the historical bundle, replaces its tracked files with
 the example snapshot from the outer commit, commits the baseline on `main`
-and tags it `workshop-start-v2`. Removing the previous tracked snapshot
+and tags it `workshop-start-v3`. Removing the previous tracked snapshot
 ensures deleted helpers do not remain in the export. It never rewrites
 the nested development repository and does not publish anything.
 
@@ -89,7 +89,7 @@ third argument and a new tag as the second. This preserves published
 history and allows a normal fast-forward update to `main`:
 
 ```sh
-bash tools/prepare_workshop.sh ../wombat-release workshop-start-v2 \
+bash tools/prepare_workshop.sh ../wombat-release workshop-start-v3 \
   https://github.com/MikeLydeamore/wombat-agents-workshop-exercises.git
 ```
 
@@ -117,9 +117,9 @@ required checks and reviewer approval on the host, and test the setup on
 the teaching machines. Action versions use release-major tags; pin them
 to reviewed full commit SHAs for a hardened deployment.
 
-Participants use the versioned `workshop-start-v2` baseline. The original
-`workshop-start` tag remains available for earlier materials. Website
-deployment does **not** update the exercise repository. Test each new
+Participants use the versioned `workshop-start-v3` baseline. The earlier
+`workshop-start` and `workshop-start-v2` tags remain available for their
+materials. Website deployment does **not** update the exercise repository. Test each new
 prepared release before publishing it; never move an existing release tag.
 
 ## Reproduce the website build
@@ -146,9 +146,9 @@ self-contained deck embeds its assets and can also be presented offline.
 
 ### Instructor preparation
 
-- Follow `site/setup/index.qmd` in a fresh public clone at `workshop-start-v2`.
+- Follow `site/setup/index.qmd` in a fresh public clone at `workshop-start-v3`.
 - Rehearse the slide sequence: baseline, selective Git review, hook failure
-  and restaging, then two bounded test changes in separate worktrees.
+  and correction, then two bounded test changes in separate worktrees.
 - Build the container before teaching and record its source commit and
   metrics. Docker remains optional for participants.
 - Compare a clean-clone rebuild with the accepted source run. Record
