@@ -16,7 +16,7 @@ prompts, expected exercise outcomes and demo caveats. Exercise slides
 stay on screen while participants work. Timings refer to the complete
 segment, including explanation, not additional exercise time.
 
-The deck contains 59 slides including the title, with a linked agenda and
+The deck contains 63 slides including the title, with a linked agenda and
 eight numbered, blue section dividers. Content slides show the current
 section and an eight-part progress indicator. The break and closing slides
 are visually distinct but are not additional numbered sections.
@@ -59,7 +59,10 @@ are explicitly illustrative; Exercise 4's linked instructions supply the
 actual names to use.
 
 The baseline walkthrough first runs `source("run_pipeline.R")` in R and
-opens the generated report. `Rscript scripts/verify.R` is a separate
+opens the generated report. It maps the entry point to the source files,
+traces a real sensor-day through aggregation, locates the model split,
+and inspects the CSV, metrics and HTML before finding `mape()` and its
+existing accuracy test. `Rscript scripts/verify.R` is a separate
 verification step. Participants do not need Make; the optional aliases
 remain in the analytical repository. Required new report renders belong
 in `run_pipeline.R` so verification and clean reruns regenerate them too.

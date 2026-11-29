@@ -4,6 +4,28 @@ This records successive checks, newest first. Historical results describe
 the source and environment named in their section, not a guarantee about
 later versions.
 
+## Guided repository walkthrough
+
+The baseline section now maps the existing entry point to its source
+files, traces a real sensor-day through aggregation and feature creation,
+explains model inputs and the holdout split, opens all three outputs,
+and locates `mape()` beside the existing accuracy guard before introducing
+the requested unit test. Participant notes provide matching read-only R
+commands and expected results.
+
+- Executed the example against the frozen snapshot: sensor 1 on
+  2024-08-23 has 24 distinct hourly observations summing to 22,449.
+  The generated daily CSV agrees. Feature construction produces Friday,
+  August and `train` for the same row.
+- Both Quarto projects rendered; six activity handoffs and assembled
+  internal links passed. All 63 slides fit 1280×720, 1440×900 and
+  1024×768. Representative walkthrough slides were inspected visually;
+  the 63-page PDF was regenerated.
+- No analytical source or published exercise tag changed. The baseline
+  segment retains its 20-minute allocation, with an explicit 8/6/6-minute
+  guide for orientation, explanation/checks and participant criteria.
+  This is not a classroom timing validation.
+
 ## Extension naming correction
 
 The current deck uses the existing daily-report scenario and contains

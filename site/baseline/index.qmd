@@ -14,6 +14,13 @@ and turn a small request into evidence you can inspect.
 then specify the test requested below. **Do not edit code or launch an
 implementing agent yet.** Exercise 2 supplies the proposed response.
 
+**Live route:** follow the guided file map and sensor-day example, run
+the existing pipeline, inspect its three outputs, then locate `mape()`
+and the existing accuracy test before writing acceptance criteria.
+Allow roughly eight minutes for the repository/run/output walkthrough,
+six for verification and the metric-test explanation, and six to record
+your criteria. The longer background explanations remain reference.
+
 ## Why start with a baseline?
 
 Imagine asking an agent to add a test. Afterwards, an accuracy check fails.
@@ -91,6 +98,84 @@ Read the output rather than treating a zero exit code as the only result:
 
 ### Run the existing analysis in R
 
+#### Follow one sensor-day before running everything
+
+Open `run_pipeline.R` in your editor. Its main calls are `ingest_main()`,
+`train_main()` and `rmarkdown::render()`. Use them as a route through the
+project, not a requirement to understand every helper immediately:
+
+1. `R/ingest.R` reads the hourly snapshot, checks it, aggregates counts
+   by sensor/date and joins sensor descriptions.
+2. `R/features.R` adds weekday/month features and the train/holdout label.
+3. `R/train.R` fits the existing model, predicts holdout counts and writes
+   evaluation metrics.
+4. `reports/weekly_report.Rmd` renders a descriptive view of recent daily
+   counts. Its plot is not the model's forecast.
+
+An **hourly observation** belongs to a sensor, date and hour. A
+**sensor-day** is one sensor on one date after aggregation. Trace an
+actual example from the supplied snapshot using these read-only R calls,
+from the repository root:
+
+```r
+source("R/ingest.R")
+hourly <- read_hourly()
+one_day <- hourly[
+  hourly$location_id == 1 &
+    hourly$sensing_date == as.Date("2024-08-23"),
+]
+nrow(one_day)                    # 24 hourly observations
+sum(one_day$pedestriancount)      # 22449
+aggregate_daily(one_day)
+```
+
+The result is one row: sensor `1`, date `2024-08-23`, pedestrian count
+`22449`. The hourly breakdown is no longer present in that row. In
+`aggregate_daily()`, identify the grouping columns and the `sum()` that
+produces this total.
+
+These are checked values from the frozen snapshot, not illustrative
+numbers. This sensor-day has 24 distinct recorded hours. The aggregation
+sums the available rows; it does **not** prove that every other sensor-day
+has complete hourly coverage. Do not interpret a completed sum as a
+data-quality certificate, or turn this orientation into an unrequested
+data-cleaning task.
+
+#### Find the model inputs and split
+
+In `R/features.R`, find `prepare_features()`. For this same daily row:
+
+```r
+source("R/features.R")
+example_features <- prepare_features(aggregate_daily(one_day))
+example_features[, c("location_id", "sensing_date", "dow", "month", "split")]
+```
+
+Expect sensor `1`, date `2024-08-23`, weekday `Friday`, month `August` and
+split `train`. The existing cutoff is **31 May 2026**: observations up to
+and including that date train the model; later observations form the
+holdout. `train_main()` supplies that cutoff as `TRAIN_PERIOD`.
+
+Now find `fit_baseline()` in `R/train.R`. It filters to training rows and
+fits one linear model with day-of-week, month and sensor effects:
+
+```r
+lm(pedestriancount ~ dow + month + location_id, data = _)
+```
+
+This line is an excerpt inside the existing pipeline, **not a standalone
+console command**: `_` receives the preceding piped data. You do not need
+to derive the model during this workshop. Locate which observations it
+uses and which features it fits.
+
+`evaluate_sensor()` then predicts on the selected sensor's holdout rows.
+It excludes daily counts at or below `1000` before reporting MAPE. That
+is a production evaluation convention to inspect, not a finding that
+every excluded day is a confirmed outage. It is also separate from the
+metric function's rule about zero actual counts.
+
+#### Run the complete existing analysis
+
 Before editing anything, see what the project already produces. Open R or
 your IDE with the analytical repository as its working directory. In R:
 
@@ -110,6 +195,39 @@ writes `data/processed/daily_counts.csv` and
 `data/processed/metrics.json`. The JSON contains evaluation metrics, not
 future hourly forecasts. This daily pipeline does not yet answer the
 extension scenario described later in the notes.
+
+#### Inspect all three outputs
+
+Do not stop at “Analysis complete”. Open each file and connect it to the
+code you just inspected:
+
+| Output | What to inspect |
+|---|---|
+| `data/processed/daily_counts.csv` | One row per sensor/date; locate sensor `1`, `2024-08-23`, count `22449` |
+| `data/processed/metrics.json` | MAPE values and train/holdout row counts; not future predictions |
+| `reports/weekly_report.html` | The selected sensor's recent observed counts, plotted smoother and written claims |
+
+From R, inspect the CSV example without editing the generated file:
+
+```r
+daily <- readr::read_csv(
+  "data/processed/daily_counts.csv", show_col_types = FALSE
+)
+daily[daily$location_id == 1 &
+        daily$sensing_date == as.Date("2024-08-23"), ]
+cat(readLines("data/processed/metrics.json"), sep = "\n")
+```
+
+The unchanged baseline records Bourke Mall North MAPE `15.6283`,
+`n_train` `4974` and `n_holdout` `627`. The latter two count rows in the
+full feature table's split, **not** the number of observations retained
+in the single-sensor MAPE calculation after exclusions.
+
+Open the HTML file using your file browser or IDE. It describes recent
+daily observations; it does not display the fitted model's future
+forecasts. A rendered descriptive plot and a model-evaluation statistic
+are different outputs. Check what each actually says before treating
+them as support for a conclusion.
 
 In a terminal, the equivalent command is:
 
@@ -183,6 +301,26 @@ testing its implementation and reviewing its appropriateness serve
 different purposes.
 
 ## Worked example: turn a request into acceptance criteria
+
+### Locate the function and the test it does not yet have
+
+Open `R/train.R` beside `tests/testthat/test-train.R`.
+`evaluate_sensor()` calls `mape()` when calculating its error summary.
+In the metric function, locate these two choices:
+
+- `valid <- actual > 0` keeps positive actual counts.
+- The final `* 100` expresses the result in percentage units.
+
+The existing test file fits and evaluates the model, then requires
+`mape_bourke` to be below the unchanged threshold `17`. This is an
+**accuracy guard**: it can catch a model regression, but it does not
+directly exercise the metric with a deliberately chosen zero and positive
+actual. The proposed unit test adds that small, controlled check; it
+does not replace the guard.
+
+At this point, you should be able to point to the input snapshot, the
+aggregation, the split, the model, the error function, the report and
+the existing test. You are now ready to specify a bounded change.
 
 Why begin with a metric test rather than the full analysis or an extension?
 The existing daily forecast already has an error metric. Checking one

@@ -254,28 +254,89 @@ Before asking what changed, know what already worked.
 Begin the 20-minute baseline segment. Ask participants to open the prepared
 analytical repository, not the website repository. Explain that a baseline
 means an identifiable source version plus observed behaviour, inputs and
-environment—not merely a green badge. The next exercise combines a little
-repository exploration with a small request we can review concretely.
+environment—not merely a green badge. Spend about eight minutes on the
+guided repository/run/output walkthrough, six on verification and the
+specific metric-test request, and six on participants recording criteria.
+These explanations replace an abstract baseline introduction; they do not
+add a second exercise or extend the segment.
 :::
 
-## Find the moving parts
+## Open the project—not just the prompt
 
-```text
-data/raw/       frozen input observations
-R/              ingestion, features, model
-tests/          executable expectations
-reports/        stakeholder-facing claims
-renv.lock       recorded R packages
-run_pipeline.R analysis entry point
-AGENTS.md       project instructions
-```
+Start at **`run_pipeline.R`**. Follow the analysis into:
+
+| Location | What to look for |
+|---|---|
+| `data/raw/` and `R/ingest.R` | Input observations → daily counts |
+| `R/features.R` | Model inputs and train/holdout labels |
+| `R/train.R` | Model fitting, predictions and error metrics |
+| `reports/` and `tests/testthat/` | What we communicate—and what we check |
 
 ::: {.notes}
-Walk through the project in the editor. Ask where the split is decided
-and which stage still has hourly information. Show the R entry point
-before verification: participants should see the existing output, not
-only a set of checks. Mention that ignored generated data and libraries can exist even
-when Git reports a clean working tree. We will test that boundary later.
+Have participants open the prepared project in their editor. First open
+run_pipeline.R: point to ingest_main(), train_main() and render(), not
+every line of environment setup. Then locate the four parts in the table.
+The report lives in reports/weekly_report.Rmd; the test we will inspect is
+tests/testthat/test-train.R. AGENTS.md supplies project constraints and
+renv.lock records package versions; the notes retain the full file map.
+Do not read every helper aloud. The purpose is to give participants
+landmarks they will recognise when reviewing a diff.
+:::
+
+## Follow one sensor-day
+
+**Sensor 1 · 23 August 2024** in the supplied snapshot:
+
+```text
+24 hourly observations
+         ↓ aggregate_daily() in R/ingest.R
+One daily row: 22,449 pedestrian counts
+```
+
+The daily row keeps the sensor and date—but no longer contains the hours.
+
+::: {.takeaway}
+The unit changes: an hourly observation → a sensor-day.
+:::
+
+::: {.notes}
+This is a checked example from the actual snapshot, not invented output.
+Use the notes' read-only R commands to select location_id 1 and
+2024-08-23. There are 24 observations with distinct hourday values and
+their counts sum to 22449. Show the same sensor/date in daily_counts.csv
+after running the pipeline. aggregate_daily groups by sensor and date
+and sums pedestriancount; ingestion also joins the sensor lookup.
+The count is passages, not unique people. This example has all 24 hours;
+the existing aggregation sums available rows and does not itself prove
+complete hourly coverage for every sensor-day. Do not introduce a repair
+task here. Ask: which file would you inspect if a daily total looked wrong?
+:::
+
+## Where does the model get its inputs?
+
+**`R/features.R`** adds weekday, month and a train/holdout label.
+
+**`R/train.R`** fits a linear model using:
+
+```text
+Daily count ~ weekday + month + sensor
+```
+
+- **Fit:** observations dated up to and including **31 May 2026**.
+- **Holdout:** later observations, used to assess predictions.
+
+::: {.notes}
+Open prepare_features() and its split assignment, then fit_baseline().
+This formula is a plain-language description of the existing R formula:
+pedestriancount ~ dow + month + location_id. It is one model with
+weekday, month and sensor effects, not a separate fit for every sensor.
+Explain holdout as observations withheld from fitting, so assessment is
+not just agreement with the training data. train_main passes TRAIN_PERIOD,
+currently 2026-05-31, to prepare_features. The traced example is in training.
+evaluate_sensor makes predictions on holdout rows and excludes daily
+counts at or below 1000 before calculating its reported MAPE. That
+production exclusion is separate from mape() ignoring zero actuals.
+The goal is to locate these choices, not teach linear regression theory.
 :::
 
 ## Run the existing daily analysis
@@ -286,25 +347,52 @@ From R, with the project root as your working directory:
 source("run_pipeline.R")
 ```
 
-1. Hourly snapshot → daily counts.
-2. Fit and evaluate the existing daily model.
-3. Render `reports/weekly_report.html`—open it in a browser.
+Read the three progress messages:
+
+1. Build daily counts.
+2. Fit and evaluate the model.
+3. Render the weekly report.
 
 ::: {.takeaway}
 No agent or Make needed.
 :::
 
 ::: {.notes}
-Show the file and its three stages, then run it once. Rscript
+Now run the entry point once, having seen what its calls do. Rscript
 run_pipeline.R is the terminal equivalent and starts a fresh R process.
 The entry point writes daily_counts.csv, metrics.json and the HTML
 report from the frozen snapshot. The JSON stores evaluation metrics,
 not future forecasts. Running an analysis is distinct from testing a
-change; the next slide adds those checks. This walkthrough stays within
+change; first inspect the generated outputs, then add those checks. This walkthrough stays within
 the existing 20-minute baseline segment.
 :::
 
-## Check our starting point
+## Open the outputs—not just the success message
+
+| Open this file | What should you recognise? |
+|---|---|
+| `data/processed/daily_counts.csv` | One row per sensor/date; find the traced total |
+| `data/processed/metrics.json` | Holdout error metrics and train/holdout row counts |
+| `reports/weekly_report.html` | The selected sensor's recent daily counts and explanatory text |
+
+::: {.takeaway}
+The JSON contains evaluation metrics—not future forecasts.
+:::
+
+::: {.notes}
+Open all three outputs, rather than leaving participants with a terminal
+message. In the CSV find sensor 1, 2024-08-23, count 22449. In the JSON
+point to mape_bourke_mall_north: 15.6283, n_train: 4974, n_holdout: 627.
+Those row counts describe the full feature table's split, not the
+post-exclusion denominator for the single-sensor MAPE. Open the HTML in
+a browser. It shows the selected sensor's recent daily observations and
+a smoother, not a plotted model forecast; recall the retained misleading
+rolling-average label from the opening. A rendered report and model
+metrics are distinct outputs, not proof of each other's validity.
+Generated outputs are ignored by Git; they may exist even with clean status.
+:::
+
+## Record and check what we just ran
 
 ```sh
 git status --short
@@ -324,6 +412,32 @@ scripts/verify.R checks formatting and source conventions, reruns
 run_pipeline.R, and runs the tests. A failed command or required skipped check needs
 investigation; package startup messages alone are not failures. Do not
 carry an unexplained failure into every later exercise.
+:::
+
+## Locate the function—and its existing test
+
+In **`R/train.R`**, `evaluate_sensor()` calls:
+
+```r
+mape <- function(actual, predicted) {
+  valid <- actual > 0
+  mean(abs((actual[valid] - predicted[valid]) / actual[valid])) * 100
+}
+```
+
+Open **`tests/testthat/test-train.R`** beside it.
+
+The existing test guards **model accuracy**. Our new test will check
+**this small function's behaviour**.
+
+::: {.notes}
+Have participants find both files before showing the practice prompt.
+Point at the existing expect_lt accuracy assertion and its unchanged
+17 percent threshold. It fits/evaluates the model; it is not a direct,
+controlled-input test of mape. Point back to valid <- actual > 0 and
+the final * 100 in the function. These are the two behaviours the request
+names. No edits yet. The existing guard and the proposed unit test serve
+different purposes; one does not replace the other.
 :::
 
 ## Our practice task: test `mape()`
