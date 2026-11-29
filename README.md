@@ -71,10 +71,9 @@ uncommitted source/configuration changes.
 
 ## Prepare the participant repository
 
-The updated two-hunk review fixture is prepared locally for v4. After
-committing these changes, publish a new `workshop-start-v4` participant
-release before distributing the updated clone instructions. The published
-v3 baseline remains unchanged.
+The current participant release is [`workshop-start-v4`](https://github.com/MikeLydeamore/wombat-agents-workshop-exercises/releases/tag/workshop-start-v4),
+including the two-hunk review fixture. Its baseline commit is
+`ed8ce95d262c924a4f04176d684772e3d4cd7fee`. The published v3 baseline remains unchanged.
 
 Commit the workshop source changes first, then choose a **new** destination:
 

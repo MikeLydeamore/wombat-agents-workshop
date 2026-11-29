@@ -19,8 +19,8 @@ projects/
   fallbacks/                 this folder
 ```
 
-This works with the published `workshop-start-v3` baseline and the prepared
-`workshop-start-v4` source. The patches are
+This works with the published `workshop-start-v3` and
+`workshop-start-v4` baselines. The patches are
 also compatible with the two MAPE tests added in the earlier exercises;
 there is no need to merge or remove those tests.
 

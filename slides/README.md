@@ -155,5 +155,5 @@ rejected working edits from the index, verify and commit. Worktree and merge
 options are explained before their exercises; discussion prompts use
 concrete changes and expected outputs.
 
-The v4 clone instructions require a new prepared participant release after
-these changes are committed. The existing published v3 tag is unchanged.
+The v4 clone instructions use the published `workshop-start-v4` participant
+release. The existing published v3 tag is unchanged.
