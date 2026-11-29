@@ -25,6 +25,7 @@ def main():
     require((notes / "index.html").is_file(), "Render the notes first.")
     require((slides / "index.html").is_file(), "Render the slides first.")
     require((slides / "workshop.pdf").is_file(), "Generate the slide PDF first.")
+    require((slides / "worktree-fallbacks.zip").is_file(), "Build the fallback patch ZIP first.")
     shutil.copytree(notes, output)
     (output / "slides").mkdir()
     html = (slides / "index.html").read_text()
@@ -32,6 +33,7 @@ def main():
     html = html.replace("Open local notes build", "Open notes on this site")
     (output / "slides/index.html").write_text(html)
     shutil.copy2(slides / "workshop.pdf", output / "slides/workshop.pdf")
+    shutil.copy2(slides / "worktree-fallbacks.zip", output / "slides/worktree-fallbacks.zip")
     (output / ".nojekyll").touch()
 
     documents = {p: Document(p) for p in output.rglob("*.html")}

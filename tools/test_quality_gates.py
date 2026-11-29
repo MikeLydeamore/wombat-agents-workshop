@@ -20,9 +20,9 @@ def main():
             check=True,
         )
 
-        def run(*args, success=True, contains=None):
+        def run(*args, success=True, contains=None, input=None):
             result = subprocess.run(
-                args, cwd=repo, text=True, capture_output=True
+                args, cwd=repo, text=True, capture_output=True, input=input
             )
             output = result.stdout + result.stderr
             assert (result.returncode == 0) == success, (args, output)
@@ -109,6 +109,20 @@ def main():
             success=False, contains="clean working tree",
         )
         print("PASS: review fixture scope and dirty-tree protection")
+        run("air", "format", "tests/testthat/test-train.R")
+        assert run("git", "diff", "--", "tests/testthat/test-train.R").count("@@ -") == 2
+        run("git", "add", "-p", "tests/testthat/test-train.R", input="n\ny\n")
+        selected = run("git", "diff", "--cached")
+        assert "expect_equal(mape(c(0, 100), c(999, 90)), 10)" in selected
+        staged_file = run("git", "show", ":tests/testthat/test-train.R")
+        assert "MAPE_THRESHOLD_BOURKE <- 17\n" in staged_file
+        assert "MAPE_THRESHOLD_BOURKE <- 25\n" not in staged_file
+        run("git", "restore", "R/train.R", "README.md", "tests/testthat/test-train.R")
+        assert not run("git", "diff")
+        assert "MAPE_THRESHOLD_BOURKE <- 17" in (repo / "tests/testthat/test-train.R").read_text()
+        assert "~ dow + month + location_id" in (repo / "R/train.R").read_text()
+        assert run("git", "diff", "--cached") == selected
+        print("PASS: select the wanted hunk, remove rejected edits, retain the staged test")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,17 @@
+diff --git a/tests/testthat/test-ingest.R b/tests/testthat/test-ingest.R
+index 6ba1770..705a9bd 100644
+--- a/tests/testthat/test-ingest.R
++++ b/tests/testthat/test-ingest.R
+@@ -21,6 +21,12 @@ test_that("validate_hourly accepts well-formed data", {
+   expect_silent(validate_hourly(make_fixture_hourly()))
+ })
+ 
++test_that("validate_hourly rejects missing counts", {
++  bad <- make_fixture_hourly()
++  bad$pedestriancount[1] <- NA_integer_
++  expect_error(validate_hourly(bad))
++})
++
+ test_that("validate_hourly rejects negative counts", {
+   bad <- make_fixture_hourly()
+   bad$pedestriancount[1] <- -5

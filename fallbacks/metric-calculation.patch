@@ -1,0 +1,15 @@
+diff --git a/tests/testthat/test-train.R b/tests/testthat/test-train.R
+index a9cf065..898a77a 100644
+--- a/tests/testthat/test-train.R
++++ b/tests/testthat/test-train.R
+@@ -2,6 +2,10 @@
+ # Guards against silent regressions in feature engineering.
+ MAPE_THRESHOLD_BOURKE <- 17
+ 
++test_that("MAPE averages individual percentage errors", {
++  expect_equal(mape(c(100, 200), c(90, 160)), 15)
++})
++
+ test_that("baseline model meets holdout accuracy on Bourke St Mall", {
+   skip_if_not(
+     file.exists("../../data/processed/daily_counts.csv"),

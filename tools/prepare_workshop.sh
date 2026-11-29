@@ -3,7 +3,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="${1:?Usage: bash tools/prepare_workshop.sh NEW_DESTINATION [TAG] [BASE_REPOSITORY]}"
-RELEASE_TAG="${2:-workshop-start-v3}"
+RELEASE_TAG="${2:-workshop-start-v4}"
 BASE_REPOSITORY="${3:-$ROOT/tools/legacy-history.bundle}"
 git check-ref-format "refs/tags/$RELEASE_TAG"
 if [ -e "$DEST" ]; then
