@@ -12,6 +12,44 @@ The client now asks:
 > We need a reliable daily foot-traffic report. Can another analyst
 > reproduce the numbers and explain their limits?
 
+## What the existing analysis produces {.unnumbered}
+
+The [opening slides](https://www.michaellydeamore.com/wombat-agents-workshop/slides/#what-the-existing-report-shows)
+show the actual figure from the rendered weekly report: observed daily
+counts at Bourke Street Mall (North), with a fitted smoother. It is a
+concrete output to inspect, not a mock-up or a future forecast.
+
+The large gap is real **missingness in the supplied snapshot**: sensor
+`1` has no records from 11 November 2025 through 29 June 2026, inclusive
+(231 days), while the other sensors have records during that interval.
+This does not establish the cause or mean pedestrian counts were zero.
+The report selects the latest 84 available sensor-date rows, spanning
+315 calendar days, labels them “last 12 weeks” and draws a smoother
+across the gap. Those presentation choices need scrutiny; successful
+rendering does not make them a defensible description.
+
+The pipeline also writes a daily-count table. One checked row is:
+
+| Sensor | Date | Pedestrian count |
+|---|---|---:|
+| 1 | 2024-08-23 | 22,449 |
+
+Its model-evaluation file reports the following mean absolute percentage
+errors (MAPE), rounded to one decimal:
+
+| Sensor | Holdout MAPE |
+|---|---:|
+| Bourke Mall North | 15.6% |
+| Southbank | 40.0% |
+| Lygon | 37.2% |
+
+These are results from the supplied frozen baseline. The evaluation
+excludes daily counts at or below `1000`; the displayed daily-count row
+is a separate example, not a holdout prediction. Successful execution
+has produced a chart and numbers, but has not established that the
+data, exclusions or interpretation are adequate. That is the motivation
+for the workflow we will practise.
+
 We have hourly pedestrian observations by sensor and date. These describe
 counts at a location, not unique customers, purchases or revenue. To make
 a useful summary, we need to agree the hours and locations, understand

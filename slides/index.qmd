@@ -78,6 +78,68 @@ more elaborate forecasting method. This is the question we return to in
 the capstone, not an unrelated story to motivate the first five minutes.
 :::
 
+## What the existing report shows
+
+**Bourke Street Mall (North)** · observed daily foot traffic
+
+![](assets/outputs/weekly-report.png){width=900px fig-alt="Observed daily pedestrian counts at Bourke Street Mall (North), with a 231-day gap in records and a smoother drawn across that gap."}
+
+::: {.chapter-ref}
+No sensor-1 records: 11 November 2025–29 June 2026 (231 days).
+:::
+
+::: {.notes}
+Show a real output before explaining the repository or its safeguards.
+This is the actual figure captured from a freshly rendered baseline
+report, not a mock-up or an agent-generated illustration. The bars show
+observed daily counts for the selected sensor; the line is geom_smooth,
+not a model forecast. Ask what participants notice about the variation
+and low counts, without diagnosing every low day as an outage.
+The snapshot contains no sensor-1 rows from 2025-11-11 through 2026-06-29,
+although the other sensors have records during that interval. The cause
+is not established here; missing records are not observed zeros.
+The report uses the latest 84 available sensor-date rows, which span
+315 calendar days from 2025-10-11 through 2026-08-21. It labels those
+rows “last 12 weeks” and draws a smoother across the missing period.
+Point out that mismatch explicitly rather than presenting the figure
+as a complete recent series. We return to its
+rolling-average wording later. Here the purpose is to establish the
+concrete analytical product we want to be able to inspect and reproduce.
+Refresh this screenshot after a deliberate baseline change using
+tools/capture_report_output.cjs; keep the dataset/source version recorded.
+:::
+
+## The numbers produced alongside it
+
+**`daily_counts.csv`** · one selected sensor-day:
+
+| Sensor | Date | Pedestrian count |
+|---|---|---:|
+| 1 | 2024-08-23 | 22,449 |
+
+**`metrics.json`** · mean absolute percentage error:
+
+| Sensor | Holdout MAPE (rounded) |
+|---|---:|
+| Bourke Mall North | 15.6% |
+| Southbank | 40.0% |
+| Lygon | 37.2% |
+
+::: {.notes}
+These values come from actual pipeline outputs, not hypothetical results.
+The daily row is a selected example, not necessarily a date in the plotted
+recent window or in the holdout; we trace it in the repository walkthrough.
+The unrounded JSON values are 15.6283, 39.9879 and 37.1865. Briefly introduce
+MAPE as mean absolute percentage error, with smaller values meaning
+smaller errors under this metric; calculate a simple example later.
+The existing evaluation excludes daily counts at or below 1000.
+These are conditional evaluation summaries, not proof that the forecasts
+are adequate for every use or sensor. In particular, a passing accuracy
+guard for one sensor does not establish adequate accuracy for all three.
+We have produced files and plausible-looking results; our next question
+is what observations, choices and checks sit behind them.
+:::
+
 ## What do we actually observe?
 
 - A sensor records **pedestrian counts by location, date and hour**.
@@ -89,35 +151,14 @@ These are not counts of unique customers, purchases or revenue.
 :::
 
 ::: {.notes}
-Introduce the City of Melbourne Pedestrian Counting System and the public
-CC BY 4.0 snapshot used here. One person may pass a sensor repeatedly, and
-passing a location does not establish that they entered a business.
-The project's known quirks include outages, clock changes and different
-sensor start dates. Do not claim every low value is a diagnosed outage.
-The first challenge is defining an interpretable quantity and its
-denominator, before asking an agent to calculate it. Live work uses only
-the supplied public data, not confidential internal data.
-:::
-
-## The analysis we are working with
-
-```text
-Hourly counts -> Daily totals -> Features
-Features     -> Daily model  -> Weekly report
-```
-
-The pipeline produces daily counts, model-evaluation metrics and a report.
-
-Our job is to make changes **reviewable**, results **rerunnable** and
-claims **supported by evidence**.
-
-::: {.notes}
-Explain the starting point without opening a wall of source files.
-The repository already ingests the snapshot, creates daily counts, fits
-a baseline model and renders a report. We start by running that existing
-analysis and inspecting its outputs. We are not presenting a proposed
-business-specific extension as an existing feature or a projected task.
-The detailed analytical examples remain in the participant notes.
+Now connect the displayed outputs to the City of Melbourne Pedestrian
+Counting System and the public CC BY 4.0 snapshot used here. One person
+may pass a sensor repeatedly, and passing a location does not establish
+that they entered a business. The project's known quirks include outages,
+clock changes and different sensor start dates. Do not claim every low
+value is a diagnosed outage. Understanding these observations is necessary
+to interpret the chart and metrics we just saw. Live work uses only the
+supplied public data, not confidential internal data.
 :::
 
 ## Why does analytical work become fragile?
@@ -235,8 +276,9 @@ worktrees separate editing locations; permissions bound tool requests;
 a clean rerun tests the handover. None decides the analytical question
 for us. The sequence is a loop: review or rerun findings may send us
 back to the request. The opening remains 15 minutes including the agenda:
-roughly four on the client/data, four on fragility and agents, four on
-evidence and the report example, and three on the workflow and transition.
+roughly five on the client, concrete outputs and observations, four on
+fragility and agents, four on evidence and the report example, and two on
+the workflow and transition.
 Keep the full three-hour timetable in the notes rather than on this slide.
 :::
 
@@ -352,10 +394,6 @@ Read the three progress messages:
 1. Build daily counts.
 2. Fit and evaluate the model.
 3. Render the weekly report.
-
-::: {.takeaway}
-No agent or Make needed.
-:::
 
 ::: {.notes}
 Now run the entry point once, having seen what its calls do. Rscript

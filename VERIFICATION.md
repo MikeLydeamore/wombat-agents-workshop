@@ -4,6 +4,34 @@ This records successive checks, newest first. Historical results describe
 the source and environment named in their section, not a guarantee about
 later versions.
 
+## Concrete outputs in the introduction
+
+The opening now shows the actual figure from a fresh baseline report,
+a generated daily-count row and all three sensor MAPE values before
+discussing workflow weaknesses. The diagram-only introduction was
+replaced; the later repository walkthrough explains how these outputs
+are produced. The unhelpful tooling reassurance was removed.
+
+The baseline pipeline was rerun successfully. The plot was captured
+directly from the rendered HTML using `tools/capture_report_output.cjs`,
+not recreated from an illustration. The numerical examples match the
+generated CSV/JSON; one-decimal MAPE values are explicitly labelled as
+rounded. Matching introductory notes distinguish observed counts, model
+evaluation and the report's fitted smoother.
+
+Inspection of the introductory plot also identified a 231-day absence
+of sensor-1 rows (2025-11-11 through 2026-06-29). Other sensors have
+observations on those dates. The report's latest 84 available sensor
+days span 315 calendar days, despite its “last 12 weeks” label, and its
+smoother bridges the missing period. The slide and notes explicitly
+label this limitation; no outage cause is asserted and no raw data or
+pipeline calculation was altered.
+
+Both Quarto builds, all six activity handoffs and assembled internal
+links passed. All 64 slides, including the image and gap label, fit the
+three established viewport sizes. The output slides were inspected
+visually and the 64-page PDF was regenerated.
+
 ## Guided repository walkthrough
 
 The baseline section now maps the existing entry point to its source
