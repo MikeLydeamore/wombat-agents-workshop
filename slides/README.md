@@ -32,10 +32,12 @@ fragments together; it is not a substitute for the interactive presentation.
 No venue, internal organisation, event date or private distribution URL
 has been assumed.
 
-The local render also includes `slides/_output/workshop.pdf`.
+Generate `slides/_output/workshop.pdf` with
+`node tools/render_slides_pdf.cjs` after installing the pinned Playwright
+dependency (`npm ci --prefix tools`) and its Chromium browser.
 Generated HTML/PDF files are ignored by Git; the Quarto source and bundled
-assets are the versioned originals. CI renders the HTML but does not
-generate the optional PDF.
+assets are the versioned originals. The Pages workflow builds and
+publishes both the HTML and the generated PDF.
 
 Use plain lists, short comparisons, tables and simple flow diagrams rather
 than rows of cards. The exercise instruction block and its QR code remain
@@ -78,13 +80,16 @@ editing an activity does not require maintaining duplicate handoff cards.
 The SVG QR assets are committed and embedded; ordinary rendering needs no
 QR package or external QR service.
 
-**Before delivery:** set the actual published/internal notes URL and
-regenerate the QR assets. The default is the intended GitHub Pages workshop
-URL, which returned 404 during this update. Nothing has been published.
-Do not assume that a locally valid anchor means a phone can reach it.
-Activity slides show a delivery-URL warning until `--notes-url` has been
-set for this delivery. Setting it removes the warning; it still does not
-publish the notes or verify authentication/network access.
+The public notes root is configured as
+`https://www.michaellydeamore.com/wombat-agents-workshop/`, with matching
+QR artwork. The public deck is at that root's `slides/` path. Pages
+publication assembles both builds and converts the local-build links into
+same-site notes links; it does not change the offline build layout.
+
+**Before delivery:** test a QR scan from a participant phone. For a
+different host, regenerate the QR assets and update the publication
+configuration. Setting `--notes-url` removes the delivery warning but
+does not itself publish files or verify network access.
 
 In a Python virtual environment:
 

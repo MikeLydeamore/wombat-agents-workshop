@@ -1,8 +1,27 @@
 # Redesign verification
 
-The executable example was checked from outer source commit `63e5cdf`.
-Subsequent edits add teaching notes and this verification record, not
-changes to the computational pipeline.
+This records successive checks, newest first. Historical results describe
+the source and environment named in their section, not a guarantee about
+later versions.
+
+## Public-site publishing setup
+
+The configured public root is
+`https://www.michaellydeamore.com/wombat-agents-workshop/`.
+GitHub Pages inherits the account website's custom domain; the main
+website and DNS settings were not changed. Public GitHub repositories
+were created for the workshop source and a separate prepared exercise
+project.
+
+The Pages workflow builds the notes and deck, generates the slide PDF
+with pinned Playwright/Chromium, checks activity handoffs, and assembles
+only rendered public files. Assembly converts development notes links
+to same-site links and checks internal files, assets and anchors.
+Exercise QR codes were regenerated for the public HTTPS address.
+
+Local publication checks passed: both Quarto builds, all six activity
+handoffs, a 59-page PDF, and all assembled internal links. Live deployment
+and exercise-repository checks are recorded separately after publication.
 
 ## R-first analysis entry points
 

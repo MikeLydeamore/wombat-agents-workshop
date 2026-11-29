@@ -7,3 +7,5 @@ site/.quarto/
 slides/_output/
 slides/.quarto/
 .venv-handoffs/
+_publish/
+tools/node_modules/

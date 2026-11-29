@@ -183,6 +183,12 @@ description with explicit limitations—not merely two completed agent chats.
 
 ## Before you arrive {.unnumbered}
 
+The [presentation slides](https://www.michaellydeamore.com/wombat-agents-workshop/slides/)
+and [slide PDF](https://www.michaellydeamore.com/wombat-agents-workshop/slides/workshop.pdf)
+are available alongside these notes. Download the runnable project from
+the [prepared exercise repository](https://github.com/MikeLydeamore/wombat-agents-workshop-exercises),
+following the setup instructions below—not by cloning the website source.
+
 Complete the [Setup](setup/index.qmd) page **before** the workshop. It
 explains what each tool contributes as well as how to install it. A setup
 script is available for mechanical checks, not as a substitute for

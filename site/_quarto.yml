@@ -1,6 +1,8 @@
 project:
   type: book
   output-dir: _site
+  resources:
+    - setup/setup.sh
 
 book:
   title: "Wombat Agents Workshop"
@@ -10,7 +12,10 @@ book:
       url: https://michaellydeamore.com
   date: today
   search: true
+  site-url: https://www.michaellydeamore.com/wombat-agents-workshop/
   repo-url: https://github.com/MikeLydeamore/wombat-agents-workshop
+  repo-branch: reproducibility-redesign
+  repo-subdir: site
   repo-actions: [source]
   navbar:
     background: primary
@@ -23,6 +28,10 @@ book:
         href: setup/index.qmd
       - text: "Capstone"
         href: capstone/index.qmd
+      - text: "Slides"
+        href: https://www.michaellydeamore.com/wombat-agents-workshop/slides/
+      - text: "Slide PDF"
+        href: https://www.michaellydeamore.com/wombat-agents-workshop/slides/workshop.pdf
     right:
       - icon: github
         href: https://github.com/MikeLydeamore

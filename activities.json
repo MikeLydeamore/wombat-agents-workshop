@@ -1,6 +1,6 @@
 {
-  "notes_base_url": "https://mikelydeamore.github.io/wombat-agents-workshop/",
-  "delivery_url_configured": false,
+  "notes_base_url": "https://www.michaellydeamore.com/wombat-agents-workshop/",
+  "delivery_url_configured": true,
   "activities": [
     {
       "id": "exercise-01",
