@@ -121,7 +121,7 @@ Tracked source files are available in both directories. Ignored generated
 data and R project libraries are not copied from the original checkout.
 Restoring in each directory establishes the intended library there; a
 shared renv package cache can reduce downloads without making the working
-directories the same. Later, run `make verify` in the checkout whose
+directories the same. Later, run `Rscript scripts/verify.R` in the checkout whose
 change you are assessing, not just in the original directory.
 
 Keep the two worktrees for the capstone. We are preparing the locations,

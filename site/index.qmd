@@ -226,7 +226,7 @@ there for later independent use.
   command. The default terminal examples assume a POSIX-style shell
    (Git Bash or WSL on Windows).
 - **Where to run commands:** unless stated otherwise, use the root of the
-  prepared analytical repository, where `Makefile` and `AGENTS.md` live.
+  prepared analytical repository, where `run_pipeline.R` and `AGENTS.md` live.
   `../task-thursday` and `../task-dropouts` are sibling checkouts, not
   subfolders of that repository. Before changing files, check `pwd` and
   `git branch --show-current` if you are unsure which terminal you are in.

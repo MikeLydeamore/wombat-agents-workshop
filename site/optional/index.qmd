@@ -29,7 +29,7 @@ that historical checkouts do not disturb your capstone or local hooks:
 git worktree add ../bisect-demo --detach renv-pinned
 cd ../bisect-demo
 Rscript -e 'renv::restore(prompt = FALSE)'
-make data
+Rscript -e "source('R/ingest.R'); ingest_main()"
 git log --all --oneline --grep="Simplify weekday effects"
 git log --all --oneline --grep="Expand README with quickstart"
 ```
@@ -40,7 +40,7 @@ workshop repair. Do **not** use the repaired `main` as the bad endpoint:
 
 ```sh
 git bisect start <original-readme-commit> renv-pinned
-git bisect run make test
+git bisect run Rscript -e "testthat::test_dir('tests/testthat', stop_on_failure = TRUE)"
 git show <first-bad-commit> -- R/train.R
 git bisect reset
 ```
@@ -51,6 +51,10 @@ then the good endpoint. `git bisect run` treats exit status 0 as good and
 ordinary non-zero failure as bad. **Expected result:** Git identifies the
 weekday-effects regression; the final reset leaves bisection mode and
 returns the checkout to its starting position.
+
+These historical commits predate `run_pipeline.R` and `scripts/test.R`,
+so this optional exercise calls the existing functions and test runner
+directly. The initial ingestion builds their required daily input once.
 
 Bisection identifies a transition in a test outcome, not the validity of
 the metric or threshold. Build/setup failures must be distinguished from

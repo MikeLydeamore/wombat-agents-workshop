@@ -39,14 +39,6 @@ else
   warn "R not found — install from CRAN or 'brew install --cask r'"
 fi
 
-# --- make -----------------------------------------------------------
-hdr "make"
-if command -v make >/dev/null; then
-  ok "$(make --version | head -1)"
-else
-  warn "make not found — Xcode CLT / apt / choco"
-fi
-
 # --- container runtime ----------------------------------------------
 hdr "Air formatter"
 if command -v air >/dev/null && [ "$(air --version)" = "air 0.12.0" ]; then

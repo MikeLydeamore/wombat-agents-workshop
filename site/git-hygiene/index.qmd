@@ -214,7 +214,7 @@ Work in pairs:
 - Has the agent changed the model, metric or acceptance threshold?
 - Which problems would formatting catch? Which require tests or judgement?
 
-Run `make test` and compare the failure with the baseline. A failure is
+Run `Rscript scripts/test.R` and compare the failure with the baseline. A failure is
 useful evidence, but passing tests would not make unrelated edits acceptable.
 
 The fixture should make the existing model-accuracy guard fail while the
@@ -250,7 +250,7 @@ We want the next commit to mean “add the agreed `mape()` test”, not
 
 Staging is a selection for the next commit, not a way to undo edits.
 Leaving the model edit unstaged would still leave it in the working files
-that `make verify` runs. We therefore remove the rejected fixture edits
+that `scripts/verify.R` checks. We therefore remove the rejected fixture edits
 before verifying the retained test.
 
 ### Action: clean up, format and select the test
@@ -269,14 +269,14 @@ These instructions undo **known fixture changes**, not arbitrary work in
 those files. If your diff contains anything else, stop and investigate.
 
 ```sh
-make format
+air format --no-configuration tests/testthat/test-train.R
 git add -p
 git status --short
 git diff --cached --stat
 git diff --cached
 ```
 
-`make format` rewrites supported R files into the project's standard
+This Air command rewrites the test file into the project's standard
 layout. It should not change the calculation. Inspect its changes too:
 an automated tool is not a reason to skip the diff.
 
@@ -348,7 +348,7 @@ groups a coherent change and its tests, rather than every edit made in an
 agent session.
 
 ```sh
-make verify
+Rscript scripts/verify.R
 git diff --cached --check
 git commit -m "Test zero-count handling and percentage units in MAPE"
 git show --stat HEAD
@@ -365,7 +365,7 @@ fixture edits. If it is not, inspect what remains.
 and README are unchanged from the baseline. Nothing has been uploaded.
 Keep this checkout on `practice-mape-test` for Exercise 3.
 
-`make verify` runs against your **working files**. In this exercise the
+`scripts/verify.R` runs against your **working files**. In this exercise the
 working tree and proposed commit should agree. Later, the hook checks the
 index for mechanical problems and CI checks the committed version; do not
 assume local test success proves that some different staged snapshot works.
@@ -404,7 +404,7 @@ rejected. Stay on `practice-mape-test` for
 
 Why can `git diff` be empty even when the next commit contains changes?
 Why does unstaging not remove your test from the editor? Explain which
-snapshot `make verify` checked and which snapshot `git commit` records.
+snapshot `scripts/verify.R` checked and which snapshot `git commit` records.
 
 Before accepting an agent-generated change in your own project, review
 the file list, inspect the hunks, run the checks, inspect the staged

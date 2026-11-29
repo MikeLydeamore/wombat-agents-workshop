@@ -39,4 +39,4 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: sh scripts/check-diff.sh "$BASE"
-      - run: make verify
+      - run: Rscript scripts/verify.R

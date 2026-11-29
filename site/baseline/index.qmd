@@ -49,7 +49,8 @@ R package. Its main components are:
 | `reports/` | Stakeholder-facing output | Do the words and figures match the calculation? |
 | `renv.lock` | Recorded R package versions | Which package environment should we restore? |
 | `AGENTS.md` | Shared project instructions | What must a proposed change preserve? |
-| `Makefile` | Named commands for common tasks | How can another person run the same steps? |
+| `run_pipeline.R` | Runs ingestion, model evaluation and report rendering | How can another person run the analysis? |
+| `scripts/verify.R` | Runs style/source checks, the pipeline and tests | What evidence checks a proposed change? |
 
 The train/holdout split separates observations used to fit a model from
 observations used to assess it. Altering the split can change reported
@@ -72,7 +73,6 @@ then run these commands one at a time:
 git status --short
 git log --oneline -5
 cat AGENTS.md
-make verify
 git rev-parse HEAD
 ```
 
@@ -89,22 +89,62 @@ Read the output rather than treating a zero exit code as the only result:
   `HEAD` is Git's name for your current position in the history. Save the
   actual identifier from your machine, not a hash printed in these notes.
 
-### What is Make doing?
+### Run the existing analysis in R
 
-`make verify` is not a built-in Git or R command. `make` reads a
-**Makefile**, where the project defines named tasks called *targets*.
-The `verify` target coordinates several smaller targets so humans, agents
-and CI do not have to remember separate recipes.
+Before editing anything, see what the project already produces. Open R or
+your IDE with the analytical repository as its working directory. In R:
 
-Here it checks formatting and source conventions, rebuilds the data and
-model, runs tests and renders the weekly report. You should see Air's
-check, an R source-check message, data and model output, a test summary
-with no failures, and a successful report render. The supplied baseline
-currently has nine passing assertions.
+```r
+getwd()  # should be the directory containing run_pipeline.R
+source("run_pipeline.R")
+```
+
+**Why:** we need to understand the existing daily analysis before asking
+an agent to extend it. **Action:** the script reads the frozen snapshot,
+aggregates hourly observations to daily totals, fits and evaluates the
+existing model, and renders the weekly report. It prints three numbered
+progress messages.
+
+**Result:** open `reports/weekly_report.html` in a browser. The run also
+writes `data/processed/daily_counts.csv` and
+`data/processed/metrics.json`. The JSON contains evaluation metrics, not
+future hourly forecasts. This daily pipeline does not yet answer the
+Thursday-evening question.
+
+In a terminal, the equivalent command is:
+
+```sh
+Rscript run_pipeline.R
+```
+
+Use either route for this first look, not both. `source()` executes in
+your existing R process; `Rscript` starts a new one. All paths in the
+entry point are relative to the repository root. No Make or agent is
+needed, and no live data download is performed.
+
+### Check a proposed change separately
+
+After inspecting the analysis output, run this in the project terminal:
+
+```sh
+Rscript scripts/verify.R
+```
+
+This is a project script, not a special R command.
+It checks formatting and source conventions, runs `run_pipeline.R`, then
+runs the tests.
+From an R console, you can instead use `source("scripts/verify.R")`.
+Verification deliberately reruns the analysis: a previously rendered
+report does not establish that the current source still works.
+
+You should see Air's check, an R source-check message, the three pipeline
+steps and a test summary with no failures. The supplied baseline currently
+has nine passing assertions. To run only the tests and their daily-input
+rebuild later, use `Rscript scripts/test.R`.
 
 Package startup messages are not test failures; a stopped command, failed
-assertion or skipped required check needs investigation. Open `Makefile`
-and connect each part of the terminal output to its target. Which steps
+assertion or skipped required check needs investigation. Open the two R
+entry points and connect each part of the output to its function call. Which steps
 rebuild files, and which inspect them? This is why we read a repository's
 commands before giving an agent permission to execute them.
 
@@ -252,7 +292,7 @@ A useful initial entry would say:
 Task: add a mape() test to tests/testthat/test-train.R.
 Behaviour: exclude zero actuals; return percentage error (100 vs 90 gives 10).
 Baseline: [the actual commit identifier].
-Observed: make verify passed; report rendered.
+Observed: Rscript scripts/verify.R passed; report rendered.
 Known limitation: the rolling-average wording is not checked by the suite.
 Out of scope: model, split, raw inputs and dependency changes.
 ```
@@ -276,7 +316,7 @@ Next: [Exercise 2 — Review a flawed response](../git-hygiene/index.qmd#exercis
 
 ## Troubleshooting
 
-- **`make verify` is not a recognised target:** confirm you are in the
+- **An entry-point script cannot be found:** confirm you are in the
   prepared participant repository, not the older public repository or
   the website checkout.
 - **An R package is missing:** restore the project library as described in

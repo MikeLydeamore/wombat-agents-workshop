@@ -271,24 +271,50 @@ R/              ingestion, features, model
 tests/          executable expectations
 reports/        stakeholder-facing claims
 renv.lock       recorded R packages
-Makefile        named analysis commands
+run_pipeline.R analysis entry point
 AGENTS.md       project instructions
 ```
 
 ::: {.notes}
 Walk through the project in the editor. Ask where the split is decided
-and which stage still has hourly information. Explain Make targets before
-running them: make verify is our project's recipe, not a standard R
-command. Mention that ignored generated data and libraries can exist even
+and which stage still has hourly information. Show the R entry point
+before verification: participants should see the existing output, not
+only a set of checks. Mention that ignored generated data and libraries can exist even
 when Git reports a clean working tree. We will test that boundary later.
 :::
 
-## What is our starting point?
+## Run the existing daily analysis
+
+From R, with the project root as your working directory:
+
+```r
+source("run_pipeline.R")
+```
+
+1. Hourly snapshot → daily counts.
+2. Fit and evaluate the existing daily model.
+3. Render `reports/weekly_report.html`—open it in a browser.
+
+::: {.takeaway}
+No agent or Make needed. This is not yet the Thursday-evening extension.
+:::
+
+::: {.notes}
+Show the file and its three stages, then run it once. Rscript
+run_pipeline.R is the terminal equivalent and starts a fresh R process.
+The entry point writes daily_counts.csv, metrics.json and the HTML
+report from the frozen snapshot. The JSON stores evaluation metrics,
+not future forecasts. Running an analysis is distinct from testing a
+change; the next slide adds those checks. This walkthrough stays within
+the existing 20-minute baseline segment.
+:::
+
+## Check our starting point
 
 ```sh
 git status --short
 git rev-parse HEAD
-make verify
+Rscript scripts/verify.R
 ```
 
 - **Status:** unexplained changes?
@@ -299,8 +325,8 @@ make verify
 Read output together. Empty short status is the intended starting state,
 not an empty directory. HEAD identifies the checked-out commit. The
 prepared baseline has nine passing assertions and renders the report.
-make verify also checks formatting and source conventions, rebuilds data
-and fits the model. A failed command or required skipped check needs
+scripts/verify.R checks formatting and source conventions, reruns
+run_pipeline.R, and runs the tests. A failed command or required skipped check needs
 investigation; package startup messages alone are not failures. Do not
 carry an unexplained failure into every later exercise.
 :::
@@ -546,7 +572,7 @@ remove the two known fixture edits from the working files. This restores
 the original model formula and removes only the added README suggestion.
 Do not delete unfamiliar user work or use a blanket restore command.
 Leaving the model edit unstaged would exclude it from the commit but
-would still make make verify run the wrong model. That is why cleaning up
+would still make scripts/verify.R run the wrong model. That is why cleaning up
 the working files is part of this walkthrough.
 :::
 
@@ -555,7 +581,7 @@ the working files is part of this walkthrough.
 After removing the two rejected fixture edits:
 
 ```sh
-make format
+air format --no-configuration tests/testthat/test-train.R
 git add -p
 ```
 
@@ -569,7 +595,7 @@ Result: the formatted test is selected for the next commit—not committed yet.
 :::
 
 ::: {.notes}
-make format standardises R layout; inspect what it rewrites. git add -p
+The Air command standardises the test's R layout; inspect what it rewrites. git add -p
 is interactive: read the file name and actual lines before answering.
 Show the mape assertion with the expected value 10. If the model or README
 edit appears, stop and revisit the cleanup rather than approving it.
@@ -593,7 +619,7 @@ Expect only the new `mape()` test—no model or README changes.
 **Check the working files, then commit if checks pass:**
 
 ```sh
-make verify
+Rscript scripts/verify.R
 git commit -m "Test zero-count handling in MAPE"
 git status --short
 ```
@@ -608,7 +634,7 @@ file and no other changes. git diff --cached must contain only the named
 zero-exclusion/percentage test. Ordinary git diff should be empty here:
 there should be no further tracked edits after staging. If a pager opens,
 q exits without discarding work.
-make verify is a project command that runs checks on working files, not
+scripts/verify.R is an R entry point that checks working files, not
 automatically on the index. They must match the staged content we reviewed.
 If verification fails, investigate rather than committing. If a repair
 edits a file, inspect and stage the repair, then repeat review and checks.
@@ -678,7 +704,7 @@ called pre-commit; other hook managers exist too.
 ```
 
 ```sh
-make hooks
+sh scripts/install-hooks.sh
 git config --get core.hooksPath
 ```
 
@@ -713,7 +739,7 @@ Which version should the hook check?
 The hook exports the index and runs Air and the source checker against
 that snapshot. It does not fit a model, run the full tests, format source
 or stage files for the user. Full computational checks happen through
-make verify and CI. The 5 MiB guard checks changed staged blobs; frozen
+scripts/verify.R and CI. The 5 MiB guard checks changed staged blobs; frozen
 inputs are separately protected. This is not secret scanning, and small
 files can still contain credentials.
 :::
@@ -731,10 +757,10 @@ Required CI status and approval rules must be configured on the host.
 ::: {.notes}
 Define continuous integration before the acronym: a hosted runner checks
 out source and executes agreed commands. Our workflow restores
-dependencies and runs make verify, plus pull-request diff policy checks.
+dependencies and runs Rscript scripts/verify.R, plus pull-request diff policy checks.
 Hooks can be absent or bypassed. A workflow file alone does not configure
 branch protection. Checks themselves can be weakened, so review tests,
-thresholds, Makefile, hooks, workflow and dependency changes. GitHub is
+thresholds, R entry points, hooks, workflow and dependency changes. GitHub is
 one hosting service; the principle is not tied to it.
 :::
 
@@ -854,7 +880,7 @@ OS sandbox, and allowed repository commands can themselves execute code.
 |---|---|
 | Read ordinary project source | Allow |
 | Edit a source file | Ask |
-| Run `make verify` | Allow |
+| Run `Rscript scripts/verify.R` | Allow |
 | Push changes | Deny |
 
 ::: {.fragment}
@@ -1079,7 +1105,7 @@ Different files can still disagree about what a valid observation means.
 Use the capstone notes for full acceptance criteria. Stream A preserves
 daily totals, the split and model; its measure must survive ingestion's
 output-column selection. Stream B renders non-interactively and adds that
-render to verify, without changing the production model. Both must use
+render to run_pipeline.R, without changing the production model. Both must use
 the agreed data conventions and existing dependencies. If authoritative
 deployment dates are unavailable, disclose the assumption used for
 expected sensor-days rather than inventing dates.

@@ -16,7 +16,7 @@ prompts, expected exercise outcomes and demo caveats. Exercise slides
 stay on screen while participants work. Timings refer to the complete
 segment, including explanation, not additional exercise time.
 
-The deck contains 58 slides including the title, with a linked agenda and
+The deck contains 59 slides including the title, with a linked agenda and
 eight numbered, blue section dividers. Content slides show the current
 section and an eight-part progress indicator. The break and closing slides
 are visually distinct but are not additional numbered sections.
@@ -50,6 +50,12 @@ observations and existing daily pipeline. It then explains familiar
 workflow failure modes and how agents amplify them before introducing
 the safeguards. The small MAPE-test task is explicitly a rehearsal for
 the larger client question, not the business deliverable itself.
+
+The baseline walkthrough first runs `source("run_pipeline.R")` in R and
+opens the generated report. `Rscript scripts/verify.R` is a separate
+verification step. Participants do not need Make; the optional aliases
+remain in the analytical repository. Required new report renders belong
+in `run_pipeline.R` so verification and clean reruns regenerate them too.
 
 ## Exercise handoffs and delivery URL
 

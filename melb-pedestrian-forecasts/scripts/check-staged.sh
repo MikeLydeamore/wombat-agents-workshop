@@ -15,5 +15,5 @@ trap 'rm -rf "$snapshot"' EXIT HUP INT TERM
 git checkout-index --all --prefix="$snapshot/"
 cd "$snapshot"
 sh scripts/check-air.sh
-air format --no-configuration --check R tests scripts
+air format --no-configuration --check R tests scripts run_pipeline.R
 Rscript --vanilla scripts/check-source.R

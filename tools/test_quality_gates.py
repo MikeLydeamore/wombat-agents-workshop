@@ -33,7 +33,7 @@ def main():
             # Discard only the changes created by this test in its own temp repo.
             run("git", "restore", "--source=HEAD", "--staged", "--worktree", path)
 
-        run("make", "hooks")
+        run("sh", "scripts/install-hooks.sh")
         run("sh", ".githooks/pre-commit")
         test = repo / "tests/testthat/test-train.R"
         test.write_text(
@@ -48,6 +48,13 @@ def main():
         run("sh", ".githooks/pre-commit")
         restore("tests/testthat/test-train.R")
         print("PASS: clean snapshot, formatting failure, index/working-copy separation")
+
+        entry = repo / "run_pipeline.R"
+        entry.write_text(entry.read_text() + "\ninvisible( 1 )\n")
+        run("git", "add", "run_pipeline.R")
+        run("sh", ".githooks/pre-commit", success=False)
+        restore("run_pipeline.R")
+        print("PASS: root R entry point is included in staged formatting checks")
 
         raw = repo / "data/raw/sensor_locations.csv"
         raw.write_text(raw.read_text().replace(",", ",changed,", 1))

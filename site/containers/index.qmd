@@ -99,7 +99,7 @@ git clone --no-local . ../reproduce-demo
 cd ../reproduce-demo
 git rev-parse HEAD
 Rscript -e 'renv::restore(prompt = FALSE)'
-make verify
+Rscript scripts/verify.R
 cat data/processed/metrics.json
 ```
 
@@ -115,7 +115,7 @@ commit and that the run regenerates data, metrics and the report. Compare
 reported quantities, not merely exit codes or HTML bytes; record numerical
 tolerances where relevant.
 
-**Expected result:** the source commit identifiers match; `make verify`
+**Expected result:** the source commit identifiers match; `scripts/verify.R`
 recreates the ignored outputs; the JSON quantities agree with the source
 run. If the identifiers differ, resolve the source-version mismatch before
 interpreting any numerical difference.
@@ -262,7 +262,7 @@ RUN R -e "renv::restore(prompt = FALSE)"
 
 COPY . .
 
-CMD ["sh", "-c", "make model test report"]
+CMD ["Rscript", "-e", "source('run_pipeline.R'); testthat::test_dir('tests/testthat', stop_on_failure = TRUE)"]
 ```
 
 Notes on the choices:
@@ -285,7 +285,7 @@ code has not changed. A build cache avoids repeated work for unchanged
 layers; it is not an independent verification of their scientific content.
 
 The computational container does not install the development formatter.
-Run `make verify` on the host or in CI; the container independently rebuilds
+Run `Rscript scripts/verify.R` on the host or in CI; the container independently rebuilds
 the model, runs tests and renders the report. Run the prepared image:
 
 ```sh
@@ -301,10 +301,11 @@ it does not delete the named image.
 For a metrics comparison, the instructor can override the default command:
 
 ```sh
-docker run --rm melb-pedestrian sh -c 'make model test report && cat data/processed/metrics.json'
+docker run --rm melb-pedestrian Rscript -e "source('run_pipeline.R'); testthat::test_dir('tests/testthat', stop_on_failure = TRUE); cat(readLines('data/processed/metrics.json'), sep = '\n')"
 ```
 
-The `&&` prints metrics only if the computational commands succeed. Compare
+R stops on a pipeline error or test failure, so metrics print only after
+those checks succeed. Compare
 the JSON with the host run. The tested workshop baseline produces matching
 values at the JSON's recorded precision; that is an observation about this
 case, not a promise of bitwise identity for every model and architecture.

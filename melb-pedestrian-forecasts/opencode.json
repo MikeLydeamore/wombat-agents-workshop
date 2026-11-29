@@ -14,6 +14,8 @@
     { "action": "shell", "resource": "git show *", "effect": "allow" },
     { "action": "shell", "resource": "make test", "effect": "allow" },
     { "action": "shell", "resource": "make verify", "effect": "allow" },
+    { "action": "shell", "resource": "Rscript scripts/test.R", "effect": "allow" },
+    { "action": "shell", "resource": "Rscript scripts/verify.R", "effect": "allow" },
     { "action": "shell", "resource": "git push *", "effect": "deny" },
     { "action": "external_directory", "resource": "*", "effect": "deny" },
     { "action": "webfetch", "resource": "*", "effect": "deny" },

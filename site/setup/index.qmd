@@ -28,7 +28,6 @@ can focus on the workflow rather than waiting for downloads.
 | Git | Records versions, exposes diffs and separates branches/worktrees | Yes |
 | R | Executes the analytical code | Yes |
 | renv | Restores the project's recorded R package versions | Yes |
-| Make | Runs the project's named analysis and verification commands | Yes |
 | Air | Applies and checks consistent R source formatting | Yes |
 | Pandoc | Converts the rendered report to its output format | Yes, discoverable by R |
 | OpenCode and model access | Proposes and reviews bounded code changes | Yes |
@@ -133,24 +132,20 @@ renv::renv_version()
 You do **not** need to restore anything yet — that happens inside the
 workshop repo.
 
-## Make
+## Use one consistent environment
 
-Make reads named tasks from the project's `Makefile`. For example,
-`make test` rebuilds required data and invokes the R tests; `make verify`
-also checks source style, rebuilds the model and renders the report.
-The lesson will explain these targets rather than assume they are standard
-R commands.
+The workshop runs the analysis through R scripts; **Make is not required**.
+Use Git Bash or WSL for the terminal examples on Windows. If using WSL,
+R, Git, Air, Pandoc and OpenCode must all be available **inside WSL**;
+Windows installations alone do not establish that environment.
 
-```sh
-make --version
-```
+Restoring R packages may still require platform build tools if a package
+must be compiled from source (for example, RTools on Windows). That is
+package installation, not a Make-based analysis workflow.
 
-macOS/Linux: present or available via Xcode Command Line Tools / your
-package manager. On Windows, use one consistent environment: Git Bash
-with Make installed (for example, `choco install make` if Chocolatey is
-already available), or WSL. If using WSL, R, Git, Air, Pandoc and OpenCode
-must all be available **inside WSL**; Windows installations alone do not
-establish that environment.
+You can run the analysis from an R console or an IDE opened at the project
+root. Later exercises use `Rscript` from a terminal so verification runs
+in a new R process, without objects left in an interactive workspace.
 
 ## Air formatter
 
@@ -169,7 +164,7 @@ air --version  # air 0.12.0; open a new shell if needed
 
 Windows users can download and unpack the release's x64 or ARM64 ZIP,
 then add the containing directory to `PATH`. Confirm `air --version`
-works in the same shell you use for Git and Make.
+works in the same shell you use for Git and Rscript.
 
 ## Pandoc
 
@@ -332,7 +327,7 @@ WORKSHOP_URL="paste-the-instructor-provided-url-here"
 git clone --branch workshop-start "$WORKSHOP_URL" melb-pedestrian-forecasts
 cd melb-pedestrian-forecasts
 Rscript -e 'renv::restore(prompt = FALSE)'
-make verify
+Rscript scripts/verify.R
 ```
 
 `Rscript -e` runs the quoted R expression from the terminal. Restore may
@@ -360,14 +355,14 @@ brackets:
 git describe --tags --exact-match  # workshop-start
 air --version                     # air 0.12.0
 Rscript -e 'stopifnot(rmarkdown::pandoc_available())'
-make verify                       # all gates pass; report renders
+Rscript scripts/verify.R           # all checks pass; report renders
 opencode --version                # prints a version
 ```
 
 If all pass you are ready. If one fails, revisit the matching
 section above.
 
-**Expected files:** `make verify` creates
+**Expected files:** `Rscript scripts/verify.R` creates
 `data/processed/daily_counts.csv`, `data/processed/metrics.json` and
 `reports/weekly_report.html`. These generated files are ignored by Git;
 `git status --short` should still print nothing. Keep the terminal output
@@ -377,7 +372,7 @@ if a check fails and ask for help before the workshop.
 
 If you would rather automate the mechanical parts, inspect
 [`setup.sh`](setup.sh) before running it. The script installs OpenCode,
-checks for R, Git, Make, Air and an optional container runtime, and reports which items still require
+checks for R, Git, Air and an optional container runtime, and reports which items still require
 manual attention:
 
 ```sh

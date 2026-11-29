@@ -84,7 +84,7 @@ request below. The preceding permission explanation is reference material
 for predicting the result.
 
 In one of the prepared task checkouts, open `opencode.json` and predict the
-result for reading `R/features.R`, editing it, running `make verify`, and
+result for reading `R/features.R`, editing it, running `Rscript scripts/verify.R`, and
 pushing the branch. Then launch OpenCode:
 
 ```sh
@@ -123,7 +123,7 @@ Do not make an edit or attempt a push simply to test the permission table.
 
 ::: {.callout-warning}
 Permissions are an approval policy, not an operating-system sandbox.
-Even `make test` runs repository-controlled code with your account's
+Even `Rscript scripts/test.R` runs repository-controlled code with your account's
 authority. Inspect commands, hooks and dependencies before executing them.
 Shell filesystem and network effects require stronger controls than a
 prompt instruction or a command-name allowlist.
@@ -159,7 +159,7 @@ Preserve: frozen inputs, split, production model and dependencies unless
 the task explicitly authorises a change.
 First identify affected files and ambiguities. Ask before consequential
 assumption changes. Write relevant tests, implement the smallest change,
-run make verify and report commands, outcomes and checks not performed.
+run Rscript scripts/verify.R and report commands, outcomes and checks not performed.
 Do not commit until I have inspected the staged diff.
 ```
 

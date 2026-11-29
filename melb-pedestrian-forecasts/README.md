@@ -2,10 +2,40 @@
 
 ## Workshop quickstart
 
-Use the instructor-prepared `workshop-start` baseline. Restore dependencies
-with `Rscript -e 'renv::restore(prompt = FALSE)'`, install Air 0.12.0,
-then run `make verify`. Inspect `.githooks/` before enabling it with
-`make hooks`. See `AGENTS.md` and `evidence/TEMPLATE.md`.
+Use the instructor-prepared `workshop-start` baseline. Open R in the project
+root, beside this file and `run_pipeline.R`. Restore recorded packages once:
+
+```r
+renv::restore(prompt = FALSE)
+```
+
+Run the existing analysis:
+
+```r
+source("run_pipeline.R")
+```
+
+This reads the frozen hourly snapshot, writes
+`data/processed/daily_counts.csv`, fits and evaluates the daily model into
+`data/processed/metrics.json`, and renders `reports/weekly_report.html`.
+Open that HTML file in your browser. This is the existing daily analysis,
+not yet the capstone's Thursday-window extension.
+
+To verify a proposed change, install Air 0.12.0 and run:
+
+```r
+source("scripts/verify.R")
+```
+
+This additionally checks formatting, source conventions and the test suite.
+Running the analysis successfully is not the same as passing verification.
+From a terminal, `Rscript run_pipeline.R` and
+`Rscript scripts/verify.R` run those same entry points in fresh R processes.
+`Rscript scripts/test.R` rebuilds daily inputs and runs just the test suite.
+
+No Make installation is required. The `Makefile` remains as optional
+convenience commands. Inspect `.githooks/` before enabling the hook with
+`sh scripts/install-hooks.sh`. See `AGENTS.md` and `evidence/TEMPLATE.md`.
 
 The original regression remains in the history for optional bisection.
 The main workshop starts with a passing day-of-week baseline. Run

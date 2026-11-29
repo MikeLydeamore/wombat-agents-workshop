@@ -72,8 +72,15 @@ Restore and verify before distributing it:
 ```sh
 cd ../wombat-participant
 Rscript -e 'renv::restore(prompt = FALSE)'
-make verify
+Rscript scripts/verify.R
 ```
+
+The participant-facing analysis command is `source("run_pipeline.R")`
+from R at the project root, or `Rscript run_pipeline.R` from a terminal.
+It rebuilds the daily counts, evaluates the existing model and renders the
+weekly report. Verification is separate: `scripts/verify.R` also checks
+formatting/source conventions and tests. Make is optional; no live
+exercise requires a Make command.
 
 Publish that prepared repository to a chosen workshop remote and provide
 its URL to participants. Review `.github/workflows/verify.yml`, configure

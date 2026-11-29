@@ -17,7 +17,7 @@ problems during this procedure.
    than inventing stakeholder intent.
 2. Inspect `AGENTS.md`, the relevant diff, and the affected tests and data
    pipeline. Record the comparison point used for the diff.
-3. Run the narrowest relevant checks, followed by `make test` when the
+3. Run the narrowest relevant checks, followed by `Rscript scripts/test.R` when the
    environment permits it. Record every command and its result.
 4. Check statistical risks relevant to the change, including leakage,
    temporal splits, missing or zero observations, factor levels, changed

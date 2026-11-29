@@ -4,6 +4,48 @@ The executable example was checked from outer source commit `63e5cdf`.
 Subsequent edits add teaching notes and this verification record, not
 changes to the computational pipeline.
 
+## R-first analysis entry points
+
+`run_pipeline.R` is now the participant-facing analysis entry point:
+`source("run_pipeline.R")` in R or `Rscript run_pipeline.R` from the
+project root. It rebuilds daily counts, fits/evaluates the existing
+daily model and renders the report. `scripts/verify.R` separately adds
+pinned formatting, source checks and tests; `scripts/test.R` rebuilds
+the daily input and runs the tests. Make remains optional aliases.
+
+Slides, shared checkpoints, notes, project instructions, setup checks,
+agent allowlists and both CI workflows use the R-first route. The
+capstone's notebook render belongs in `run_pipeline.R`, so every
+analysis/verification route includes it. The root entry point is
+included in staged formatting and source checks.
+
+- Direct `Rscript` analysis/verification and R `source()` execution
+  passed. A source run with stale global pipeline helpers also passed.
+- Verification and the standalone test runner passed nine assertions.
+  Daily input remained 5,601 rows; JSON metrics retained Bourke Mall North
+  MAPE 15.6283, 4,974 training rows and 627 holdout rows.
+- A disposable participant-shaped working snapshot was restored and
+  cloned again. Fresh-clone verification rebuilt ignored outputs and
+  reproduced the complete metrics JSON. A failing Make shim confirmed
+  that analysis and verification do not invoke Make. Package restoration
+  was checked separately: renv may probe platform build tools.
+- The staged hook accepted the clean root entry point, rejected an
+  unformatted staged version, still rejected it after repairing only the
+  working copy, and passed after restaging.
+- All three entry points failed with a project-root diagnostic when
+  deliberately run from the wrong directory.
+- Both Quarto projects rendered, internal notes links/fragments and all
+  six activity handoffs passed. All 59 slides fit the three established
+  viewport sizes; ten notes pages fit desktop and phone widths. The new
+  analysis slide was inspected visually and the 59-page PDF regenerated.
+- The default test environment lacked Air/Pandoc on PATH. Testing used a
+  checksum-verified Air 0.12.0 binary in the approved temporary directory
+  and Quarto's existing Pandoc; no system installation was changed.
+- The Dockerfile now invokes the same R analysis entry point and test
+  suite directly. The container was **not rerun** for this revision:
+  the Docker daemon was unavailable. Earlier container results below
+  describe earlier source versions, not verification of this change.
+
 ## Participant-notes clarity review
 
 Reviewed all ten notes chapters against the revised slide narrative,

@@ -17,4 +17,4 @@ RUN R -e "renv::restore(prompt = FALSE)"
 
 COPY . .
 
-CMD ["sh", "-c", "make model test report"]
+CMD ["Rscript", "-e", "source('run_pipeline.R'); testthat::test_dir('tests/testthat', stop_on_failure = TRUE)"]

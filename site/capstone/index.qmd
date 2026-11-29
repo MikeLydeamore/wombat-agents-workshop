@@ -77,7 +77,7 @@ in `R/ingest.R`, with tests. The change must:
 - define the window and time zone explicitly;
 - preserve the existing train/holdout split;
 - include boundary cases in `tests/testthat/test-ingest.R`; and
-- make `make verify` pass before it is proposed for integration.
+- make `Rscript scripts/verify.R` pass before it is proposed for integration.
 
 ### Stream B — sensor-dropout audit
 
@@ -187,7 +187,7 @@ raw inputs and dependencies. First identify affected files and unresolved
 assumptions; ask before deciding them. Add tests in
 tests/testthat/test-ingest.R for hour boundaries, a non-Thursday and
 retention in the ingestion output. Implement the smallest change.
-Run make verify and report actual outcomes and checks not performed.
+Run Rscript scripts/verify.R and report actual outcomes and checks not performed.
 Do not stage or commit; I will inspect and select the changes first.
 ```
 
@@ -199,7 +199,8 @@ needed for the Stream B acceptance criteria. Do not edit files.
 ```
 
 The implementation must add the new notebook's non-interactive render
-command to `verify`, so CI and the clean rerun check it too. An agent's
+call to `run_pipeline.R`, so analysis runs, verification, CI and the
+clean rerun regenerate it. An agent's
 one-off successful render is not enough to make it part of that recipe.
 
 **Prompt — Stream B implementation:** replace the bracketed definitions
@@ -214,8 +215,8 @@ denominator assumption]. Report observed zero, positive low-count and
 missing sensor-days separately, with counts and denominators by sensor.
 Describe flags as possible quality problems, not confirmed outages.
 First identify relevant code and ambiguities; ask before deciding them.
-Render the notebook non-interactively and add its render to make verify.
-Run make verify and report commands, outcomes and checks not performed.
+Render the notebook non-interactively and add its render to run_pipeline.R.
+Run Rscript scripts/verify.R and report commands, outcomes and checks not performed.
 Do not stage or commit; I will inspect and select the changes first.
 ```
 
@@ -250,7 +251,7 @@ Use the evidence template as a compact handover rather than a long diary:
 | Criterion | Evidence to obtain | Outcome to record |
 |---|---|---|
 | Window boundaries are explicit | Small boundary-case tests and code review | Actual cases checked and results |
-| Existing analysis is preserved | Diff review, split checks and `make verify` | Differences, failures or unchanged quantities |
+| Existing analysis is preserved | Diff review, split checks and `scripts/verify.R` | Differences, failures or unchanged quantities |
 | Audit can be rerun | Non-interactive notebook render | Command and observed completion/failure |
 | Counts have interpretable denominators | Table and definition review | Population, period and missingness assumptions |
 
@@ -294,13 +295,13 @@ collect before deciding whether the change is ready.
 
 A reviewer report is evidence to evaluate, not an approval token. Resolve
 every material finding, rerun the checks, and keep commands and observed
-results in the evidence record. Explicitly inspect tests, the Makefile and
+results in the evidence record. Explicitly inspect tests, the R entry points and
 any dependency changes for weakened checks.
 
 ```sh
 git status --short
 git diff main...HEAD
-make verify
+Rscript scripts/verify.R
 ```
 
 Here the expected status is clean; the branch diff should contain the
@@ -368,14 +369,14 @@ Run the combined gate, commit any integration corrections and evidence,
 and confirm a clean working tree. Then rerun from a fresh clone:
 
 ```sh
-make verify
+Rscript scripts/verify.R
 git status --short
 git rev-parse HEAD
 git clone --no-local . ../capstone-reproduce
 cd ../capstone-reproduce
 git rev-parse HEAD
 Rscript -e 'renv::restore(prompt = FALSE)'
-make verify
+Rscript scripts/verify.R
 ```
 
 Compare metrics and the notebook's counts and denominators with the
@@ -391,9 +392,9 @@ of the assumptions.
 ::: {.callout-note collapse="true"}
 ## Optional extension: container rerun
 
-If time permits, build the container from this clean clone and run the
-new notebook render explicitly as well as the image's default commands.
-An image built earlier cannot validate these changes. Record container
+If time permits, build the container from this clean clone and run its
+default command. Confirm that the updated `run_pipeline.R` renders the
+new notebook there too. An image built earlier cannot validate these changes. Record container
 verification as **not performed** if it was not done.
 :::
 
@@ -444,7 +445,7 @@ presenter for the debrief.
 | Parallel isolation | Git worktrees | separate working directories, indexes and task branches; shared repository history |
 | Bounded execution | OpenCode permissions + container | declared capability boundaries |
 | Focused change review | diff + selective staging + commits | inspectable scope and history |
-| Automated feedback | hook + CI + `make verify` | repeatable mechanical and computational checks |
+| Automated feedback | hook + CI + `scripts/verify.R` | repeatable mechanical and computational checks |
 | Independent challenge | `@stats-reviewer` | findings separated from implementation |
 | Reusable verification | project skill | consistent evidence checklist |
 | Clean reconstruction | frozen inputs + renv + fresh clone | evidence the committed analysis reruns |

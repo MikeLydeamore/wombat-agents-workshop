@@ -5,7 +5,7 @@ MAPE_THRESHOLD_BOURKE <- 17
 test_that("baseline model meets holdout accuracy on Bourke St Mall", {
   skip_if_not(
     file.exists("../../data/processed/daily_counts.csv"),
-    message = "run `make data` first"
+    message = "run Rscript scripts/test.R to rebuild inputs and test"
   )
 
   daily <- readr::read_csv(

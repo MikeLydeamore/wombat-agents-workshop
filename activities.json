@@ -10,7 +10,7 @@
       "anchor": "exercise-01",
       "finish_anchor": "exercise-01-finish",
       "timing": "Baseline segment · 20 minutes total",
-      "start": "Run make verify; locate mape() in R/train.R.",
+      "start": "Run run_pipeline.R and scripts/verify.R; locate mape() in R/train.R.",
       "finish": "Specify the test for tests/testthat/test-train.R; do not edit code yet.",
       "outcome": "Criteria covering zero exclusion and percentage units: actual 100, predicted 90 gives 10."
     },

@@ -26,5 +26,5 @@ git -C "$DEST" -c user.name="Wombat Analytics" \
     tag -a workshop-start -m "Reviewed baseline for the reproducibility workshop"
 # A local bundle is not a distribution remote; avoid suggesting it is one.
 git -C "$DEST" remote remove origin
-echo "Prepared $DEST at workshop-start. Restore dependencies and run make verify."
+echo "Prepared $DEST at workshop-start. Restore packages, then run Rscript scripts/verify.R."
 echo "No remote is configured and no hook has been enabled."

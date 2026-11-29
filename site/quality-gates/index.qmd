@@ -90,14 +90,14 @@ more expensive reconstruction can run before integration.
 
 | Layer | Workshop implementation | What it does not decide |
 |---|---|---|
-| Layout | Air 0.12.0, `make style` | Whether the code is useful or correct |
-| Source conventions | Parsing and native-pipe check, `make lint` | General code quality or statistical validity |
+| Layout | Air 0.12.0, checked by `scripts/verify.R` | Whether the code is useful or correct |
+| Source conventions | Parsing and native-pipe check, `scripts/check-source.R` | General code quality or statistical validity |
 | Commit hygiene | Staged whitespace/conflict-marker checks; frozen-input and large-file checks | Whether data are confidential or conclusions are defensible |
-| Computational checks | `make verify`: rebuild, tests and report rendering | Properties that no test or comparison examines |
+| Computational checks | `scripts/verify.R`: analysis rebuild, report rendering and tests | Properties that no test or comparison examines |
 | Analytical review | Human + constrained reviewer against criteria | Certainty that every possible error has been excluded |
 
 A **formatter** changes layout consistently. A **linter** inspects source
-for specified problems without fitting the model. Our `make lint` is
+for specified problems without fitting the model. Our source checker is
 deliberately narrow: it checks that R source parses and uses the native
 pipe, not the full range of checks a tool such as `lintr` can provide.
 A **test** executes code and compares behaviour with an expectation.
@@ -149,7 +149,7 @@ failure; we are not replacing or rewriting the previous test.
 Enable the inspected hook:
 
 ```sh
-make hooks
+sh scripts/install-hooks.sh
 git config --get core.hooksPath
 ```
 
@@ -193,7 +193,7 @@ addition is still staged. You have not lost the test.
 ### 2. Repair the working copy, then inspect both states
 
 ```sh
-make format
+air format --no-configuration tests/testthat/test-train.R
 git status --short
 git diff
 git diff --cached
@@ -214,7 +214,7 @@ not adding the original test for the first time.
 ```sh
 git add -p
 git diff --cached
-make verify
+Rscript scripts/verify.R
 git commit -m "Test perfect predictions"
 git status --short
 ```
@@ -248,7 +248,7 @@ are published or proposed for integration. Here GitHub Actions reads
 restores dependencies and executes the commands.
 
 The supplied workflow repeats style and source checks, rebuilds the model,
-runs tests and renders the report through `make verify`. Its pull-request
+runs tests and renders the report through `Rscript scripts/verify.R`. Its pull-request
 job also checks the proposed diff for raw-data edits and oversized files.
 A **pull request** is a hosted proposal to review and merge a branch; it
 is not required for using Git locally.
@@ -292,7 +292,7 @@ part of that list.
 ## Troubleshooting
 
 - **No hook seems to run:** check `git config --get core.hooksPath`, confirm
-  you ran `make hooks` in this repository and read any installer error.
+  you ran `sh scripts/install-hooks.sh` here and read any installer error.
 - **Air is missing or the wrong version:** use the version pinned in
   [Setup](../setup/index.qmd); do not remove the check to proceed.
 - **The file looks formatted but the commit fails:** inspect
@@ -301,7 +301,7 @@ part of that list.
   separate a legitimate data-update process from this exercise. Do not
   bypass the protection to smuggle it into an unrelated commit.
 - **The commit passes but the analysis fails:** the hook is intentionally
-  narrower than `make verify`. Run and interpret the computational checks.
+  narrower than `scripts/verify.R`. Run and interpret the computational checks.
 
 ## Check your understanding
 
