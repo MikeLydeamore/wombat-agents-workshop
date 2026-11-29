@@ -5,6 +5,12 @@ title: "Git as the review boundary"
 **Live exercise: 25 minutes.** The goal is not to memorise Git commands.
 It is to accept exactly the change you intended, with evidence.
 
+**Starting point:** Exercise 1's baseline and criteria; no code edits.
+**What you will do:** apply a prepared response, review its three changed
+files, keep only the requested test, then verify and commit it.
+**Finished state:** one test commit on `practice-mape-test`, with a clean
+working tree. Do not send the request to a live agent for this exercise.
+
 ## Why review the change, rather than the explanation?
 
 An agent may return a confident summary such as “added the requested test;
@@ -124,7 +130,14 @@ already tracked content from history, or make sensitive material safe.
 Start with a clean working tree. The fixture refuses to run otherwise:
 
 ```sh
+git status --short
 git switch -c practice-mape-test
+```
+
+The status should print nothing. If it lists files, inspect them before
+continuing. Then apply and inspect the prepared response:
+
+```sh
 Rscript scripts/seed-review.R
 git status --short
 git diff --stat
@@ -245,6 +258,16 @@ before verifying the retained test.
 Manually remove the unrelated production and README edits after inspecting
 them. Format the test, then stage it deliberately:
 
+1. In `R/train.R`, change only the fixture's `is_weekend` formula term
+   back to `dow`, matching the removed line in the diff above.
+2. In `README.md`, remove only the appended neural-network comment and
+   suggestion, including the extra blank line added with them.
+3. Keep the new test in `tests/testthat/test-train.R`.
+4. Run `git diff` again. Only the test addition should remain.
+
+These instructions undo **known fixture changes**, not arbitrary work in
+those files. If your diff contains anything else, stop and investigate.
+
 ```sh
 make format
 git add -p
@@ -337,6 +360,10 @@ conflict markers in the staged diff. It does not run the analysis.
 `git show --stat HEAD` confirms which files the new commit recorded.
 The final status should be empty after you have dealt with all three
 fixture edits. If it is not, inspect what remains.
+
+**The result:** the added test is now recorded in local history; the model
+and README are unchanged from the baseline. Nothing has been uploaded.
+Keep this checkout on `practice-mape-test` for Exercise 3.
 
 `make verify` runs against your **working files**. In this exercise the
 working tree and proposed commit should agree. Later, the hook checks the

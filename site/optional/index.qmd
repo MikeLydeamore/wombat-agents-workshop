@@ -9,7 +9,17 @@ but are not required for the capstone. They are collected here so that the
 live session does not repeatedly move between core material and optional
 detail.
 
+Choose one extension at a time; these are not a single command sequence.
+Use a disposable copy of the **prepared participant repository** for
+history-editing exercises, and restore its library if running R checks.
+An example's expected output describes what to look for, not a claim
+that your run has already succeeded.
+
 ## Scripted regression diagnosis with `git bisect run`
+
+**Motivation:** a previously passing accuracy check began failing, and we
+want to locate the commit that changed its outcome. Bisection repeatedly
+tests a midpoint in the history, narrowing a known-good/known-bad interval.
 
 The live baseline has the planted regression repaired. Its original
 failure remains in history. Run this extension in a separate worktree so
@@ -34,6 +44,13 @@ git bisect run make test
 git show <first-bad-commit> -- R/train.R
 git bisect reset
 ```
+
+Replace the angle-bracket placeholders with actual commit identifiers;
+do not type the brackets. `git bisect start` takes the bad endpoint first,
+then the good endpoint. `git bisect run` treats exit status 0 as good and
+ordinary non-zero failure as bad. **Expected result:** Git identifies the
+weekday-effects regression; the final reset leaves bisection mode and
+returns the checkout to its starting position.
 
 Bisection identifies a transition in a test outcome, not the validity of
 the metric or threshold. Build/setup failures must be distinguished from
@@ -62,16 +79,15 @@ use a bare clone as a shared store and create every checkout separately.
 This makes the distinction between repository history and working
 directories particularly clear.
 
-Run the following in a temporary parent directory, rather than inside the
-workshop repository:
+From the parent directory containing the prepared
+`melb-pedestrian-forecasts` checkout, use new, unused directory names:
 
 ```sh
 git clone --bare melb-pedestrian-forecasts melb.git
-git clone melb.git main-checkout
-
-git -C main-checkout worktree add ../agent-a -b agent-a-task
-git -C main-checkout worktree add ../agent-b -b agent-b-task
-git -C main-checkout worktree list
+git --git-dir=melb.git worktree add main-checkout main
+git --git-dir=melb.git worktree add -b agent-a-task agent-a main
+git --git-dir=melb.git worktree add -b agent-b-task agent-b main
+git --git-dir=melb.git worktree list
 ```
 
 The resulting layout is:
@@ -79,6 +95,11 @@ The resulting layout is:
 ```text
 main-checkout/   agent-a/   agent-b/   melb.git/
 ```
+
+All three working directories are now attached to the bare `melb.git`
+store. `--git-dir=melb.git` tells Git which store to use while we are
+outside a working checkout. Cloning `melb.git` again instead would create
+a second repository, not attach a checkout to this store.
 
 This pattern is useful when many short-lived agent tasks are expected. It
 is not necessary for ordinary use, and a standard clone with additional
@@ -91,12 +112,13 @@ understand Git's local recovery record. The reflog records changes to the
 position of `HEAD`, including commits that are no longer named by a branch.
 
 ::: {.callout-warning}
-The exercise deliberately performs a hard reset on a temporary branch.
-Check that the branch name is `reflog-demo` and that the working tree is
-clean before continuing.
+Use a disposable clone with a clean working tree. Check that the branch
+name is `reflog-demo` before the reset below. `--hard` replaces tracked
+working files and the index; it can discard uncommitted work.
 :::
 
 ```sh
+git status --short
 git switch -c reflog-demo
 echo "temp" > temp.txt
 git add temp.txt
@@ -104,11 +126,21 @@ git commit -m "Add temporary file"
 
 git reset --hard HEAD~1
 git reflog -3
-git reset --hard HEAD@{1}
-
-git switch main
-git branch -D reflog-demo
 ```
+
+The temporary file disappears because the branch moved to the previous
+commit. Find **“Add temporary file”** in the reflog and copy its commit
+identifier. Name that version with a recovery branch:
+
+```sh
+git branch recovered-demo <temporary-file-commit>
+git show recovered-demo:temp.txt
+```
+
+Replace the placeholder, including its brackets, with the copied hash.
+The final command should print `temp`. This recovers a reference without
+performing a second destructive reset. Keep the disposable clone until
+you understand which branch names each version.
 
 The exercise demonstrates recovery from a moved branch pointer. It should
 not be interpreted as a substitute for reviewing destructive commands or
@@ -118,45 +150,73 @@ maintaining remote backups.
 
 Use a disposable clone for this exercise. The reset below deliberately
 discards the demonstration merges; never run it on your capstone branch.
-Historical branches may also introduce formatting changes that need review.
 
 `rerere`—reuse recorded resolution—records how a conflict was resolved and
 can apply the same resolution when Git encounters that conflict again.
 This is useful when several branches are rebased across the same change.
 
-Enable it once:
+We use a tiny text-file conflict so that historical R code and formatting
+do not obscure the mechanism. In the disposable clone, start with a clean
+working tree and run these setup commands in one terminal:
 
 ```sh
+git status --short
 git config --local rerere.enabled true
+git switch -c rerere-demo
+echo "Status: draft" > review-note.txt
+git add review-note.txt
+git commit -m "Add example review note"
+rerere_base=$(git rev-parse HEAD)
+
+git switch -c rerere-review
+echo "Status: reviewed" > review-note.txt
+git commit -am "Mark example as reviewed"
+
+git switch -c rerere-check "$rerere_base"
+echo "Status: checked" > review-note.txt
+git commit -am "Mark example as checked"
 ```
 
-The prepared repository retains two historical branches under `legacy/*`
-that edit the same region of
-`R/features.R`:
+The two branches changed the same line differently. Merge both into the
+demonstration branch:
 
 ```sh
-git switch main
-git merge legacy/feature-holiday-effects
-git merge legacy/fix-date-parsing
+git switch rerere-demo
+git merge rerere-review
+git merge rerere-check
 ```
 
-Resolve the conflict so that both the holiday indicator and strict date
-parser remain, then record the merge:
+The second merge should stop with a conflict in `review-note.txt`.
+Open it: Git's `<<<<<<<`, `=======` and `>>>>>>>` markers delimit the two
+alternatives. Replace the marked content with the single agreed line
+`Status: reviewed and checked`, removing all markers. Then record it:
 
 ```sh
-git add R/features.R
+git add review-note.txt
 git status
-git commit
+git commit -m "Combine review and check status"
 ```
 
 To observe reuse, return to the starting point and repeat the merges:
 
 ```sh
-git reset --hard HEAD~2
-git merge legacy/feature-holiday-effects
-git merge legacy/fix-date-parsing
-git commit
+git reset --hard "$rerere_base"
+git merge rerere-review
+git merge rerere-check
+cat review-note.txt
+git diff
+git add review-note.txt
+git commit -m "Combine review and check status"
 ```
+
+`rerere_base` is the exact starting commit saved in this terminal; do not
+guess a number of parent commits, because a merge can fast-forward.
+Inspect the replayed resolution before staging it. Unless configured
+otherwise, rerere updates working files but leaves staging to you.
+The merge may still report a conflict status while announcing that a
+previous resolution was reused. **Expected result:** the file already
+contains `Status: reviewed and checked`; you review and stage it rather
+than manually resolving the same text again.
 
 Git can replay a recorded textual resolution. The result should still be
 reviewed because a previously appropriate resolution may no longer be
@@ -168,20 +228,34 @@ Agent sessions often produce a correct final state through several small
 corrections. Fixup commits preserve those corrections during development
 while allowing them to be folded into the relevant commit before review.
 
-Create a small correction:
+Use a disposable clone on a new private branch with a clean working tree.
+The following creates a deliberately small two-commit example:
 
 ```sh
-Rscript -e "x <- readLines('README.md'); writeLines(sub('Wombat Analytics', 'Wombat Analytix', x), 'README.md')"
-git commit -a --fixup=HEAD
+git switch -c fixup-demo
+echo "Draft explanation" > fixup-example.txt
+git add fixup-example.txt
+git commit -m "Add example explanation"
+echo "Reviewed explanation" > fixup-example.txt
+git add fixup-example.txt
+git commit --fixup=HEAD
 git log --oneline -3
 ```
 
 Then autosquash the marked commit:
 
 ```sh
-GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash HEAD~4
-git log --oneline -4
+GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash HEAD~2
+git log --oneline -3
+cat fixup-example.txt
 ```
+
+`--fixup=HEAD` marks the correction for the preceding commit.
+`--autosquash` folds it into that commit; `GIT_SEQUENCE_EDITOR=:` accepts
+the generated ordering without opening an editor. **Expected result:**
+one new explanation commit instead of two, containing `Reviewed
+explanation`. Its identifier changes because rewriting creates a new
+commit. The example file is practice material, not a capstone deliverable.
 
 Perform this cleanup on the task branch before it is merged. Rewriting a
 shared branch after integration makes the audit trail harder, rather than

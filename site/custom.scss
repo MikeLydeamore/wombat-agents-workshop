@@ -77,3 +77,12 @@ h4 {
     font-weight: bold;
     color: $primary;
 }
+
+/* Keep wide reference tables readable on phones without widening the page. */
+@media (max-width: 767.98px) {
+    main table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+}

@@ -32,6 +32,17 @@ Your deliverables are:
 3. A reviewed combined version on `main`.
 4. A clean rerun and an honest response to the stakeholder.
 
+**Starting point:** original checkout on clean `main`; clean
+`feature-thursday-late` and `audit-sensor-dropouts` worktrees from
+Exercise 4. The practice-test commits stay on `practice-mape-test`.
+They taught the review workflow; they are not prerequisites to merge.
+
+**Route through this exercise:** agree definitions → implement in each
+worktree → inspect, check and commit each branch → review those committed
+branches → integrate in the original checkout → rerun from a fresh clone
+→ respond to the client. A local task commit saves a proposed version;
+it does **not** mean that version has been approved for integration.
+
 In a pair, one person can lead each stream and review the other's work.
 Working alone, you can manage two sessions, but you do not have to keep
 both agents busy continuously. Pause parallel work when a shared assumption
@@ -147,6 +158,11 @@ Restore the recorded R library in each worktree and confirm the hook is
 enabled. Copy `evidence/TEMPLATE.md` to a task-specific record and write
 the acceptance criteria and baseline commit.
 
+Use a distinct name such as `evidence/thursday-window.md` or
+`evidence/sensor-audit.md`; do not overwrite the template. In each
+worktree, `git branch --show-current` should name that stream's branch.
+`git config --get core.hooksPath` should print `.githooks`.
+
 In `../task-thursday` (exploration is optional):
 
 ```text
@@ -155,22 +171,56 @@ criteria. Identify existing functions to reuse and any ambiguity; do not
 edit files.
 ```
 
-Then ask the primary agent to implement Stream A using the explorer's
-report, write failing tests first, run `make verify`, and report its own
-diff and evidence. Inspect and selectively stage the change yourself
-before authorising the commit.
+Use the explorer's findings if you requested them; otherwise let the
+primary agent inspect the code itself. The implementation request is:
 
-At the same time, in `../task-dropouts`:
+**Prompt — Stream A implementation:** replace the bracketed definition
+with the window you agreed, and send this to the primary agent, not the
+read-only explorer.
+
+```text
+Read AGENTS.md. In this worktree, preserve a Thursday-window count through
+R/ingest.R and its output-column selection. Window: [hours, time zone,
+locations and missing-hour policy agreed above].
+Preserve existing daily totals, train/holdout split, production model,
+raw inputs and dependencies. First identify affected files and unresolved
+assumptions; ask before deciding them. Add tests in
+tests/testthat/test-ingest.R for hour boundaries, a non-Thursday and
+retention in the ingestion output. Implement the smallest change.
+Run make verify and report actual outcomes and checks not performed.
+Do not stage or commit; I will inspect and select the changes first.
+```
+
+In `../task-dropouts`, exploration is also optional:
 
 ```text
 @explore Find the existing train/holdout and sensor-outage conventions
 needed for the Stream B acceptance criteria. Do not edit files.
 ```
 
-Then ask the primary agent to implement Stream B, render the notebook
-and run `make verify`. Add the new notebook's non-interactive render
-command to the `verify` target, so CI and the clean rerun check it too.
-Inspect and selectively stage the change before authorising the commit.
+The implementation must add the new notebook's non-interactive render
+command to `verify`, so CI and the clean rerun check it too. An agent's
+one-off successful render is not enough to make it part of that recipe.
+
+**Prompt — Stream B implementation:** replace the bracketed definitions
+before sending this to the primary agent.
+
+```text
+Read AGENTS.md. Create notebooks/02_sensor_dropouts.Rmd to audit sensor
+quality in the existing holdout period. Use the current split and outage
+conventions; do not change the production model or dependencies.
+Agreed definitions: [sensors, audit dates, low-count rule and expected-day
+denominator assumption]. Report observed zero, positive low-count and
+missing sensor-days separately, with counts and denominators by sensor.
+Describe flags as possible quality problems, not confirmed outages.
+First identify relevant code and ambiguities; ask before deciding them.
+Render the notebook non-interactively and add its render to make verify.
+Run make verify and report commands, outcomes and checks not performed.
+Do not stage or commit; I will inspect and select the changes first.
+```
+
+**Expected result from each agent:** a proposed diff, relevant checks and
+an evidence summary—not automatic permission to accept or merge it.
 
 ### A short implementation-and-evidence loop
 
@@ -209,13 +259,23 @@ has passed.
 
 ## Verify before integration
 
+First finish the human diff review and verification in each worktree.
+Stage the intended source, tests and task evidence, inspect
+`git diff --cached`, then create a local task commit. Confirm
+`git status --short` is empty. If there is no implementation commit,
+the branch comparison below can be empty even while working files contain
+extensive edits.
+
 In each worktree, inspect `git diff main...HEAD` and ask for a separate
 analytical review. The reusable skill is an optional checklist, not a
 second mandatory agent approval:
 
 ```text
-@stats-reviewer Review this branch against main. Focus on leakage, the
-holdout definition, outage handling and unsupported claims.
+@stats-reviewer Review this committed branch against main. Do not edit.
+Read the task's evidence record and assess its acceptance criteria.
+Focus on leakage, the holdout definition, outage handling, denominators
+and unsupported claims. Cite files and distinguish observed evidence
+from assumptions. State checks not performed.
 ```
 
 ::: {.callout-note collapse="true"}
@@ -239,9 +299,14 @@ any dependency changes for weakened checks.
 
 ```sh
 git status --short
-git diff --cached
+git diff main...HEAD
 make verify
 ```
+
+Here the expected status is clean; the branch diff should contain the
+committed implementation and evidence. A repair after review must itself
+be inspected, checked and committed before you integrate. Staging alone
+does not make it part of a merge.
 
 History cleanup and autosquashing are optional extensions, not required
 for acceptance. Do not rewrite shared history.
@@ -376,7 +441,7 @@ presenter for the debrief.
 | Practice | Open implementation | Evidence it produces |
 |----------|---------------------|----------------------|
 | Explicit specification | acceptance criteria + `AGENTS.md` | observable definition of done |
-| Parallel isolation | Git worktrees | separate filesystems and histories |
+| Parallel isolation | Git worktrees | separate working directories, indexes and task branches; shared repository history |
 | Bounded execution | OpenCode permissions + container | declared capability boundaries |
 | Focused change review | diff + selective staging + commits | inspectable scope and history |
 | Automated feedback | hook + CI + `make verify` | repeatable mechanical and computational checks |

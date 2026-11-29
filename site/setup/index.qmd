@@ -9,6 +9,15 @@ mechanical checks.
 
 Budget roughly 30–45 minutes, most of it waiting for downloads.
 
+**Order of work:** install/check the command-line tools → connect an
+approved model → clone the prepared repository → restore its R packages
+→ run the smoke test. A successful installation message is not the final
+check: the tools must work together from your workshop terminal.
+
+Commands in `sh` blocks run in that terminal. The renv installation block
+is R code to run in an R console. The clone section tells you when to
+change into the project directory; run all later project checks there.
+
 ## What are we installing, and why?
 
 The tools have different jobs. We install them beforehand so the workshop
@@ -62,7 +71,8 @@ sudo apt install git    # Debian/Ubuntu
 ```
 :::
 
-Then confirm your identity is configured (agents will commit as you).
+Then confirm your identity is configured (commits made by you or an agent
+use this configured identity).
 This name and email are commit metadata, not login credentials. Use the
 identity appropriate for your teaching/work context:
 
@@ -116,7 +126,7 @@ itself:
 
 ```r
 # in an R console
-install.packages("renv")   # no-op if current
+if (!requireNamespace("renv", quietly = TRUE)) install.packages("renv")
 renv::renv_version()
 ```
 
@@ -135,8 +145,12 @@ R commands.
 make --version
 ```
 
-macOS/Linux: present or via Xcode CLT / package manager.
-Windows: use Git Bash + `choco install make`, or WSL (recommended).
+macOS/Linux: present or available via Xcode Command Line Tools / your
+package manager. On Windows, use one consistent environment: Git Bash
+with Make installed (for example, `choco install make` if Chocolatey is
+already available), or WSL. If using WSL, R, Git, Air, Pandoc and OpenCode
+must all be available **inside WSL**; Windows installations alone do not
+establish that environment.
 
 ## Air formatter
 
@@ -232,6 +246,10 @@ subscriptions can be connected directly; Anthropic currently requires API
 access. Provider policies change, so test the route you plan to use before
 the workshop.
 
+Use a model/provider approved for this workshop and your organisation's
+data policy. The supplied public snapshot is the only data needed here.
+Never paste an API key into a workshop evidence record or commit it.
+
 ::: {.panel-tabset}
 ### ChatGPT Plus / Pro
 
@@ -282,8 +300,10 @@ If you're on Apple Silicon and want to try fully-local models:
 ollama pull qwen3-coder:30b
 ```
 
-Local models are slower than hosted ones but keep code on your machine.
-This is an optional extension, not part of the live core.
+Local inference can keep model requests on your machine, but speed
+depends on hardware and model size. Web tools, plugins and logging may
+still contact other services. This is an optional extension, not part of
+the live core.
 :::
 
 ::: {.callout-important}
@@ -347,6 +367,12 @@ opencode --version                # prints a version
 If all pass you are ready. If one fails, revisit the matching
 section above.
 
+**Expected files:** `make verify` creates
+`data/processed/daily_counts.csv`, `data/processed/metrics.json` and
+`reports/weekly_report.html`. These generated files are ignored by Git;
+`git status --short` should still print nothing. Keep the terminal output
+if a check fails and ask for help before the workshop.
+
 ## The setup script
 
 If you would rather automate the mechanical parts, inspect
@@ -355,9 +381,23 @@ checks for R, Git, Make, Air and an optional container runtime, and reports whic
 manual attention:
 
 ```sh
-curl -fsSL https://mikelydeamore.github.io/wombat-agents-workshop/setup.sh | less
-# satisfied? then:
-bash setup.sh
+curl -fsSL -o setup.sh "paste-the-instructor-provided-setup-script-url-here"
+less setup.sh
+```
+
+Save this installer outside the analytical repository. After cloning,
+run the saved script from the analytical repository root, using its path
+(for example, `bash ../setup.sh` if saved in the parent directory).
+Before cloning, it can check tools, but its repository check will warn.
+Use the script link supplied with the workshop materials; do not assume
+an unpublished website is available. Press `q` to leave `less`.
+Downloading and viewing the script does not execute it.
+
+Once the analytical repository is your current directory, run it using
+the path where you saved it. For example, if it is in the parent directory:
+
+```sh
+bash ../setup.sh
 ```
 
 It deliberately does **not** install R or a container runtime on its own;

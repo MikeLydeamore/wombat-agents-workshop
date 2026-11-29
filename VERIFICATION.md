@@ -4,6 +4,41 @@ The executable example was checked from outer source commit `63e5cdf`.
 Subsequent edits add teaching notes and this verification record, not
 changes to the computational pipeline.
 
+## Participant-notes clarity review
+
+Reviewed all ten notes chapters against the revised slide narrative,
+checking motivation, named tasks, prerequisites, commands, expected
+results, repository state and live-versus-reference boundaries.
+
+Changes include an exercise journey table, explicit entry/exit states,
+an explanation of the unit-test syntax, known-fixture cleanup steps,
+labelled read-only and implementation prompts, and a clear capstone
+sequence from local task commit to branch review to integration.
+The clean-rerun demo now states which branch/version is being compared.
+Setup distinguishes downloading, inspecting and executing a saved script
+and explains the consistent Windows/WSL environment requirement.
+
+The optional bare-store example now attaches its checkouts to the store
+it describes. Recovery uses a named rescue branch. Fixup uses a controlled
+two-commit example. Rerere uses a deterministic text conflict rather than
+historical analytical changes that obscure the Git mechanism.
+
+- The three MAPE examples were executed against the existing function:
+  positive-only percentage, zero exclusion and perfect predictions passed.
+- Disposable Git repositories checked bare-store attachment, reflog
+  recovery, fixup/autosquash and the exact rerere command blocks, including
+  replay of the saved resolution and a clean final status.
+- OpenCode permission and reviewer explanations were checked against
+  the current official permissions and agents documentation.
+- All ten notes pages rendered; internal links/fragments and the six
+  shared slide/notes activity handoffs passed their checks.
+- Desktop (1440×900) and phone-width (390×844) checks found wide reference
+  tables escaping four pages. A mobile-only table scrolling rule fixed
+  page-level overflow; all ten pages passed the repeated check.
+- No analytical source, exercise fixtures, dependencies or live timing
+  requirements were changed. These are documentation checks, not a
+  classroom comprehension or timing validation.
+
 ## Staging walkthrough
 
 The former command-only “Stage a decision” slide is now three slides:

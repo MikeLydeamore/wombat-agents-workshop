@@ -8,6 +8,12 @@ commit. This chapter automates some of that repeated work. By the end,
 you should be able to explain what a Git hook does, interpret a rejected
 commit and distinguish local feedback from an integration requirement.
 
+**Starting point:** the clean `practice-mape-test` branch from Exercise 2.
+**Action:** enable an inspected hook, deliberately stage an unformatted
+second test, observe rejection, then format and restage it.
+**Expected result:** both tests are committed, the hook passes and the
+working tree is clean. The failed first commit is intentional.
+
 ## The problem: good intentions are easy to forget
 
 Suppose the team agrees to use one R style, leave raw data untouched and
@@ -188,6 +194,7 @@ addition is still staged. You have not lost the test.
 
 ```sh
 make format
+git status --short
 git diff
 git diff --cached
 ```
@@ -199,6 +206,10 @@ that index. This is not a broken formatter; it is Git preserving your
 earlier staging decision.
 
 ### 3. Restage and commit the intended version
+
+This time `git add -p` compares the formatted working file with the
+unformatted staged copy. You are accepting the **formatting update**,
+not adding the original test for the first time.
 
 ```sh
 git add -p

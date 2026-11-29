@@ -10,6 +10,10 @@ would make the proposed change acceptable.
 what the starting version does, distinguish an instruction from a check,
 and turn a small request into evidence you can inspect.
 
+**Your task here:** run the baseline, locate `mape()` and its test file,
+then specify the test requested below. **Do not edit code or launch an
+implementing agent yet.** Exercise 2 supplies the proposed response.
+
 ## Why start with a baseline?
 
 Imagine asking an agent to add a test. Afterwards, an accuracy check fails.
@@ -162,6 +166,10 @@ being asked to choose an unspecified test somewhere else in the project.
 
 ### What should this test expect?
 
+A **unit test** calls a small piece of code with controlled inputs and
+compares its output with an expected answer. Here we test the metric
+function—not the accuracy of a newly fitted forecasting model.
+
 MAPE is mean absolute percentage error: for positive actual counts, take
 the absolute error divided by the actual count, average those ratios, and
 multiply by 100. This project's `mape()` excludes actual counts of zero.
@@ -194,12 +202,17 @@ test_that("MAPE excludes zero actuals and reports percentages", {
 })
 ```
 
+`c(...)` constructs an R vector. Values in corresponding positions form
+one observation: `(0, 999)` and `(100, 90)`. `test_that()` names the test;
+`expect_equal(actual_result, expected_result)` checks its result. Here
+the expected `10` is the percentage we calculated, not a second function
+call.
+
 It belongs in `tests/testthat/test-train.R`. Read it here to understand
 the requested behaviour; do not paste it into the project during
 Exercise 1, because Exercise 2's fixture adds it for everyone.
 
-A **unit test** checks a small piece of behaviour with controlled inputs.
-Here it needs neither the full dataset nor a newly fitted model. If a test
+This test needs neither the full dataset nor a newly fitted model. If a test
 calculates its expected answer by calling `mape()` again, it merely checks
 that the function agrees with itself.
 

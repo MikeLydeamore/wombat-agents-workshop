@@ -8,6 +8,11 @@ By the end of these two chapters, you should be able to assign a task to
 a separate checkout, explain what is and is not isolated, and review its
 result before combining it with another change.
 
+**Starting point:** the previous exercises are committed on
+`practice-mape-test`. **Action:** return the original checkout to `main`
+and create two task directories. **Expected result:** three checkouts,
+with no capstone implementation yet. Then continue to Part B.
+
 ## Why a branch alone is not enough for concurrent agents
 
 A **branch** is a name pointing to a commit. As you commit on that branch,
@@ -102,6 +107,11 @@ git branch --show-current
 git status --short
 Rscript -e 'renv::restore(prompt = FALSE)'
 ```
+
+For example, from the original repository root, `cd ../task-thursday`
+opens the first worktree. Open the second terminal separately and use
+`cd ../task-dropouts` **from the original repository root**, not from
+inside `task-thursday`. These are sibling directories.
 
 `pwd` prints the current directory; the branch command should print
 `feature-thursday-late`; the status should be clean. Repeat the environment

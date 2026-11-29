@@ -6,6 +6,12 @@ This chapter completes the 20-minute delegation segment. Use the prepared
 configuration rather than spending live time writing configuration files.
 The goal is to understand the boundary, not memorise OpenCode syntax.
 
+**Starting point:** the two clean task worktrees from Part A.
+**Action:** inspect the supplied policy and make one read-only request.
+**Expected result:** a source-backed explanation, with no implementation
+edits. The later implementation and reviewer prompts are **reference for
+the capstone**, not extra tasks to complete in these 20 minutes.
+
 ## What are we delegating?
 
 A coding agent is more than a text generator when it can use tools. It can
@@ -85,7 +91,7 @@ pushing the branch. Then launch OpenCode:
 opencode
 ```
 
-Ask:
+**Prompt — read-only inspection (type this into OpenCode):**
 
 ```text
 Find where the train/holdout split is defined. Cite the file and explain
@@ -108,6 +114,12 @@ approve bypassing a hook just to finish an exercise.
 The expected output is a short explanation with file references—not a
 new modelling implementation. The absence of edits is part of completing
 this request successfully.
+
+**Check the result:** open the cited lines and confirm which observations
+are used for fitting and which are held out for evaluation. An answer
+without a verifiable source reference is not complete. In a terminal in
+that same worktree, run `git status --short`; it should still print nothing.
+Do not make an edit or attempt a push simply to test the permission table.
 
 ::: {.callout-warning}
 Permissions are an approval policy, not an operating-system sandbox.
@@ -195,6 +207,12 @@ Assess the acceptance criteria, leakage, split, outage handling,
 denominators and unsupported claims. Cite files and distinguish observed
 evidence from assumptions. State checks not performed.
 ```
+
+This prompt is for a task branch **after its reviewed implementation has
+been committed**, as described in the capstone. A committed-branch diff
+does not include unstaged or staged-but-uncommitted edits. If you want
+those reviewed instead, explicitly ask for the current working and staged
+diffs.
 
 The reviewer has its own configured permissions; do not assume it is
 automatically restricted to a subset of the implementer's tools. In our

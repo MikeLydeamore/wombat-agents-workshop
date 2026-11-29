@@ -62,14 +62,28 @@ This is an **instructor demonstration**. Follow and predict the outcomes
 without changing your prepared task worktrees. The commands are provided
 so you can repeat the demonstration later.
 
+**Live route:** predict what a clone contains, follow the
+[fresh-checkout comparison](#worked-example-reconstruct-the-committed-project)
+and [missing-helper example](#live-prediction-the-missing-helper), then
+compare the instructor's prepared container output. At the
+[finished checkpoint](#demo-01-finish), explain what was and was not
+reproduced. The Dockerfile and build instructions below are reference;
+do not start a participant build during this demonstration.
+
 ### Worked example: reconstruct the committed project
 
 A **clone** creates another repository checkout with its own Git metadata.
 Unlike a worktree, it does not share the original repository's local
 configuration. Both still use the same host machine in this demonstration.
 
-Commit the reviewed work first. From the original example checkout, inspect
-the status and note the source commit and metrics:
+Choose the committed version you intend to demonstrate. At this point in
+the live sequence the original checkout is on `main`, while the two
+practice-test commits remain on `practice-mape-test`. The demo may use
+the unchanged `main` baseline; it does not need to merge those practice
+commits. If demonstrating another version, select and verify it first.
+
+From that example checkout, inspect the status and note the source commit
+and metrics:
 
 ```sh
 git status --short
@@ -100,6 +114,11 @@ artefacts. Confirm the new checkout's commit matches the intended source
 commit and that the run regenerates data, metrics and the report. Compare
 reported quantities, not merely exit codes or HTML bytes; record numerical
 tolerances where relevant.
+
+**Expected result:** the source commit identifiers match; `make verify`
+recreates the ignored outputs; the JSON quantities agree with the source
+run. If the identifiers differ, resolve the source-version mismatch before
+interpreting any numerical difference.
 
 For the unchanged workshop baseline, the JSON should report Bourke Mall
 North MAPE of `15.6283`, 4,974 training rows and 627 holdout rows. For a

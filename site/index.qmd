@@ -67,10 +67,9 @@ produce it.
 
 ## What would it mean to trust the result? {.unnumbered}
 
-In this setting, reproducibility means more than rerunning the final script.
-Another analyst should be able to reconstruct what an agent was asked to
-do, what it changed, which tools it used, how its work was checked and why
-the result was accepted. We will distinguish three related goals:
+We want another analyst to reproduce the result **and** understand why we
+accepted it. That requires both a rebuild procedure and a review record.
+These support three distinct goals:
 
 - **reproducibility** — can we obtain the same result again?
 - **validity** — is the result statistically and substantively defensible?
@@ -82,7 +81,7 @@ valid description of the calculation. Conversely, an analyst may obtain
 a plausible result interactively but be unable to hand over the files and
 environment that produced it.
 
-The workshop's opening example is concrete: the sample report describes
+One example in the opening discussion is concrete: the sample report describes
 a “7-day rolling average”, while its plot uses a smoother rather than a
 calculated seven-day rolling mean. Rendering the report does not detect
 that mismatch. We use it to ask what evidence would be needed for a claim,
@@ -134,11 +133,24 @@ You will be able to:
 
 Our working repository is [`melb-pedestrian-forecasts`](https://github.com/MikeLydeamore/melb-pedestrian-forecasts): an R project that ingests the [City of Melbourne Pedestrian Counting System](https://data.melbourne.vic.gov.au/explore/dataset/pedestrian-counting-system-monthly-counts-per-hour/information/) (CC BY 4.0), engineers features, fits forecast models, and renders a weekly foot traffic report.
 
+That link identifies the source project; it is **not the setup instruction**.
+Use the instructor-supplied prepared repository and `workshop-start` tag
+described in [Setup](setup/index.qmd#clone-the-workshop-repository).
+
 The repository retains a realistic history, including a planted regression
 for an optional bisection exercise. The live workshop starts from a checked,
 passing baseline and introduces a deliberately flawed proposed change.
 
 ### How the exercises build towards the answer {.unnumbered}
+
+| Activity | Why we do it | What you leave with |
+|---|---|---|
+| Exercise 1: define “done” | Know what the requested test must demonstrate | Baseline and written criteria; no edits |
+| Exercise 2: review a flawed response | Separate the requested test from unrelated changes | One focused test commit on `practice-mape-test` |
+| Exercise 3: make a commit fail | See a hook check the staged version | A second test commit and an enabled hook |
+| Exercise 4: prepare bounded tasks | Separate editing locations and inspect permissions | Two clean worktrees; a checked read-only explanation |
+| Demo 1: clean rerun | Expose dependencies the original session hides | An understood source/results comparison; no participant edits |
+| Exercise 5: capstone | Apply the workflow to the client's question | Reviewed combined analysis, rerun and qualified handover |
 
 We begin with a specific proposed unit test for the existing `mape()`
 function in `R/train.R`, to be added to `tests/testthat/test-train.R`.
@@ -212,7 +224,15 @@ there for later independent use.
   are R code, and `text` blocks show example output or prompts. Text after
   `#` in a shell command is a comment. Do not type example output as a
   command. The default terminal examples assume a POSIX-style shell
-  (Git Bash or WSL on Windows).
+   (Git Bash or WSL on Windows).
+- **Where to run commands:** unless stated otherwise, use the root of the
+  prepared analytical repository, where `Makefile` and `AGENTS.md` live.
+  `../task-thursday` and `../task-dropouts` are sibling checkouts, not
+  subfolders of that repository. Before changing files, check `pwd` and
+  `git branch --show-current` if you are unsure which terminal you are in.
+- **What to type into an agent:** blocks labelled **Prompt** are requests
+  to OpenCode, not terminal commands. Prepared-response examples are
+  teaching fixtures; they are not claims about a live model run.
 - **When something differs:** inspect the discrepancy and use the
   troubleshooting guidance. A deliberate failing example is labelled;
   unexplained failures are not invitations to skip checks.
