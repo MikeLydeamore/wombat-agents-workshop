@@ -33,7 +33,7 @@ def main():
             # Discard only the changes created by this test in its own temp repo.
             run("git", "restore", "--source=HEAD", "--staged", "--worktree", path)
 
-        run("sh", "scripts/install-hooks.sh")
+        run("git", "config", "--local", "core.hooksPath", ".githooks")
         run("sh", ".githooks/pre-commit")
         test = repo / "tests/testthat/test-train.R"
         test.write_text(

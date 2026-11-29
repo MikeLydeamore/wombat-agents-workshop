@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Check rendered exercise handoffs locally; does not assert public deployment."""
+"""Check self-contained slides and the separate legacy notes checkpoints."""
 
 from html.parser import HTMLParser
 import json
+import re
 from pathlib import Path
-from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -81,8 +81,31 @@ def main():
     slides_path = ROOT / "slides/_output/index.html"
     require(slides_path.exists(), "Render slides and site before checking handoffs.")
     slides = Document(slides_path)
-    require("thursday" not in (ROOT / "slides/index.qmd").read_text().lower(),
-            "Use generic workflow framing in the deck; keep extension details in the notes.")
+    # The live deck deliberately has a different sequence from the written notes.
+    tasks = [node for node in slides.nodes if node.tag == "section"
+             and node.has_class("your-turn")]
+    require(len(tasks) >= 1, "Slides need self-contained participant tasks.")
+    for task in tasks:
+        text = normalise(task.text())
+        for label in ("Goal:", "Start:", "Finished when:"):
+            require(label in text, f'{task.attrs.get("id")}: missing {label}')
+        require(re.search(r"[0-9]+ minutes", text),
+                f'{task.attrs.get("id")}: missing working time')
+    dividers = [node for node in slides.nodes if node.tag == "section"
+                and node.attrs.get("data-section-number")]
+    require([node.attrs["data-section-number"] for node in dividers]
+            == ["01", "02", "03", "04"], "Expected four numbered lessons.")
+    for node in slides.nodes:
+        require(not node.has_class("activity-handoff"), "Remove slide notes handoffs.")
+        require(not node.has_class("activity-qr"), "Remove slide activity QR codes.")
+        if node.tag != "a":
+            continue
+        href = node.attrs.get("href") or ""
+        require(not href.startswith(manifest["notes_base_url"])
+                and "site/_site" not in href, "Slides must not link to participant notes.")
+        if href.startswith("#") and len(href) > 1:
+            require(href[1:].lstrip("/") in slides.ids, "Missing slide target: " + href)
+    print(f"PASS: {len(tasks)} self-contained tasks and four slide lessons; no notes handoffs.")
     notes_root = ROOT / "site/_site"
     index = Document(notes_root / "index.html")
     require("exercises" in index.ids, "Notes exercise index is missing.")
@@ -93,31 +116,15 @@ def main():
         notes = Document(notes_root / activity["path"])
         require(activity["anchor"] in notes.ids, identity + ": missing start anchor")
         require(activity["finish_anchor"] in notes.ids, identity + ": missing finish anchor")
-        require(identity + "-slide" in slides.ids, identity + ": missing exercise slide")
         title = activity["label"] + " — " + activity["title"]
         require(title in normalise(notes.ids[activity["anchor"]].text()),
                 identity + ": notes title differs")
-        require(title in normalise(slides.ids[identity + "-slide"].text()),
-                identity + ": slide title differs")
-        slide_card = activity_node(slides, activity, "activity-handoff")
         notes_card = activity_node(notes, activity, "activity-checkpoint")
         for field in ("start", "finish", "outcome"):
-            require(normalise(activity[field]) in normalise(slide_card.text()),
-                    identity + ": slide " + field + " differs")
             require(normalise(activity[field]) in normalise(notes_card.text()),
                     identity + ": notes " + field + " differs")
 
         url = manifest["notes_base_url"] + activity["path"] + "#" + activity["anchor"]
-        links = {n.attrs.get("href") for n in slides.nodes if n.tag == "a"}
-        require(url in links, identity + ": missing online instructions link")
-        finish_url = (manifest["notes_base_url"]
-                      + activity.get("continuation_path", activity["path"]) + "#"
-                      + activity.get("continuation_finish_anchor", activity["finish_anchor"]))
-        require(finish_url in links, identity + ": missing direct finish-checkpoint link")
-        local = "../../site/_site/" + activity["path"] + "#" + activity["anchor"]
-        require(local in links, identity + ": missing local instructions link")
-        require((slides_path.parent / urlsplit(local).path).resolve().exists(),
-                identity + ": local notes file does not exist")
         require(activity["path"] + "#" + activity["anchor"] in index_links,
                 identity + ": missing exercise-index link")
         svg = ET.parse(ROOT / "slides/assets/activities" / (identity + ".svg"))
@@ -133,7 +140,7 @@ def main():
             require(any(n.attrs.get("href") == part_b for n in notes.nodes if n.tag == "a"),
                     identity + ": Part A does not link to Part B")
         print("PASS:", title)
-    print("Local targets, shared checkpoints and QR metadata match.")
+    print("Separate notes checkpoints, local targets and notes QR metadata match.")
     print("Public/internal hosting availability is a separate delivery check.")
 
 

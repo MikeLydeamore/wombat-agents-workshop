@@ -33,10 +33,10 @@ and open `slides/_output/index.html`. The standalone Reveal.js deck follows
 the same workshop sequence, with exercise holding slides and speaker notes.
 See `slides/README.md` for style references and presentation controls.
 
-Exercise numbers, titles and start/finish checkpoints are shared with the
-notes through `activities.json`. Build both projects to use local exercise
-links. QR codes and online links need the real delivery URL configured and
-the matching notes published; see the delivery checklist in `slides/README.md`.
+The deck contains self-contained “Your turn” tasks for Git review, hooks,
+worktrees and containers. The written notes remain a separate, longer
+reference; their legacy checkpoints are maintained through `activities.json`.
+The slides do not link to the notes or use QR handoffs.
 
 After committing source changes, run `python3 tools/test_quality_gates.py`
 to smoke-test the staged-snapshot hook and review fixture in a disposable
@@ -74,14 +74,27 @@ uncommitted source/configuration changes.
 Commit the workshop source changes first, then choose a **new** destination:
 
 ```sh
-bash tools/prepare_workshop.sh ../wombat-participant
+bash tools/prepare_workshop.sh ../wombat-participant workshop-start-v2
 git -C ../wombat-participant log --oneline -3
 ```
 
-The script clones the historical bundle, overlays the example files from
-the outer commit, commits the passing baseline on `main`, and tags it
-`workshop-start`. It never rewrites the existing nested repository. It
-does not publish anything.
+The script clones the historical bundle, replaces its tracked files with
+the example snapshot from the outer commit, commits the baseline on `main`
+and tags it `workshop-start-v2`. Removing the previous tracked snapshot
+ensures deleted helpers do not remain in the export. It never rewrites
+the nested development repository and does not publish anything.
+
+For a later public release, use the existing participant remote as the
+third argument and a new tag as the second. This preserves published
+history and allows a normal fast-forward update to `main`:
+
+```sh
+bash tools/prepare_workshop.sh ../wombat-release workshop-start-v2 \
+  https://github.com/MikeLydeamore/wombat-agents-workshop-exercises.git
+```
+
+Choose a new destination and unused version tag each time. The script
+refuses to reuse an existing tag.
 
 Restore and verify before distributing it:
 
@@ -104,10 +117,10 @@ required checks and reviewer approval on the host, and test the setup on
 the teaching machines. Action versions use release-major tags; pin them
 to reviewed full commit SHAs for a hardened deployment.
 
-The public exercise repository above contains the initial prepared
-`workshop-start` baseline. Website deployment does **not** update it.
-For later exercise changes, review and test a new prepared version before
-publishing it; do not silently move a tag already used by participants.
+Participants use the versioned `workshop-start-v2` baseline. The original
+`workshop-start` tag remains available for earlier materials. Website
+deployment does **not** update the exercise repository. Test each new
+prepared release before publishing it; never move an existing release tag.
 
 ## Reproduce the website build
 
@@ -128,23 +141,19 @@ python3 tools/assemble_site.py
 
 The final command creates `_publish/` from rendered files only and checks
 its internal links. It refuses to overwrite an existing directory; for a
-later local build, pass `--output` with a new directory name. Assembly
-replaces the deck's development-only notes paths with same-site links.
-The original rendered layout retains working offline links.
+later local build, pass `--output` with a new directory name. The
+self-contained deck embeds its assets and can also be presented offline.
 
 ### Instructor preparation
 
-- Follow `site/setup/index.qmd` in a fresh participant clone.
-- Open with the reliable daily-report question, what the observations
-  measure, and the gap between an hourly request and the daily pipeline.
-- Then use the retained rolling-average wording defect to illustrate a
-  report that renders successfully but makes an unsupported claim.
-- Rehearse both planted review problems and hook failure/recovery.
-- Build/test the container beforehand; keep recorded metrics as fallback.
-- Prepare a disposable hidden-helper demonstration.
-- Allow model/render time within the 45-minute capstone; trim scope, not checks.
-- Keep bisection, advanced history editing, local-model comparison and skill
-  authoring as optional extensions.
+- Follow `site/setup/index.qmd` in a fresh public clone at `workshop-start-v2`.
+- Rehearse the slide sequence: baseline, selective Git review, hook failure
+  and restaging, then two bounded test changes in separate worktrees.
+- Build the container before teaching and record its source commit and
+  metrics. Docker remains optional for participants.
+- Compare a clean-clone rebuild with the accepted source run. Record
+  incomplete checks rather than claiming success.
+- Use the longer participant notes for optional extension material.
 
 `tools/build_history.sh` is the legacy destructive history generator.
 Do **not** run it in an existing checkout; use the non-destructive

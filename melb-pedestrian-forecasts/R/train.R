@@ -76,9 +76,10 @@ train_main <- function() {
   model <- fit_baseline(features)
 
   metrics <- c(
-    c(1, 35, 31) |>
+    c(1, 2, 35, 31) |>
       rlang::set_names(c(
         "mape_bourke_mall_north",
+        "mape_bourke_mall_south",
         "mape_southbank",
         "mape_lygon"
       )) |>

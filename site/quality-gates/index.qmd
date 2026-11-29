@@ -149,7 +149,7 @@ failure; we are not replacing or rewriting the previous test.
 Enable the inspected hook:
 
 ```sh
-sh scripts/install-hooks.sh
+git config --local core.hooksPath .githooks
 git config --get core.hooksPath
 ```
 
@@ -159,10 +159,9 @@ The second command should print:
 .githooks
 ```
 
-This is a repository-local setting, not a change to every repository on
-your computer. The installer refuses to replace an existing *different*
-hooks path. If that happens, discuss integrating the check into the
-existing setup rather than overwriting it.
+This enables the hook for this repository. The hook is already committed
+as executable; cloning the repository preserves that executable flag.
+The `--local` option leaves the configuration of other repositories unchanged.
 
 ### 1. Create a harmless style failure
 
@@ -292,7 +291,7 @@ part of that list.
 ## Troubleshooting
 
 - **No hook seems to run:** check `git config --get core.hooksPath`, confirm
-  you ran `sh scripts/install-hooks.sh` here and read any installer error.
+  you ran `git config --local core.hooksPath .githooks` in this repository.
 - **Air is missing or the wrong version:** use the version pinned in
   [Setup](../setup/index.qmd); do not remove the check to proceed.
 - **The file looks formatted but the commit fails:** inspect

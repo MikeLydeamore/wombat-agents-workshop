@@ -17,7 +17,7 @@ local({
   message("3/3: Render the weekly report")
   rmarkdown::render(
     "reports/weekly_report.Rmd",
-    params = list(sensor_id = 1),
+    params = list(sensor_id = 2, end_date = "2026-08-20"),
     envir = new.env(parent = globalenv()),
     quiet = TRUE
   )

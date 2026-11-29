@@ -1,6 +1,6 @@
 ---
 title: "Reproducible analysis with coding agents"
-subtitle: "Specify, change, inspect, check, reproduce"
+subtitle: "What changed? What should we keep? Can we run it again?"
 author: "Michael Lydeamore"
 date: ""
 title-slide-attributes:
@@ -9,1387 +9,952 @@ title-slide-attributes:
   data-background-position: center
 ---
 
-## Today’s structure {#workshop-outline}
+## Today’s workshop {#workshop-outline}
 
-:::: {.columns}
-::: {.column width="50%"}
-1. [Why this workflow?](#why-this-workflow)
-2. [Establish the baseline](#establish-the-baseline)
-3. [Review changes with Git](#review-changes-with-git)
-4. [Automate the checks](#automate-the-checks)
-:::
-::: {.column width="50%"}
-5. [Delegate safely](#delegate-safely)
-6. [Reproduce the result](#reproduce-the-result)
-7. [Capstone](#capstone)
-8. [Debrief and takeaways](#debrief-and-takeaways)
-:::
-::::
+We have an analysis that works. We want to change it with an agent.
+
+1. [**Git:** choose which changes to keep](#git-review).
+2. [**Hooks:** run the routine checks automatically](#hooks).
+3. [**Worktrees:** give separate tasks separate working files](#worktrees).
+4. [**Containers:** run the analysis in a recorded environment](#containers).
 
 ::: {.takeaway}
-Three hours, including hands-on work and a break after section 4.
-:::
-
-::: {.activity-index-link}
+I’ll show a small example, then it’s your turn.
 :::
 
 ::: {.notes}
-Use this as the navigable map rather than another content slide to explain
-at length. The first four parts establish scope, review and automated
-checks; after the break we delegate, reconstruct and integrate the work.
-The agenda links jump to the numbered section dividers. Each divider
-states the next goal; the footer identifies the current section on
-ordinary slides. The detailed timing remains in the presenter notes and
-participant materials.
+Five-minute introduction, including the title. Three hours total: opening
+25 minutes; Git 40; hooks 30; break 10; worktrees 40; containers 25;
+debrief 10. No capstone. Ask who has used an agent to edit several files
+and then wondered what actually changed. Assume basic R and terminal
+use, but explain staging, hooks, worktrees and containers from scratch.
+All participant instructions are on the slides. There is no notes handoff.
 :::
 
-# Why this workflow? {#why-this-workflow .section-slide data-background-color="#006dae" data-section-number="01" data-section-label="Why this workflow?"}
+## Before we start: tools check {#tools-check}
 
-::: {.section-number}
-01 / 08
-:::
+Run these in a **terminal at the analysis project root**.
 
-::: {.lede}
-Faster changes need evidence, not just confidence.
+| Tool | Check |
+|---|---|
+| Git | `git --version` |
+| R 4.6.1 | `Rscript --version` |
+| Air 0.12.0 | `air --version` |
+| OpenCode | `opencode --version` |
+| R packages / renv | `Rscript -e 'renv::status()'` |
+| Pandoc, available to R | `Rscript -e 'rmarkdown::pandoc_available()'` |
+| Docker **(optional)** | `docker info` |
+
+::: {.small}
+Expect version numbers, no renv issues and Pandoc `TRUE`. Use any editor
+and browser. Launch `opencode` and ask “Say ready without using tools”
+to check model access.
 :::
 
 ::: {.notes}
-Open section one. This divider makes the framing an explicit part of the
-workshop, rather than an unlabelled preamble. The opening discussion and
-examples occupy the first 15 minutes, including the agenda.
+Include this readiness check in the five-minute introduction, immediately
+after the overview. Participants should already have completed installation.
+Use the same terminal they will use for the exercises, in the prepared
+analysis repository containing renv.lock and run_pipeline.R. R 4.6.1 is the
+version recorded by that lockfile; Air must print air 0.12.0. renv::status()
+should report a synchronised project; if dependencies are missing, restore
+with Rscript -e 'renv::restore(prompt = FALSE)'. Pandoc must be discoverable
+from R, even if an editor can render reports. A version response from
+OpenCode only checks the executable, not model authentication; use the
+short no-tools prompt to confirm model access. docker info checks the
+running daemon as well as the installed client; a Docker failure does not
+block participants because the container demonstration has a fallback.
+No particular editor is required. Pair anyone with a setup problem while
+helping them resolve it; do not extend the introduction into installation.
 :::
 
-## The decision we are supporting
+## Here is our existing analysis
 
-You are the analytics team at **Wombat Analytics**.
+```text
+Hourly pedestrian counts
+          ↓ R/ingest.R
+Daily totals
+          ↓ R/train.R
+Model and error metrics
+          ↓ reports/weekly_report.Rmd
+Weekly report
+```
 
-> “We need a reliable daily foot-traffic report.
-> Can another analyst reproduce the numbers—and explain their limits?”
-
-The client needs a useful answer, not a new model for its own sake.
+**One command:** `Rscript run_pipeline.R`
 
 ::: {.notes}
-Start with the client before tools or safeguards. Wombat Analytics and the
-client are fictional. Ask what participants would want to know before
-recommending an analysis: locations, dates, units, available data
-and the meaning of “trust”. Do not begin with Git commands. An appropriate
-answer may be a clear description and a data-quality caveat rather than a
-more elaborate forecasting method. This is the question we return to in
-the capstone, not an unrelated story to motivate the first five minutes.
+Start the 20-minute opening example. Open the prepared exercise project
+in the editor, not the workshop website checkout. The data are the supplied
+public City of Melbourne snapshot. We need only understand the flow,
+not the forecasting model. Show run_pipeline.R and its ingest, train and
+render calls. Do not tour every helper or explain model coefficients.
+Use the setup-ready project with R, its restored renv library, Air 0.12.0,
+Pandoc, Git and OpenCode already available.
 :::
 
-## What the existing report shows
+## This is what we want to keep producing {#what-the-existing-report-shows}
 
-**Bourke Street Mall (North)** · observed daily foot traffic
-
-![](assets/outputs/weekly-report.png){width=900px fig-alt="Observed daily pedestrian counts at Bourke Street Mall (North), with a 231-day gap in records and a smoother drawn across that gap."}
+![](assets/outputs/weekly-report.png){width=900px fig-alt="The existing report’s chart of observed daily pedestrian counts with a fitted smoother."}
 
 ::: {.chapter-ref}
-No sensor-1 records: 11 November 2025–29 June 2026 (231 days).
+A real output from the supplied analysis. The line is a smoother.
 :::
 
 ::: {.notes}
-Show a real output before explaining the repository or its safeguards.
-This is the actual figure captured from a freshly rendered baseline
-report, not a mock-up or an agent-generated illustration. The bars show
-observed daily counts for the selected sensor; the line is geom_smooth,
-not a model forecast. Ask what participants notice about the variation
-and low counts, without diagnosing every low day as an outage.
-The snapshot contains no sensor-1 rows from 2025-11-11 through 2026-06-29,
-although the other sensors have records during that interval. The cause
-is not established here; missing records are not observed zeros.
-The report uses the latest 84 available sensor-date rows, which span
-315 calendar days from 2025-10-11 through 2026-08-21. It labels those
-rows “last 12 weeks” and draws a smoother across the missing period.
-Point out that mismatch explicitly rather than presenting the figure
-as a complete recent series. We return to its
-rolling-average wording later. Here the purpose is to establish the
-concrete analytical product we want to be able to inspect and reproduce.
-Refresh this screenshot after a deliberate baseline change using
-tools/capture_report_output.cjs; keep the dataset/source version recorded.
+Show the real report screenshot, then the live HTML. We are preserving a
+working analytical product while changing its code. The line is a fitted
+smoother, not a future forecast. Counts describe passages at a sensor,
+not unique customers. Avoid a separate lecture on the data or MAPE values.
+The screenshot is a baseline illustration, not a promised output for every
+later source version.
 :::
 
-## The numbers produced alongside it
+## Your turn: run the starting version {#your-turn-baseline .your-turn}
 
-**`daily_counts.csv`** · one selected sensor-day:
+**Goal:** find the output you will be protecting. **5 minutes.**
 
-| Sensor | Date | Pedestrian count |
-|---|---|---:|
-| 1 | 2024-08-23 | 22,449 |
-
-**`metrics.json`** · mean absolute percentage error:
-
-| Sensor | Holdout MAPE (rounded) |
-|---|---:|
-| Bourke Mall North | 15.6% |
-| Southbank | 40.0% |
-| Lygon | 37.2% |
-
-::: {.notes}
-These values come from actual pipeline outputs, not hypothetical results.
-The daily row is a selected example, not necessarily a date in the plotted
-recent window or in the holdout; we trace it in the repository walkthrough.
-The unrounded JSON values are 15.6283, 39.9879 and 37.1865. Briefly introduce
-MAPE as mean absolute percentage error, with smaller values meaning
-smaller errors under this metric; calculate a simple example later.
-The existing evaluation excludes daily counts at or below 1000.
-These are conditional evaluation summaries, not proof that the forecasts
-are adequate for every use or sensor. In particular, a passing accuracy
-guard for one sensor does not establish adequate accuracy for all three.
-We have produced files and plausible-looking results; our next question
-is what observations, choices and checks sit behind them.
-:::
-
-## What do we actually observe?
-
-- A sensor records **pedestrian counts by location, date and hour**.
-- A low count could reflect quiet streets or a data-quality problem.
-- An absent observation is not the same as an observed zero.
-
-::: {.takeaway}
-These are not counts of unique customers, purchases or revenue.
-:::
-
-::: {.notes}
-Now connect the displayed outputs to the City of Melbourne Pedestrian
-Counting System and the public CC BY 4.0 snapshot used here. One person
-may pass a sensor repeatedly, and passing a location does not establish
-that they entered a business. The project's known quirks include outages,
-clock changes and different sensor start dates. Do not claim every low
-value is a diagnosed outage. Understanding these observations is necessary
-to interpret the chart and metrics we just saw. Live work uses only the
-supplied public data, not confidential internal data.
-:::
-
-## Why does analytical work become fragile?
-
-- A result depends on an object or file that exists only on one laptop.
-- Decisions about time windows and missing values remain implicit.
-- Several edits arrive together, so nobody knows which changed the result.
-
-::: {.fragment}
-These problems existed **before coding agents**.
-:::
-
-::: {.notes}
-Make the failure mechanisms recognisable. An analyst creates a helper
-interactively, adjusts a filter while exploring, installs a package, then
-shares the final script rather than the process that produced it. Each
-local action can be reasonable, but the handover can be incomplete.
-A colleague may get different counts or the same counts with a different
-meaning. This is not an accusation of carelessness or a claim that all
-existing workflows are broken. Ask for one brief familiar example rather
-than a long discussion of tools.
-:::
-
-## What changes when an agent helps?
-
-Agents can explore code, draft tests and implement routine changes quickly.
-
-They can also make **more decisions, in more files, before you inspect them**.
-
-::: {.takeaway}
-The benefit is faster implementation. The risk is accepting unexamined
-changes faster too.
-:::
-
-::: {.notes}
-Give a balanced reason for using agents. They can lower the cost of
-finding relevant code, writing a first implementation and repeating
-mechanical work. They can also interpret an ambiguous request by choosing
-their own assumptions, adding dependencies or rewriting adjacent code.
-Parallel sessions increase the volume and interaction of changes.
-Agents amplify existing workflow weaknesses; they do not invent every
-reproducibility problem. The workshop therefore teaches evaluation and
-handover alongside delegation, not a contest between model providers.
-:::
-
-## “I’ve made a few helpful changes”
-
-> “Added the requested metric test, simplified the model,
-> and updated the README. Everything runs.”
-
-::: {.fragment .question}
-Which choices needed an analytical decision—not just code?
-:::
-
-::: {.notes}
-This is an illustrative agent message, not a recorded run or a description
-of accepted workshop changes. It previews the prepared response to the
-metric-test request. A test request does not authorise a changed model
-or an unrelated README suggestion. Ask which edits help meet the request
-and which require a separate decision. We later inspect the concrete diff
-rather than accept the summary.
-:::
-
-## Three different questions
-
-- **Reproducibility:** can another analyst rebuild the reported results?
-- **Validity:** do the definitions, exclusions and interpretation answer the question?
-- **Auditability:** can we explain the changes and why we accepted them?
-
-::: {.notes}
-Name the three goals after the audience has a reason to distinguish them.
-Repeating an incorrect time filter gives a reproducible wrong answer.
-A plausible result from an interactive session can still be impossible
-to hand over. An agent transcript may explain decisions but is not a
-replacement for the accepted source and rebuild procedure. We need not
-regenerate identical agent edits to reproduce the accepted analysis.
-:::
-
-## A report that renders successfully
-
-The report promises a **“7-day rolling average”**.
-
-The plotting code uses:
-
-```r
-geom_smooth(aes(y = pedestriancount), se = FALSE)
-```
-
-::: {.fragment .question}
-What did successful rendering actually establish?
-:::
-
-::: {.notes}
-This is an existing, deliberately retained wording defect in the workshop
-report, not a newly manufactured result. geom_smooth does not calculate
-a seven-day rolling mean. Rendering establishes execution, not agreement
-between the label and the calculation. Record the issue as a validity
-finding, but do not silently expand the later test-only task to fix it.
-This distinction returns in the capstone: review must address claims as
-well as commands.
-:::
-
-## From a request to a handover
-
-1. **Specify:** agree the quantity and permitted changes.
-2. **Change:** implement one reviewable piece of work.
-3. **Inspect:** check scope, assumptions and claims.
-4. **Check:** test the behaviour we require.
-5. **Reproduce:** rebuild and explain the accepted result.
-
-::: {.notes}
-Connect the coming tools to problems we have already identified.
-Git exposes and records a proposed change; hooks automate fast checks;
-worktrees separate editing locations; permissions bound tool requests;
-a clean rerun tests the handover. None decides the analytical question
-for us. The sequence is a loop: review or rerun findings may send us
-back to the request. The opening remains 15 minutes including the agenda:
-roughly five on the client, concrete outputs and observations, four on
-fragility and agents, four on evidence and the report example, and two on
-the workflow and transition.
-Keep the full three-hour timetable in the notes rather than on this slide.
-:::
-
-# Establish the baseline {#establish-the-baseline .section-slide data-background-color="#006dae" data-section-number="02" data-section-label="Establish the baseline"}
-
-::: {.section-number}
-02 / 08
-:::
-
-::: {.lede}
-Before asking what changed, know what already worked.
-:::
-
-::: {.notes}
-Begin the 20-minute baseline segment. Ask participants to open the prepared
-analytical repository, not the website repository. Explain that a baseline
-means an identifiable source version plus observed behaviour, inputs and
-environment—not merely a green badge. Spend about eight minutes on the
-guided repository/run/output walkthrough, six on verification and the
-specific metric-test request, and six on participants recording criteria.
-These explanations replace an abstract baseline introduction; they do not
-add a second exercise or extend the segment.
-:::
-
-## Open the project—not just the prompt
-
-Start at **`run_pipeline.R`**. Follow the analysis into:
-
-| Location | What to look for |
-|---|---|
-| `data/raw/` and `R/ingest.R` | Input observations → daily counts |
-| `R/features.R` | Model inputs and train/holdout labels |
-| `R/train.R` | Model fitting, predictions and error metrics |
-| `reports/` and `tests/testthat/` | What we communicate—and what we check |
-
-::: {.notes}
-Have participants open the prepared project in their editor. First open
-run_pipeline.R: point to ingest_main(), train_main() and render(), not
-every line of environment setup. Then locate the four parts in the table.
-The report lives in reports/weekly_report.Rmd; the test we will inspect is
-tests/testthat/test-train.R. AGENTS.md supplies project constraints and
-renv.lock records package versions; the notes retain the full file map.
-Do not read every helper aloud. The purpose is to give participants
-landmarks they will recognise when reviewing a diff.
-:::
-
-## Follow one sensor-day
-
-**Sensor 1 · 23 August 2024** in the supplied snapshot:
-
-```text
-24 hourly observations
-         ↓ aggregate_daily() in R/ingest.R
-One daily row: 22,449 pedestrian counts
-```
-
-The daily row keeps the sensor and date—but no longer contains the hours.
-
-::: {.takeaway}
-The unit changes: an hourly observation → a sensor-day.
-:::
-
-::: {.notes}
-This is a checked example from the actual snapshot, not invented output.
-Use the notes' read-only R commands to select location_id 1 and
-2024-08-23. There are 24 observations with distinct hourday values and
-their counts sum to 22449. Show the same sensor/date in daily_counts.csv
-after running the pipeline. aggregate_daily groups by sensor and date
-and sums pedestriancount; ingestion also joins the sensor lookup.
-The count is passages, not unique people. This example has all 24 hours;
-the existing aggregation sums available rows and does not itself prove
-complete hourly coverage for every sensor-day. Do not introduce a repair
-task here. Ask: which file would you inspect if a daily total looked wrong?
-:::
-
-## Where does the model get its inputs?
-
-**`R/features.R`** adds weekday, month and a train/holdout label.
-
-**`R/train.R`** fits a linear model using:
-
-```text
-Daily count ~ weekday + month + sensor
-```
-
-- **Fit:** observations dated up to and including **31 May 2026**.
-- **Holdout:** later observations, used to assess predictions.
-
-::: {.notes}
-Open prepare_features() and its split assignment, then fit_baseline().
-This formula is a plain-language description of the existing R formula:
-pedestriancount ~ dow + month + location_id. It is one model with
-weekday, month and sensor effects, not a separate fit for every sensor.
-Explain holdout as observations withheld from fitting, so assessment is
-not just agreement with the training data. train_main passes TRAIN_PERIOD,
-currently 2026-05-31, to prepare_features. The traced example is in training.
-evaluate_sensor makes predictions on holdout rows and excludes daily
-counts at or below 1000 before calculating its reported MAPE. That
-production exclusion is separate from mape() ignoring zero actuals.
-The goal is to locate these choices, not teach linear regression theory.
-:::
-
-## Run the existing daily analysis
-
-From R, with the project root as your working directory:
-
-```r
-source("run_pipeline.R")
-```
-
-Read the three progress messages:
-
-1. Build daily counts.
-2. Fit and evaluate the model.
-3. Render the weekly report.
-
-::: {.notes}
-Now run the entry point once, having seen what its calls do. Rscript
-run_pipeline.R is the terminal equivalent and starts a fresh R process.
-The entry point writes daily_counts.csv, metrics.json and the HTML
-report from the frozen snapshot. The JSON stores evaluation metrics,
-not future forecasts. Running an analysis is distinct from testing a
-change; first inspect the generated outputs, then add those checks. This walkthrough stays within
-the existing 20-minute baseline segment.
-:::
-
-## Open the outputs—not just the success message
-
-| Open this file | What should you recognise? |
-|---|---|
-| `data/processed/daily_counts.csv` | One row per sensor/date; find the traced total |
-| `data/processed/metrics.json` | Holdout error metrics and train/holdout row counts |
-| `reports/weekly_report.html` | The selected sensor's recent daily counts and explanatory text |
-
-::: {.takeaway}
-The JSON contains evaluation metrics—not future forecasts.
-:::
-
-::: {.notes}
-Open all three outputs, rather than leaving participants with a terminal
-message. In the CSV find sensor 1, 2024-08-23, count 22449. In the JSON
-point to mape_bourke_mall_north: 15.6283, n_train: 4974, n_holdout: 627.
-Those row counts describe the full feature table's split, not the
-post-exclusion denominator for the single-sensor MAPE. Open the HTML in
-a browser. It shows the selected sensor's recent daily observations and
-a smoother, not a plotted model forecast; recall the retained misleading
-rolling-average label from the opening. A rendered report and model
-metrics are distinct outputs, not proof of each other's validity.
-Generated outputs are ignored by Git; they may exist even with clean status.
-:::
-
-## Record and check what we just ran
+**Start:** terminal in the prepared analysis project, beside `run_pipeline.R`.
 
 ```sh
 git status --short
 git rev-parse HEAD
-Rscript scripts/verify.R
+Rscript run_pipeline.R
 ```
 
-- **Status:** unexplained changes?
-- **Commit:** which source version?
-- **Verification:** which checks actually ran?
+Open `reports/weekly_report.html` and `data/processed/metrics.json`.
+
+**Finished when:** you can show the report and have recorded the commit
+identifier outside the project. Your working tree should still be clean.
 
 ::: {.notes}
-Read output together. Empty short status is the intended starting state,
-not an empty directory. HEAD identifies the checked-out commit. The
-prepared baseline has nine passing assertions and renders the report.
-scripts/verify.R checks formatting and source conventions, reruns
-run_pipeline.R, and runs the tests. A failed command or required skipped check needs
-investigation; package startup messages alone are not failures. Do not
-carry an unexplained failure into every later exercise.
+This is the first participant action, within the opening rather than after
+a long conceptual introduction. Empty status means no tracked or untracked
+changes; ignored generated outputs can still exist. If status is dirty,
+inspect before continuing; seed-review later requires a clean checkout.
+If the pipeline fails, resolve setup before adding changes. Pair anyone
+still restoring packages with someone ready to continue. We do not infer
+correctness just from the command exiting successfully.
 :::
 
-## Locate the function—and its existing test
+## Now we ask for a small change
 
-In **`R/train.R`**, `evaluate_sensor()` calls:
+> Add a unit test for `mape()` in `tests/testthat/test-train.R`.
+> Check that zero actual counts are excluded and that the answer is a percentage.
+> Leave production code unchanged.
 
-```r
-mape <- function(actual, predicted) {
-  valid <- actual > 0
-  mean(abs((actual[valid] - predicted[valid]) / actual[valid])) * 100
-}
-```
-
-Open **`tests/testthat/test-train.R`** beside it.
-
-The existing test guards **model accuracy**. Our new test will check
-**this small function's behaviour**.
-
-::: {.notes}
-Have participants find both files before showing the practice prompt.
-Point at the existing expect_lt accuracy assertion and its unchanged
-17 percent threshold. It fits/evaluates the model; it is not a direct,
-controlled-input test of mape. Point back to valid <- actual > 0 and
-the final * 100 in the function. These are the two behaviours the request
-names. No edits yet. The existing guard and the proposed unit test serve
-different purposes; one does not replace the other.
-:::
-
-## Our practice task: test `mape()`
-
-Function: `mape()` in `R/train.R`.
-
-Add one unit test to `tests/testthat/test-train.R` showing that:
-
-- zero actual counts are excluded;
-- the result is a **percentage**: actual `100`, predicted `90` gives `10`.
-
-Keep production code, data, the split, dependencies and existing thresholds
-unchanged.
-
-::: {.notes}
-This is the exact request whose response participants will review.
-Name the existing function, its source file, the test file and the two
-behaviours; do not leave “one test” as an unspecified task. Exercise 1
-records the acceptance criteria without editing code. Exercise 2's
-prepared fixture supplies the proposed test plus unrelated edits.
-The existing daily forecast has an accuracy metric, so this is a small,
-independently checkable change on which to practise reviewing scope. It
-does not answer the client's full question, improve the model or
-authorise a different metric. The fixture gives everyone the same change
-rather than depending on what different live models generate.
-:::
-
-## What should this test expect?
-
-**MAPE** means mean absolute percentage error.
-
-Start with one observation: **actual count 100, predicted count 90**.
-
-The absolute error is **10**.
-
-**10 / 100 × 100 = 10%**
-
-::: {.takeaway}
-For this input, `mape()` should return **10**, not 0.1.
-:::
-
-::: {.notes}
-Define MAPE as mean absolute percentage error before asking for a
-prediction. With one positive actual count, the mean is simply that
-observation's absolute percentage error. We calculate the expected answer
-independently, rather than calling the function to obtain its own expected
-result. This is about the expected output of a tiny unit test—not deciding
-what the client's analysis should conclude. Do not introduce the zero
-case until the audience understands why 100 versus 90 gives 10%.
-:::
-
-## Now include a zero actual count
-
-| Actual count | Predicted count | Treatment in this function |
-|---|---|---|
-| 0 | 999 | Excluded |
-| 100 | 90 | Included: error is 10% |
-
-The expected result is **still 10**.
+For actual `100` and predicted `90`: **10 / 100 × 100 = 10%**.
 
 ```r
 expect_equal(mape(c(0, 100), c(999, 90)), 10)
 ```
 
-::: {.notes}
-The vectors correspond to the table's rows, in order. The first pair is
-omitted because this existing mape function excludes zero actual counts;
-999 is deliberately arbitrary and must not enter the calculation.
-The only remaining pair is the one we just calculated by hand.
-The assertion checks both zero exclusion and percentage scaling.
-This is not a general rule that zero observations should be removed from
-every analysis, nor the production evaluation's separate low-count
-threshold. It is the current function's contract. The full named test
-belongs in tests/testthat/test-train.R; participants see it in Exercise 2's
-fixture rather than adding it during Exercise 1.
-:::
-
-## Exercise 1 — Define “done” {#exercise-01-slide data-activity-title="exercise-01"}
-
-::: {.activity-handoff data-activity="exercise-01"}
-:::
+The zero row is excluded. The remaining row gives **10**.
 
 ::: {.notes}
-This slide holds during hands-on work; the segment includes the preceding
-explanation. Participants specify the mape function test just described;
-they are not choosing an arbitrary test to review or writing it yet.
-Use evidence/TEMPLATE.md as a compact record. Ask pairs to
-identify one instruction in AGENTS.md, one executable check and one
-question needing judgement. Keep this initial record outside the example
-repository so the next fixture can start from a clean tree. If the tree
-is dirty, inspect rather than
-discard legitimate work. If verification fails, use the setup guidance.
-Do not teach participants to snapshot their personal library over the
-provided lockfile to silence warnings.
+Locate mape in R/train.R and the existing model-accuracy test beside it.
+This requested unit test uses known inputs; it does not need to fit a new
+model. The expected value comes from arithmetic, not another call to mape.
+Excluding zero is this function's existing behaviour, not a recommendation
+for all analyses. Do not add the test yet: the prepared response supplies it.
 :::
 
-# Review changes with Git {#review-changes-with-git .section-slide data-background-color="#006dae" data-section-number="03" data-section-label="Review changes with Git"}
+## The response contains more than we asked for
+
+| Proposed change | Did we request it? |
+|---|---|
+| A new `mape()` test | Yes |
+| A different forecasting formula | No |
+| A neural-network suggestion in the README | No |
+
+::: {.question}
+How do we keep the useful bit without accepting everything else?
+:::
+
+::: {.notes}
+This is a deterministic prepared response, not a transcript from a live
+agent. Introduce the fixture as a way for everyone to review the same
+change. Coding agents make this situation more frequent by editing several
+files quickly. We will inspect the actual diff, select what belongs and
+check the retained result. This closes the opening at 25 minutes elapsed.
+:::
+
+# Git: which bits do we keep? {#git-review .section-slide data-background-color="#006dae" data-section-number="01" data-section-label="Git review"}
 
 ::: {.section-number}
-03 / 08
+01 / 04
 :::
 
 ::: {.lede}
-Accept the intended change, not the whole agent session.
+One request. Several edits. One focused commit.
 :::
 
 ::: {.notes}
-Begin the 25-minute Git segment. The key idea is scope: an agent summary
-is navigation, not evidence of the actual change. Explain the three Git
-states before the commands. Git commits remain local until a separate
-push; version history is not an off-machine backup. The original workshop
-checkpoint is separate from participant practice history.
+40 minutes, ending at 1:05 elapsed. Roughly 12 minutes for the worked
+review and staging example, 20 for practice, eight for checks and discussion.
+Use a separate instructor checkout so the demonstration does not advance
+participants' repositories. Keep the task request visible when judging edits.
 :::
 
-## Three places, not one
+## A summary is a starting point
 
-```text
-Working tree  --git add-->  Index  --git commit-->  History
+```sh
+git diff --stat
+git diff
 ```
 
-- **Working tree:** the files you edit.
-- **Index (staging area):** the proposed next snapshot.
-- **Commit:** a recorded source version.
-
-::: {.notes}
-The staging area is also called the index. git add copies current content
-into it; it does not promise to include subsequent edits. git diff compares
-tracked working files with the index, while --cached compares the index
-with HEAD. --staged is an equivalent spelling. Untracked files need
-separate inspection and staging; .gitignore suppresses matching untracked
-files, not existing history or exposure of sensitive data.
-:::
-
-## What does `--cached` mean?
-
-| Command | Changes shown |
-|---|---|
-| `git diff` | Working tree versus index: **not yet staged** |
-| `git diff --cached` | Index versus `HEAD`: **proposed commit** |
-
-`git diff --staged` means the same as `git diff --cached`.
-
-::: {.takeaway}
-“Cached” refers to the index—not saved analysis output.
-Both commands inspect differences; neither changes files.
-:::
-
-::: {.notes}
-HEAD is the current commit in this comparison. Without --cached, Git
-compares tracked working files with their staged versions. With --cached,
-it compares the staged snapshot with HEAD. The two flags do not turn a
-performance cache on or off, and neither is a command to refresh results.
-If all edits are staged, ordinary git diff can be empty while --cached
-still shows the entire proposed change. Neither command normally shows
-new untracked files. Prefer --staged when explaining the meaning, while
-teaching --cached because participants will encounter it in existing
-instructions and tools. The notes include a concrete two-diff example.
-:::
-
-## One file, two different diffs
-
-You stage an edit, then edit the file again:
-
-| State of a tracked file | Content |
-|---|---|
-| Last commit | `Draft` |
-| Index, after `git add` | `Reviewed` |
-| Working file, edited afterwards | `Final` |
-
-- `git diff --cached`: **Draft → Reviewed**
-- `git diff`: **Reviewed → Final**
-
-::: {.fragment}
-The next commit records **Reviewed**, not Final.
-:::
-
-::: {.notes}
-This is a hypothetical one-line text file, not an instruction to edit
-the workshop project. Walk through the order: edit, stage, edit again.
-The index remains the earlier choice until another git add updates it.
-Ask participants to predict which command shows each transition and what
-the commit records. This explains why an unformatted index can still fail
-a hook after the working file has been formatted. git diff HEAD would
-compare the tracked working file with the last commit, Draft to Final;
-it does not replace inspecting the proposed commit. Do not create a new
-file here and accidentally leave it untracked before the fixture exercise.
-:::
-
-## Read the change, not the summary
-
-**Prompt:** Add the `mape()` zero-exclusion/percentage test to
-`tests/testthat/test-train.R`. Do not change the model.
-
-**Resulting change:** The prepared response adds that test, **but also
-edits the model** in `R/train.R`:
+The prepared response changes the model:
 
 ```diff
 - lm(pedestriancount ~ dow + month + location_id, data = _)
 + lm(pedestriancount ~ is_weekend + month + location_id, data = _)
 ```
 
-This replaces separate day-of-week effects with a weekday/weekend distinction.
-
-::: {.fragment .question}
-Does testing `mape()` require changing the forecasting model?
-:::
+**Testing an error calculation does not require changing the model.**
 
 ::: {.notes}
-Explicitly reconnect this to the same practice request from the baseline
-section, not a new capstone request or modelling task. The “resulting
-change” is part of a fixed teaching fixture, not a recorded live agent run.
-Use git diff --stat to locate changed files, then git diff to inspect
-their content. Finding the requested test does not approve the rest.
-This is the substantive formula substitution in the prepared fixture,
-shown without its pipeline indentation. Replacing day-of-week effects by
-a weekend indicator is not formatting. It changes the model, exceeds the
-request and causes the supplied accuracy guard to fail. The fixture also
-adds an unrelated README suggestion and an unformatted but useful test.
-Do not resolve the failure by raising the accuracy threshold.
+In the instructor checkout, create practice-mape-test from the clean
+baseline and run Rscript scripts/seed-review.R. Show the three changed
+files. The formula replacement groups weekdays together instead of
+estimating separate day-of-week effects. It is a substantive change, not
+formatting, and the supplied accuracy guard catches its regression. Do
+not accept an agent's assurance that everything runs or raise a threshold.
 :::
 
-## Stage a decision
+## Working files, staging area, commit
 
-**Why:** The response mixed a requested test with unrequested edits.
-We want a commit that records **only the test we agreed to add**.
+```text
+Working files  ── git add ──→  Staging area  ── git commit ──→  History
+```
 
-| Change in the prepared response | Decision |
+| Command | What am I comparing? |
 |---|---|
-| `mape()` zero-exclusion/percentage test | Keep; format it |
-| Forecasting formula in `R/train.R` | Remove the unrequested edit |
-| Neural-network suggestion in `README.md` | Remove the unrelated suggestion |
+| `git diff` | Working files against the staging area |
+| `git diff --cached` | Staging area against the last commit |
+| `git status --short` | Which files have staged or unstaged changes? |
 
-::: {.takeaway}
-Staging selects content for a commit. It does not undo rejected edits.
+A **hunk** is a group of nearby changed lines.
+
+::: {.notes}
+The staging area is also called the index. --staged is an alias for
+--cached. Use the same changed test file to point out the two comparisons.
+A local commit records the staged snapshot; it does not push anything.
+Mention that new untracked files need explicit inspection because ordinary
+git diff does not show their contents.
+:::
+
+## Which version would we commit?
+
+| Last commit | Staged version | Working file |
+|---|---|---|
+| `Draft` | `Reviewed` | `Final` |
+
+You edited, staged, then edited again.
+
+::: {.fragment}
+`git diff --cached` shows **Draft → Reviewed**.
+
+`git diff` shows **Reviewed → Final**.
+
+The next commit records **Reviewed**.
 :::
 
 ::: {.notes}
-Keep the same prompt-response example in view. We are deciding what to
-accept, not saving every file the agent touched. First inspect and manually
-remove the two known fixture edits from the working files. This restores
-the original model formula and removes only the added README suggestion.
-Do not delete unfamiliar user work or use a blanket restore command.
-Leaving the model edit unstaged would exclude it from the commit but
-would still make scripts/verify.R run the wrong model. That is why cleaning up
-the working files is part of this walkthrough.
+Ask for a prediction before revealing. This is an illustration, not
+another file to create. Keep the explanation short; the hook exercise
+will make it concrete. Formatting is another edit and therefore does
+not change an already staged copy.
 :::
 
-## Select the test for the next commit
+## Our selection
 
-After removing the two rejected fixture edits:
+First remove the two unwanted edits from the working files.
+
+Then format and select the test:
 
 ```sh
 air format --no-configuration tests/testthat/test-train.R
-git add -p
-```
-
-Git shows a **hunk**: a group of nearby changed lines.
-
-- Check that it adds the requested test in `tests/testthat/test-train.R`.
-- Type **`y`** to stage that hunk; **`n`** leaves a hunk unstaged.
-
-::: {.takeaway}
-Result: the formatted test is selected for the next commit—not committed yet.
-:::
-
-::: {.notes}
-The Air command standardises the test's R layout; inspect what it rewrites. git add -p
-is interactive: read the file name and actual lines before answering.
-Show the mape assertion with the expected value 10. If the model or README
-edit appears, stop and revisit the cleanup rather than approving it.
-Demonstrate q to stop patch staging, s when Git can split a hunk, and ?
-for help. For this fixture all files are tracked. New untracked files
-need separate inspection and staging. If you stage too much,
-git restore --staged path/to/file unstages it without deleting the edit.
-:::
-
-## Check the selection, then record it
-
-**Inspect the proposed commit:**
-
-```sh
-git status --short
+git add -p tests/testthat/test-train.R
 git diff --cached
 ```
 
-Expect only the new `mape()` test—no model or README changes.
+**`y`** stages a hunk; **`n`** leaves it; **`q`** stops; **`?`** shows help.
 
-**Check the working files, then commit if checks pass:**
+::: {.notes}
+Demonstrate manually restoring just the original formula and removing the
+two added README lines. Staging alone does not remove unwanted edits from
+the working files that verification will run. Explain s for splitting a
+hunk when available. If too much is staged, git restore --staged path
+unstages it while keeping the working edit. Avoid blanket restore commands.
+:::
+
+## Your turn: inspect the proposed change {#your-turn-git-inspect .your-turn}
+
+**Goal:** identify what to keep. **7 minutes.**
+
+**Start:** clean baseline checkout; no new test added yet.
 
 ```sh
-Rscript scripts/verify.R
-git commit -m "Test zero-count handling in MAPE"
-git status --short
+git switch -c practice-mape-test
+Rscript scripts/seed-review.R
+git diff --stat
+git diff
 ```
 
-::: {.takeaway}
-Result: one focused commit and an empty final status.
+**Do:** find the requested test, the model change and the README suggestion.
+
+**Finished when:** you can explain your decision for all three files.
+
+::: {.notes}
+The fixture refuses dirty trees, including untracked files. It does not
+contact a model. Participants should inspect before comparing decisions.
+q leaves a diff pager. Do not rerun the fixture: it appends content.
+If a branch already exists from an earlier attempt, inspect its state
+before reusing it rather than deleting it to make the instructions fit.
+:::
+
+## Your turn: keep and commit the test {#your-turn-git-commit .your-turn}
+
+**Goal:** one commit containing only the requested test. **13 minutes.**
+
+**Start:** `practice-mape-test` with the three proposed edits.
+
+**Do:** undo the model and README edits in your editor. Then:
+
+```sh
+air format --no-configuration tests/testthat/test-train.R
+git add -p tests/testthat/test-train.R
+git diff --cached
+git diff
+Rscript scripts/verify.R
+git commit -m "Test zero-count handling in MAPE"
+```
+
+**Finished when:** verification passes, the commit contains only the new
+test and `git status --short` is empty.
+
+::: {.notes}
+The expected assertion is mape(c(0, 100), c(999, 90)) == 10. Review the
+staged diff before committing. Ordinary diff should now be empty so the
+working files checked by verify match the staged content. Verification
+checks formatting and source conventions, rebuilds the analysis and
+report, and runs tests. If a fix changes files, review and stage again.
+Inspect the resulting commit with git show --stat and git show if needed.
+:::
+
+## What did we choose to accept?
+
+- The test now checks a small behaviour with a known answer.
+- The forecasting model is unchanged.
+- The commit records the change we intended to keep.
+
+::: {.question}
+Which parts of that decision could a passing test suite make for us?
 :::
 
 ::: {.notes}
-Before committing, status should show M in the first column for the test
-file and no other changes. git diff --cached must contain only the named
-zero-exclusion/percentage test. Ordinary git diff should be empty here:
-there should be no further tracked edits after staging. If a pager opens,
-q exits without discarding work.
-scripts/verify.R is an R entry point that checks working files, not
-automatically on the index. They must match the staged content we reviewed.
-If verification fails, investigate rather than committing. If a repair
-edits a file, inspect and stage the repair, then repeat review and checks.
-A successful git commit records the selected snapshot in local history;
-it does not publish or push it. The final short status should print
-nothing because we dealt with all fixture edits. This is not proof of
-analytical validity: it confirms the intended repository state.
+Eight-minute checkpoint and discussion, including troubleshooting. Tests
+can supply evidence about specified behaviour, but passing tests cannot
+authorise an unrelated change. Ask a participant to show the accepted
+diff. Keep practice-mape-test checked out for the next lesson.
 :::
 
-## Exercise 2 — Review a flawed response {#exercise-02-slide data-activity-title="exercise-02"}
-
-::: {.activity-handoff data-activity="exercise-02"}
-:::
-
-::: {.notes}
-Use only a clean prepared participant checkout; the fixture refuses a
-dirty one. Explain that the script simulates an agent response and does
-not contact a model. Participants should form their own view before asking
-another agent to judge it. Expected outcome: only the MAPE unit test remains
-in the accepted diff; the production formula and unrelated README change
-are restored manually after review. There should be no unexplained edits
-left over. Keep this practice branch for the next segment.
-:::
-
-# Automate the checks {#automate-the-checks .section-slide data-background-color="#006dae" data-section-number="04" data-section-label="Automate the checks"}
+# Hooks: what can we check automatically? {#hooks .section-slide data-background-color="#006dae" data-section-number="02" data-section-label="Hooks"}
 
 ::: {.section-number}
-04 / 08
+02 / 04
 :::
 
 ::: {.lede}
-“Please follow our conventions” is not an executable check.
+We keep making the same checks before a commit.
 :::
 
 ::: {.notes}
-Begin the 20-minute quality-gate segment. Ask which problems from the
-fixture were mechanical and which required interpretation. A formatter
-can catch layout but cannot decide that a neural-network suggestion is
-irrelevant. Define a quality gate as a check at a specified point with an
-agreed consequence for failure. Avoid claiming a generic detector of
-AI-generated “slop”.
+30 minutes, ending at 1:35 elapsed. Ten-minute explanation/demo, 15-minute
+exercise, five-minute discussion. Use the same practice branch and retain
+the test from the preceding lesson.
 :::
 
-## What is a Git hook?
-
-A program Git runs at a particular event.
-
-Our **pre-commit** hook runs before Git creates the commit.
-
-- **Check passes:** Git can create the commit.
-- **Check fails:** no new commit. Inspect, fix, restage.
-
-::: {.notes}
-Explain exit status: zero normally signals success, a non-zero result
-stops this commit attempt. Rejection does not normally erase or unstage
-the proposed changes. A hook is an ordinary program and could modify
-files, so inspect unfamiliar hooks. Our hook is check-only. Pre-commit
-here is Git's event name, not a requirement to use the separate tool
-called pre-commit; other hook managers exist too.
-:::
-
-## A hook is a script you enable
+## A check before the commit is created
 
 ```text
-.githooks/pre-commit
-    runs scripts/check-staged.sh
+Edit → stage → git commit → pre-commit hook
+                                  │
+                           pass   │   fail
+                             ↓    │    ↓
+                          commit  │  fix and restage
 ```
 
+A **hook** is a script Git runs at a particular event.
+
+A failed pre-commit hook stops this commit attempt. Your edits remain.
+
+::: {.notes}
+Show .githooks/pre-commit, which delegates to scripts/check-staged.sh.
+A hook is ordinary executable code. Read it before enabling it. It is not
+another agent and does not require the separate pre-commit framework.
+A rejected commit normally leaves both working files and index intact.
+:::
+
+## What our hook checks
+
+- Staged whitespace and conflict markers.
+- Changes to frozen raw inputs and files larger than 5 MiB.
+- R formatting and source conventions in the staged snapshot.
+
 ```sh
-sh scripts/install-hooks.sh
+git config --local core.hooksPath .githooks
 git config --get core.hooksPath
 ```
 
-::: {.takeaway}
-Cloning brings down the script. It does not automatically enable it.
+Expected setting: **`.githooks`**.
+
+::: {.notes}
+The hook exports the staged snapshot into a temporary directory. It does
+not format, stage, fit the model or run the full tests. The git config
+command enables the hook for this repository. The hook is already committed
+as executable. Downloading the repository does not enable its hook.
+Demonstrate the configuration and inspect the check script before practice.
+:::
+
+## Your turn: make a commit fail {#your-turn-hook-fail .your-turn}
+
+**Goal:** see the hook reject poor formatting. **6 minutes.**
+
+**Start:** clean `practice-mape-test`; keep the earlier test.
+
+Enable the hook, then append this to `tests/testthat/test-train.R`:
+
+```r
+test_that("perfect predictions have zero MAPE",{expect_equal(mape(c(10,20),c(10,20)),0)})
+```
+
+```sh
+git config --local core.hooksPath .githooks
+git add tests/testthat/test-train.R
+git commit -m "Test perfect predictions"
+```
+
+**Finished when:** Air rejects the commit and the test is still staged.
+
+::: {.notes}
+The expected failure is formatting, not the test's arithmetic. Use git
+status --short and git diff --cached to show the retained staged addition.
+If a commit succeeds unexpectedly, inspect hooksPath and whether the
+pasted test was autoformatted by the editor. Do not weaken the hook.
+The existing MAPE test remains; this is a second test with a different case.
+:::
+
+## Your turn: fix it, then look again {#your-turn-hook-fix .your-turn}
+
+**Goal:** make the staged copy match the intended file. **9 minutes.**
+
+**Start:** the rejected commit, with the unformatted test still staged.
+
+```sh
+air format --no-configuration tests/testthat/test-train.R
+git diff
+git diff --cached
+```
+
+**Pause:** which copy is now formatted? Then:
+
+```sh
+git add -p tests/testthat/test-train.R
+Rscript scripts/verify.R
+git diff --cached
+git commit -m "Test perfect predictions"
+```
+
+**Finished when:** the commit succeeds and `git status --short` is empty.
+
+::: {.notes}
+Before restaging, the index still holds the unformatted addition. Status
+may show MM: staged and unstaged changes in the same file. git add -p now
+selects the formatting update, not the original addition. After restaging,
+ordinary git diff should be empty. Participants should retain both new
+tests. This is the concrete payoff from the earlier staging explanation.
+:::
+
+## What belongs in the hook?
+
+| Check | Where it fits here |
+|---|---|
+| Formatting and staged-file rules | Fast local hook |
+| Rebuild, tests and report render | Full verification / CI |
+| Whether an analytical change is appropriate | Review |
+
+::: {.question}
+What would happen if someone never enabled the hook?
 :::
 
 ::: {.notes}
-Open both files. The project versions the scripts and a local Git setting
-selects .githooks. Expected output from the config query is .githooks.
-The installer refuses to replace a different hooksPath: do not overwrite
-someone's existing setup for convenience. Explain why automatic activation
-would be a trust problem. Hook code runs with the user's authority.
-:::
-
-## Check the proposed commit
-
-1. Whitespace and conflict markers
-2. Frozen-input edits and oversized files
-3. Formatting and source conventions
-
-::: {.fragment .question}
-You stage a file, then format the working copy.
-Which version should the hook check?
-:::
-
-::: {.fragment}
-**The index.** Formatting does not automatically restage the file.
-:::
-
-::: {.notes}
-The hook exports the index and runs Air and the source checker against
-that snapshot. It does not fit a model, run the full tests, format source
-or stage files for the user. Full computational checks happen through
-scripts/verify.R and CI. The 5 MiB guard checks changed staged blobs; frozen
-inputs are separately protected. This is not secret scanning, and small
-files can still contain credentials.
-:::
-
-## Hook, CI, review
-
-- **Local hook:** fast feedback before a commit.
-- **CI:** repeatable checks on published commits.
-- **Review:** scope, assumptions and meaning.
-
-::: {.takeaway}
-Required CI status and approval rules must be configured on the host.
-:::
-
-::: {.notes}
-Define continuous integration before the acronym: a hosted runner checks
-out source and executes agreed commands. Our workflow restores
-dependencies and runs Rscript scripts/verify.R, plus pull-request diff policy checks.
-Hooks can be absent or bypassed. A workflow file alone does not configure
-branch protection. Checks themselves can be weakened, so review tests,
-thresholds, R entry points, hooks, workflow and dependency changes. GitHub is
-one hosting service; the principle is not tied to it.
-:::
-
-## Exercise 3 — Make a commit fail {#exercise-03-slide data-activity-title="exercise-03"}
-
-::: {.activity-handoff data-activity="exercise-03"}
-:::
-
-::: {.notes}
-Hold this during practice. The participant notes contain the exact
-intentionally unformatted test. It is analytically sensible and fails
-only layout checks. After formatting but before restaging, inspect both
-diffs; status may show MM. Do not bypass the hook. Raw-data and oversized
-file checks can be inspected without modifying the real frozen inputs.
-The instructor smoke test exercises those cases in a disposable repo.
+Five-minute discussion. CI repeats checks on published commits and can
+be required before merging through hosting rules. A local hook can be
+missing or bypassed. Review the checks themselves when they change.
+Do not turn this into a CI configuration tutorial. The meaningful
+conclusion is that we have automated a repeatable check, while keeping
+review and the full reconstruction step.
 :::
 
 ## Break {.pause-slide data-background-color="#f2f6f9"}
 
-::: {.lede}
-10 minutes.
-:::
+**10 minutes.**
 
-When we return: separate the tasks, bound the agent, reproduce the result.
+Before you step away: save a clean `practice-mape-test` branch.
+
+Next: two tasks that need separate working files.
 
 ::: {.notes}
-The first half ends at 1:20; resume at 1:30. Check that participants have
-committed their practice edits before switching main in the next exercise.
-Troubleshoot setup issues without turning them into invitations to skip
-the checks. Keep the timing flexible inside the agreed three-hour shape.
+Break at 1:35; resume at 1:45. Check participants have completed their
+commits. The worktree lesson starts from this branch, so its checks and
+both added tests carry forward. Docker builds remain instructor preparation.
 :::
 
-# Delegate safely {#delegate-safely .section-slide data-background-color="#006dae" data-section-number="05" data-section-label="Delegate safely"}
+# Worktrees: where does each task happen? {#worktrees .section-slide data-background-color="#006dae" data-section-number="03" data-section-label="Worktrees"}
 
 ::: {.section-number}
-05 / 08
+03 / 04
 :::
 
 ::: {.lede}
-Separate where agents work—and decide what they may do.
+Two agents editing one folder can get in each other’s way.
 :::
 
 ::: {.notes}
-Begin the 20-minute combined worktree/permission segment. Avoid a tour
-of every agent feature. We need a small set of ideas: branches record
-work; worktrees separate working files; instructions describe intent;
-permissions regulate tool requests; verification evaluates the result.
-Two tasks do not have to run concurrently if their assumptions are coupled.
+40 minutes, ending at 2:25. Approximately ten-minute demonstration,
+25 minutes for setup, bounded implementation and review, five-minute
+integration demonstration. Keep the scope to two small tests. Neither task
+needs a production change, dependency change or domain-specific extension.
 :::
 
-## Branches are not separate folders
+## Another branch is still the same folder
 
-- A **branch** names a line of history.
-- A **worktree** provides another checkout and staging area.
+Switching branches replaces the working files in your current directory.
+
+A **worktree** gives another branch its own directory and staging area.
 
 ```text
-Branch                 Working directory
-main                   original checkout/
-task-a                 separate checkout A/
-task-b                 separate checkout B/
+Original checkout       practice-mape-test
+../check-inputs          check-inputs
+../check-metric          check-metric
+          └── all share the same Git history
 ```
 
 ::: {.notes}
-Simply creating another branch does not give a second agent separate
-files. Switching branches in a directory another process is using can
-cause confusion. Worktrees share commits and branch names but have
-separate working files and indexes. They are not independent clones or
-security sandboxes: host credentials, external services, absolute output
-paths and many Git settings can still be shared.
-The task names here illustrate the mechanism; participants use the exact
-names in the linked exercise instructions.
+Demonstrate in separate terminals and show pwd and branch names. Each
+worktree has separate working files and index, but shares commits and
+branch names. Git normally prevents checking out the same branch twice.
+A worktree is not a security sandbox and does not copy ignored outputs or
+the project R library. The repository-local hooksPath is shared here.
 :::
 
-## One task, one worktree
+## Two small requests
 
-**Illustration:** two task branches starting from clean `main`.
+| Worktree | Requested change | Known result |
+|---|---|---|
+| `check-inputs` | Test that `validate_hourly()` rejects a missing count | An error |
+| `check-metric` | Test `mape()` on two positive actuals | Mean error of **15%** |
+
+For the second test:
+
+```text
+Actual 100, predicted 90  → 10%
+Actual 200, predicted 160 → 20%
+Mean                     → 15%
+```
+
+::: {.notes}
+These tests exercise existing behaviour. The missing-count test can use
+make_fixture_hourly(), assign NA_integer_ to one pedestriancount and assert
+expect_error(validate_hourly(bad)). The metric assertion is
+expect_equal(mape(c(100, 200), c(90, 160)), 15). Do not show the full solution
+before participants ask their agents. The prompts name separate files so
+integration should be straightforward, but review remains necessary.
+:::
+
+## Your turn: prepare two working folders {#your-turn-worktree-setup .your-turn}
+
+**Goal:** two task branches starting from your accepted work. **8 minutes.**
+
+**Start:** original checkout on clean `practice-mape-test`.
 
 ```sh
-git status --short
-git switch main
-git worktree add ../task-a -b task-a
-git worktree add ../task-b -b task-b
+git worktree add ../check-inputs -b check-inputs
+git worktree add ../check-metric -b check-metric
 git worktree list
 ```
 
-::: {.takeaway}
-Use the names in the Exercise 4 notes. Restore the R library in each checkout.
-:::
+In **each** new folder:
 
-::: {.notes}
-This is a worked illustration, not an additional pair of checkouts to
-create during the exercise. Use the linked notes for its exact commands.
-Run from the original clean participant checkout. Earlier practice commits
-stay on the practice branch; switching main does not merge them. The
-commands start both task branches at the current main commit. Restore
-renv in each new directory. The shared package cache can reduce downloads,
-but the original generated CSV and local project library are not copied
-as tracked files. Keep these worktrees for the capstone, rather than
-recreating them later.
-:::
-
-## Three different controls
-
-- **Instructions:** “Preserve the holdout split.”
-- **Permissions:** “Ask before editing.”
-- **Verification:** did the split actually change?
-
-::: {.question}
-Which one could a more detailed prompt replace?
-:::
-
-::: {.notes}
-Answer: none of the other mechanisms. More explicit intent can help, but
-does not enforce a tool boundary or inspect the resulting code. The
-project uses OpenCode V2 ordered permissions and prepared configuration;
-we are not spending live time writing it. Review the supplied file and
-the action/resource/effect concepts in the notes. Permissions are not an
-OS sandbox, and allowed repository commands can themselves execute code.
-:::
-
-## Permission is not correctness
-
-| Action in the supplied configuration | Decision |
-|---|---|
-| Read ordinary project source | Allow |
-| Edit a source file | Ask |
-| Run `Rscript scripts/verify.R` | Allow |
-| Push changes | Deny |
-
-::: {.fragment}
-An allowed command still runs with the user’s authority.
-:::
-
-::: {.notes}
-This summarises the supplied project configuration, not a guarantee about
-every effective policy. Global, managed, agent-specific configuration and
-saved approvals can affect behaviour. Environment-file reads have their
-own caution rules. Inspect the actual request before approving it.
-Denying a web tool does not disconnect the model provider or remove
-network effects inside shell commands. Use approved data and provider
-access throughout.
-:::
-
-## Give the agent a stopping rule
-
-> Implement this task using the agreed criteria.
->
-> Preserve the split, inputs, model and dependencies.
->
-> Ask before changing a consequential assumption.
->
-> Report actual checks. Do not commit before I review the diff.
-
-::: {.notes}
-Participants can use the longer prompt in the notes. Ask the agent to
-map affected files and ambiguities before editing, then explain its plan.
-This catches misunderstanding early, not infallibly. An explorer is an
-optional extra context, not a required extra approval. If hourly
-information has been discarded, the agent should stop and ask rather
-than fabricate the requested measure from daily totals.
-:::
-
-## A second role, not a second vote
-
-```text
-@stats-reviewer Review this branch against main.
-Focus on leakage, the split, outage handling
-and unsupported claims. Do not edit files.
+```sh
+Rscript -e 'renv::restore(prompt = FALSE)'
+git branch --show-current
+git config --get core.hooksPath
 ```
 
-::: {.takeaway}
-Resolve findings with evidence—not agreement between agents.
+**Finished when:** both folders have the right branch, restored library
+and `.githooks` setting.
+
+::: {.notes}
+Use two terminals or split the tasks between partners sharing one checkout.
+Do not create worktrees on different machines and expect shared history.
+Run the restore and inspection commands from each actual new directory.
+Do not snapshot over renv.lock. A shared cache may reduce restoration time.
+Check the recorded Git commit in both folders: they should start identically.
+If names exist from an earlier attempt, inspect instead of deleting work.
+:::
+
+## Your turn: ask for the input test {#your-turn-input-test .your-turn}
+
+**Goal:** one proposed test in `check-inputs`. **4 minutes.**
+
+**Start:** launch `opencode` inside `../check-inputs`. Send:
+
+```text
+Read AGENTS.md. Add one test in tests/testthat/test-ingest.R
+showing that validate_hourly() rejects a missing pedestrian count.
+Use make_fixture_hourly() and set one count to NA_integer_.
+First explain the change you plan to make.
+Keep production code, dependencies and existing tests unchanged.
+Implement the test, run Rscript scripts/verify.R and report
+what passed or failed. Do not stage or commit.
+```
+
+**Finished when:** the agent has proposed a diff and reported its checks.
+
+::: {.notes}
+Show where the prompt is entered; this block is an agent request, not a
+shell command. Launch the second task while the first is running if setup
+allows. The combined implementation allowance is eight minutes. Review
+an edit approval against this request. If the agent claims the validation
+function needs modifying, inspect its existing anyNA check first.
+:::
+
+## Your turn: ask for the metric test {#your-turn-metric-test .your-turn}
+
+**Goal:** one proposed test in `check-metric`. **4 minutes.**
+
+**Start:** launch a separate `opencode` inside `../check-metric`. Send:
+
+```text
+Read AGENTS.md. Add one test in tests/testthat/test-train.R
+showing that mape(c(100, 200), c(90, 160)) returns 15.
+The two percentage errors are 10 and 20; their mean is 15.
+First explain the change you plan to make.
+Keep production code, dependencies and existing tests unchanged.
+Implement the test, run Rscript scripts/verify.R and report
+what passed or failed. Do not stage or commit.
+```
+
+**Finished when:** each task has its own proposed diff in its own folder.
+
+::: {.notes}
+Both tasks start from the practice branch containing the earlier MAPE
+tests. This case checks averaging two different errors rather than
+repeating the perfect-prediction test. No minimum accuracy threshold
+needs to change. Participants can run the sessions sequentially if needed.
+:::
+
+## Your turn: review each task {#your-turn-worktree-review .your-turn}
+
+**Goal:** two small checked commits. **9 minutes.**
+
+**Start:** the two task folders, each with its agent’s proposed change.
+
+In each task folder, inspect `git diff` against the request. Format the
+changed test file if needed, then:
+
+```sh
+Rscript scripts/verify.R
+git add -p
+git diff --cached
+git commit -m "Add focused validation test"
+git status --short
+```
+
+**Finished when:** each branch has one new test, passing verification
+and a clean working tree. Be ready to show both diffs.
+
+::: {.notes}
+Use an informative commit message for each task; the shown message is
+acceptable but can be made specific. Confirm the agents did not change
+production files or weaken existing tests. In check-inputs expect a
+missing-value error assertion; in check-metric expect a literal 15.
+If formatting is needed, run air format --no-configuration followed by
+the exact changed test path before verification. Resolve findings before
+committing. A second read-only reviewer is optional, not a vote that
+replaces inspecting evidence.
+:::
+
+## Putting the two changes together
+
+Back in the **original checkout**, on `practice-mape-test`:
+
+```sh
+git status --short
+git merge --ff-only check-inputs
+git merge --no-edit check-metric
+Rscript scripts/verify.R
+git log --oneline -5
+```
+
+Separate folders helped us work. The combined result still needs checking.
+
+::: {.notes}
+Five-minute instructor demonstration. The first branch can fast-forward;
+the second normally creates a merge commit because both branched from
+the same base. They change different test files, so no conflict is expected.
+Participants can follow once both tasks are checked and committed. Stop
+on a dirty tree, failed merge or verification failure. Do not paper over
+conflicts or assume two passing branches imply a passing combined result.
+Leave worktrees available; cleanup is not required during the session.
+:::
+
+## What did the worktree protect?
+
+| Mechanism | Its job |
+|---|---|
+| Worktree | Separate working files and staging areas |
+| Agent permissions | Decide which tool actions need approval |
+| Review and checks | Evaluate the proposed result |
+
+::: {.question}
+Could either agent still change a file outside its task folder?
 :::
 
 ::: {.notes}
-The supplied reviewer has its own configured tool policy and a narrow
-inspection allowlist. It does not automatically inherit a safe subset
-of the parent's permissions. A fresh context separates roles but may
-share the implementer's model and blind spots. Evaluate file/line
-evidence and stated limitations. The verification skill is an optional
-checklist, not an additional approval token. Material findings need a
-human decision and appropriate reruns.
+Yes, depending on effective permissions and host access. A worktree is
+not an enforced filesystem boundary. Briefly inspect the supplied OpenCode
+configuration: reading ordinary source is allowed, edits ask, push is
+denied. Actual global and saved policies may also affect prompts. Detailed
+instructions do not enforce permissions. Keep this within the integration
+wrap-up rather than opening another lecture.
 :::
 
-## Exercise 4 — Prepare bounded tasks {#exercise-04-slide data-activity-title="exercise-04"}
-
-::: {.activity-handoff data-activity="exercise-04"}
-:::
-
-::: {.notes}
-Do not implement the capstone during this short guided segment. Keep its
-branches clean until the task definitions are settled. A routine read
-may not prompt; a shell request may prompt depending on the exact
-operation. Predict from the rules rather than expecting a fixed tool
-sequence. If the agent proposes edits during a read-only task, reject
-and investigate. Confirm each terminal's directory and branch.
-:::
-
-# Reproduce the result {#reproduce-the-result .section-slide data-background-color="#006dae" data-section-number="06" data-section-label="Reproduce the result"}
+# Containers: will it run elsewhere? {#containers .section-slide data-background-color="#006dae" data-section-number="04" data-section-label="Containers"}
 
 ::: {.section-number}
-06 / 08
+04 / 04
 :::
 
 ::: {.lede}
-Your current directory knows things Git does not.
+Our Git commit records the code. What else did the run need?
 :::
 
 ::: {.notes}
-Begin the prepared 15-minute demonstration. Participants need not install
-Docker during class. An interactive session can contain objects, globally
-installed packages, untracked helpers or downloaded inputs. Rerunning in
-the same environment can repeat hidden dependence rather than test its
-absence. Start with a fresh local clone before adding the container layer.
+25 minutes, ending at 2:50. Five-minute fresh-clone prediction and demo,
+eight-minute container explanation/demo, ten-minute participant task,
+two-minute comparison. Prepare the Docker image before teaching; do not
+make the room wait for a build. Participants need no Docker installation.
 :::
 
 ## What comes with a clone?
 
-**Included:** committed source, history and tracked inputs.
+| Item | In a fresh clone? |
+|---|---|
+| Committed scripts and frozen input data | Yes |
+| Uncommitted helper function | No |
+| Ignored generated report | No |
+| Installed R packages and system tools | No |
 
-**Not included:** uncommitted edits, untracked helpers and ignored outputs.
-
-::: {.fragment .question}
-The driver script is committed. Its local helper is not.
-Will the clone run?
+::: {.question}
+If the report is missing, what command should recreate it?
 :::
 
 ::: {.notes}
-Run the prepared missing-helper demonstration in a disposable clone.
-The driver succeeds in the original directory because the helper exists
-there; a new clone lacks it. Point out the untracked status entry.
-Copying the helper across by hand can hide the incomplete handover.
-The detailed instructor recipe is in the reproducibility chapter. Do not
-modify the participant baseline or use private files for the demonstration.
+Answer: Rscript run_pipeline.R, after restoring dependencies and tools.
+Show a disposable local clone and the absence of ignored outputs. Record
+the source commit in both checkouts. A clone still shares the host R
+installation and system libraries; it tests fewer assumptions than a
+container. No need to manufacture a new broken helper during the live lesson.
 :::
 
-## A lockfile is not a whole machine
+## Three pieces of the environment
+
+| Piece | What it supplies |
+|---|---|
+| Git commit | Source and frozen input snapshot |
+| `renv.lock` | Recorded R package versions |
+| Container image | R, system tools, packages and copied project files |
+
+A **Dockerfile** is the build recipe. An **image** is its built result.
+A **container** is an instance started from that image.
+
+::: {.notes}
+Show the real Dockerfile. FROM selects the base, RUN installs system tools
+and restores the library, COPY includes files, CMD defines the default run.
+The image copies code at build time, so rebuild after source changes.
+A lockfile alone does not install R, Pandoc or OS libraries.
+:::
+
+## The recipe and the run
+
+From the project root, with Docker available:
+
+```sh
+docker build -t melb-pedestrian .
+docker run --rm melb-pedestrian
+```
+
+- **Build:** package the current project and its environment.
+- **Run:** rebuild the analysis, render the report and run tests.
+- **`--rm`:** remove the stopped container; keep the image.
+
+::: {.notes}
+Instructor demo only; show the prepared image instead of waiting for a
+network build. Ensure the build context is clean and at the recorded commit.
+The Dockerfile runs the analysis and tests, not scripts/verify.R: Air is
+not installed inside it. Host verification and container reconstruction
+are different observed checks. Docker build uses the current directory,
+including non-ignored uncommitted files, rather than automatically selecting
+HEAD. Rebuild the image for the exact source version being demonstrated.
+:::
+
+## Where do the files go?
+
+By default, generated files stay **inside the container**.
+
+A **bind mount** connects a host directory to a container directory:
 
 ```text
-renv.lock  --restore-->  project package library
-renv.lock  <--snapshot-- deliberate dependency choices
+Host: an output folder  ←→  Container: /export
 ```
 
-- Git records the accepted source.
-- renv records R package versions.
-- Containers add an execution environment.
-- Inputs, randomness and external services still matter.
+That lets the container write into the mounted host folder.
 
-::: {.notes}
-Explain restore versus snapshot: do not snapshot personal package drift
-over the provided lockfile just to remove a warning. R must be installed,
-and Air/Pandoc are separate tools. Define an image as packaged filesystem
-and configuration, a container as an instance, and a Dockerfile as the
-recipe. A container uses its runtime's host kernel; it is not a full
-independent computer or proof of statistical validity.
-:::
-
-## Demo 1 — Follow the clean rerun {#demo-01-slide data-activity-title="demo-01"}
-
-::: {.activity-handoff data-activity="demo-01"}
+::: {.takeaway}
+Our demonstration prints the metrics. It needs no host mount.
 :::
 
 ::: {.notes}
-Commit reviewed work first and use a new directory. --no-local requests
-normal Git transport rather than local copy/hardlink optimisations; it is
-not a sandbox. The clone still shares the host R installation and may use
-a package cache. Compare metrics and reported counts at an agreed
-precision. Byte-identical HTML is not the criterion. The linked command
-sequence is a prepared demonstration and later reference, not a new
-mandatory
-installation task during the session.
+Do not mount the whole project over /work: that hides the source and library
+already packaged in the image. A mount intentionally grants access to host
+files; a worktree did not provide that boundary either. Explain only what
+is necessary to understand output persistence and agent execution. Avoid
+claiming a container blocks all network, credential or host access.
 :::
 
-## The container found something my laptop missed
+## Demo: compare the actual numbers {.small-code}
 
-```r
-library(tidyverse)
+Run the container analysis and tests, then print its metrics:
+
+```sh
+docker run --rm melb-pedestrian Rscript -e \
+  "source('run_pipeline.R'); \
+   testthat::test_dir('tests/testthat', stop_on_failure = TRUE); \
+   cat(readLines('data/processed/metrics.json'), sep = '\\n')"
 ```
 
-The report loaded it locally.
+Compare with the host’s `data/processed/metrics.json`.
 
-The locked container did **not** contain that umbrella package.
+**Check:** same source version, same inputs, same reported quantities?
 
-::: {.fragment .takeaway}
-Use the specific, declared dependencies—not accidental local availability.
+::: {.notes}
+Prepare a clean clone of the selected commit, run host verification there,
+and build the image from that exact directory. Record git rev-parse HEAD
+alongside the build; the image name alone is not provenance. The command
+prints metrics only after a successful pipeline and test run. Compare
+numeric quantities at the stored precision, not HTML bytes. If the image
+cannot run live, show an actual prepared result with its source identifier,
+or explicitly record that the container check was not performed.
+:::
+
+## Your turn: reconstruct or inspect {#your-turn-reproduce .your-turn .small-code}
+
+**Goal:** distinguish source from environment. **10 minutes.**
+
+**Start:** original checkout, clean and committed. Docker is optional.
+
+```sh
+git rev-parse HEAD
+git clone --no-local . ../reproduce-check
+cd ../reproduce-check
+git rev-parse HEAD
+Rscript -e 'renv::restore(prompt = FALSE)'
+Rscript scripts/verify.R
+```
+
+**Do:** compare the regenerated metrics with the original. While a restore
+runs, inspect `Dockerfile`: locate R, system tools and package restoration.
+
+**Finished when:** you have matching source identifiers and a result
+comparison, or a recorded blocker and an explanation of the recipe.
+
+::: {.notes}
+Use a fresh sibling name if reproduce-check already exists. With no
+Docker, this is a clean-clone check on the same host, not container evidence.
+If restoration exceeds the timebox, inspect the Dockerfile and explain the
+instructor's comparison; record the participant rerun as incomplete. With
+Docker already available, participants may run a newly built image from
+the same commit and use the preceding metrics-printing command. A full
+build is optional and must not hold up the lesson. No requirement to
+finish package downloads inside ten minutes.
+:::
+
+## Same numbers. What have we established?
+
+We rebuilt the committed analysis without the original working folder’s
+outputs or interactive R session.
+
+The container also supplied its declared R and system environment.
+
+::: {.question}
+Would either check detect a misleading sentence in the report?
 :::
 
 ::: {.notes}
-This happened while preparing this workshop. The initial container ran
-the model and tests but failed rendering because tidyverse was not in
-the lockfile. We replaced the umbrella import with the specific
-already-recorded packages and reran successfully. Show the prepared
-corrected container and metrics, or recorded output if unavailable. An
-earlier image cannot validate subsequent participant edits; final-result
-images must be rebuilt from that result's clean checkout.
+Two-minute comparison. Rebuilding establishes evidence about the recipe
+and observed outputs. It does not establish that the analytical question,
+model or labels are appropriate. Use a short example of a plausible but
+incorrect label without launching another repair task. Do not claim the
+container check ran unless it actually did, or that every future machine
+will reproduce exact bytes.
 :::
 
-## Same numbers. Right question?
+## What would you show a colleague? {#debrief .debrief-slide}
 
-::: {.lede}
-A clean rerun supports **computational reproducibility**.
-:::
-
-::: {.fragment}
-It does not validate the split, outage definition, forecast specification
-or business conclusion.
-:::
+| Claim | Evidence from today |
+|---|---|
+| “I kept the intended change” | Reviewed commit diff |
+| “The routine checks ran” | Hook and verification results |
+| “The tasks were kept separate” | Worktree paths and branch diffs |
+| “Someone else can rerun it” | Source identifier, recipe and output comparison |
 
 ::: {.notes}
-Close the 15-minute demo by reconnecting to the opening report label.
-The tested baseline container rebuilt the model, passed nine assertions
-and rendered the report; metrics matched the host JSON's recorded
-precision. The build still depends on external package/APT repositories
-and used cached system layers. Do not overstate it as a fully archived,
-offline or hermetic build. The verification record contains the details.
+Start the ten-minute debrief. Ask participants for evidence from their own
+checkout rather than general definitions. A command copied into a record
+is not evidence that it passed. Include unfinished checks. These are the
+items that make a handover useful without preserving an entire agent chat.
 :::
 
-# Capstone {#capstone .section-slide data-background-color="#006dae" data-section-number="07" data-section-label="Capstone"}
+## Your turn: take one practice home {#your-turn-reflect .your-turn .debrief-slide}
 
-::: {.section-number}
-07 / 08
-:::
+**Goal:** choose a change to your own workflow. **3 minutes.**
 
-::: {.lede}
-One stakeholder question. Two related streams. One reviewed result.
-:::
+**Start:** think of an analysis you currently maintain.
+
+1. Which repeated check would you automate?
+2. What would you inspect before accepting an agent’s edits?
+3. What would another person need to rerun it?
+
+**Finished when:** you can tell a partner one concrete next step.
 
 ::: {.notes}
-Begin the 45-minute capstone. Suggested budget: five minutes to specify,
-15 implement, ten review, five integrate, ten clean rerun. Pairs can lead
-one stream each; solo participants can manage two sessions but need not
-maximise concurrency. If time is tight, reduce the explicit deliverable
-rather than skip verification or invent successful results.
+Use the remaining debrief time for a few responses and questions. Ask for
+specific checks or files, not an intention to be more careful. Relate each
+answer to one of the four lessons. There is no additional capstone or
+required extension after this slide.
 :::
 
-## Two tasks, one reviewed handover
+## The next time an agent says “done” {.closing-slide}
 
-**For each task:** agree the output, permitted changes and acceptance checks.
+**What changed?**
 
-**Before combining:** inspect both diffs and compare assumptions.
+**Which bits are we keeping?**
 
-**After combining:** rerun the committed analysis from a clean clone.
-
-::: {.takeaway}
-Different files can still disagree about what a valid observation means.
-:::
+**What evidence do we have?**
 
 ::: {.notes}
-Keep the projected slide focused on the workflow, not the detailed
-analytical extension. The linked notes provide the two task definitions
-and full acceptance criteria. Both tasks need reviewable source, actual
-checks and a clear account of limitations. Any new required output must
-be regenerated by run_pipeline.R so verification checks it too.
-:::
-
-## Settle the meaning before the code
-
-Before implementation, agree:
-
-1. The quantity or behaviour to produce.
-2. Inputs, exclusions and denominators.
-3. Small examples with independently known results.
-4. What must remain unchanged.
-
-::: {.takeaway}
-An unresolved definition is a reason to ask—not to choose silently.
-:::
-
-::: {.notes}
-Connect this to the metric-test example: we specified the existing
-function's behaviour, calculated the expected percentage and excluded
-model changes. Apply the same discipline to the tasks described in the
-notes. The request must mean the same thing in implementation, test and
-report; detailed domain-specific examples do not need to be projected.
-:::
-
-## Two flags are not five confirmed outages
-
-Suppose a sensor has:
-
-- **30** expected days
-- **27** observed days
-- **2** observed low-count days
-
-::: {.fragment}
-Flagged: **2 / 27 observed days**. Missing: **3 / 30 expected days**.
-:::
-
-::: {.notes}
-These are illustrative numbers, not workshop data results. Missing rows
-are not observed zeros, and a low count is not proof of an outage.
-The production accuracy evaluation excludes counts at or below 1,000;
-the audit must distinguish that convention from a diagnosed mechanism.
-Ask which denominator answers which question. Avoid silently combining
-the categories or treating the snapshot's first observation as an
-authoritative sensor deployment date.
-:::
-
-## Exercise 5 — Implement, review, integrate, reproduce {#exercise-05-slide data-activity-title="exercise-05"}
-
-::: {.activity-handoff data-activity="exercise-05"}
-:::
-
-::: {.notes}
-Hold this slide during the capstone. Use the already-created worktrees.
-Restore each project library and confirm hooks are enabled. The implementer
-reports actual commands and outcomes; a human inspects and selectively
-stages before authorising a commit. Reviewer findings are evidence to
-evaluate. In main, record the pre-merge base and inspect the complete
-integrated change. A fresh clone must match the intended commit and
-render the new notebook through verify. Container builds are optional,
-not on the critical path.
-:::
-
-# Debrief and takeaways {#debrief-and-takeaways .section-slide data-background-color="#006dae" data-section-number="08" data-section-label="Debrief and takeaways"}
-
-::: {.section-number}
-08 / 08
-:::
-
-::: {.lede}
-What can we now claim—and what remains uncertain?
-:::
-
-::: {.notes}
-Introduce the final ten-minute section explicitly. We have moved from
-implementation to interpreting the evidence and choosing transferable
-habits. Ask participants to distinguish a successful rerun from validation
-of the business conclusion before discussing what they will take back
-to their own projects.
-:::
-
-## What did we actually establish?
-
-- What changed—and what did we reject?
-- Which checks ran on the committed version?
-- Did the clean rerun reproduce the reported quantities?
-- Which analytical claims remain uncertain?
-
-::: {.notes}
-Use the final ten minutes for debrief rather than another tool demo.
-Distinguish an incomplete but honest record from a falsely complete
-handover. Ask one group for an unexpected diff or review finding, and
-another for a clean-rerun problem. A rendered notebook and green tests
-do not turn foot-traffic description into causal evidence about later
-opening. Ask whether the final response says more than the evidence
-supports.
-:::
-
-## What to take back to your own projects
-
-::: {.incremental}
-- A clear definition of the permitted change
-- A small diff you have actually read
-- Fast checks that do not depend on memory
-- A clean rerun of the accepted source
-- An honest account of what remains unchecked
-:::
-
-::: {.notes}
-Participants do not need to adopt every tool. A single-agent workflow
-with disciplined review can be better than several poorly bounded
-sessions. Start with one concrete failure mode in an existing project:
-missing input provenance, no executable tests, giant commits or
-undeclared dependencies. Choose an appropriate check or review practice,
-not a new agent role by default.
-:::
-
-## Faster changes. Same responsibility. {.closing-slide}
-
-::: {.lede}
-Specify. Change. Inspect. Check. Reproduce.
-:::
-
-[michael.lydeamore@monash.edu](mailto:michael.lydeamore@monash.edu)
-
-[michaellydeamore.com](https://michaellydeamore.com)
-
-::: {.notes}
-End on the workflow rather than a vendor. The participant notes remain
-the detailed reference. No internal organisation, venue, date or
-distribution URL has been invented for this draft. Adapt examples and
-time allocations to the customised delivery, but retain explicit scope,
-evidence and limits.
+Close at three hours. Keep the final questions grounded in the report and
+small test changes participants actually inspected today.
 :::

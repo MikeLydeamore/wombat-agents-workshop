@@ -21,7 +21,7 @@ Run from the project root:
 - `Rscript scripts/test.R` — rebuild daily inputs and run the test suite.
 - `air format --no-configuration R tests scripts run_pipeline.R` — format
   R source; inspect and restage any resulting edits.
-- `sh scripts/install-hooks.sh` — enable the inspected local hook.
+- `git config --local core.hooksPath .githooks` — enable the inspected local hook.
 
 The analysis entry point is not a substitute for verification. Add any new
 required analysis output (such as the capstone notebook render) to

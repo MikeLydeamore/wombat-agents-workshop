@@ -1,12 +1,10 @@
 // Render the same Reveal deck as the website, without fragment duplication.
 const { chromium } = require("playwright");
-const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
 async function main() {
   const root = path.resolve(__dirname, "..");
-  const manifest = JSON.parse(fs.readFileSync(path.join(root, "activities.json")));
   const html = path.join(root, "slides/_output/index.html");
   const browser = await chromium.launch({ headless: true });
   try {
@@ -23,16 +21,6 @@ async function main() {
       slides
     );
     await page.evaluate(() => document.fonts.ready);
-    // PDF handoffs must not contain paths to the build machine's notes.
-    await page.evaluate((notesURL) => {
-      for (const link of document.querySelectorAll("a[href]")) {
-        const href = link.getAttribute("href");
-        if (href.startsWith("../../site/_site/")) {
-          link.href = notesURL + href.slice("../../site/_site/".length);
-          link.textContent = "Open participant notes";
-        }
-      }
-    }, manifest.notes_base_url);
     if (errors.length) throw new Error(errors.join("\n"));
     const pdf = await page.pdf({
       path: path.join(root, "slides/_output/workshop.pdf"),

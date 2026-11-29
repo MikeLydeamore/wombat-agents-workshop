@@ -5,173 +5,96 @@ quarto preview slides
 quarto render slides
 ```
 
-Open `slides/_output/index.html` after rendering. It embeds the theme,
-fonts and title artwork so the deck can be presented offline. External
-links still require a connection. Press `s` for Reveal's speaker view and
-`o` for the overview; arrow keys advance slides and fragments.
+Open `slides/_output/index.html` after rendering. The deck embeds its theme,
+fonts and title artwork for offline presentation. Press `s` for speaker
+view and `o` for the overview.
 
-This is the projected teaching spine, not a replacement for the expanded
-participant notes. Speaker notes contain explanations, timing, discussion
-prompts, expected exercise outcomes and demo caveats. Exercise slides
-stay on screen while participants work. Timings refer to the complete
-segment, including explanation, not additional exercise time.
+The slides are self-contained. Participant tasks include their goal,
+starting state, commands or agent prompt, working time and finish condition.
+There are no links or QR codes to the participant notes. The notes remain
+a separate reference and are not synchronised with the live slide sequence.
 
-The deck contains 64 slides including the title, with a linked agenda and
-eight numbered, blue section dividers. Content slides show the current
-section and an eight-part progress indicator. The break and closing slides
-are visually distinct but are not additional numbered sections.
+## Three-hour teaching sequence
 
-The section headings also form Reveal's actual chapter groups, rather than
-only looking like dividers. Linear navigation still advances through the
-whole deck; the agenda and Reveal menu support jumping between chapters.
+| Time | Block |
+|---|---|
+| 0:00–0:05 | Overview |
+| 0:05–0:25 | Pipeline, output and motivating change |
+| 0:25–1:05 | Git review and hunks |
+| 1:05–1:35 | Hooks |
+| 1:35–1:45 | Break |
+| 1:45–2:25 | Worktrees and bounded agent tasks |
+| 2:25–2:50 | Containers and fresh-run comparison |
+| 2:50–3:00 | Debrief |
 
-For a PDF handout,
-open the rendered deck with `?print-pdf` appended to its URL and use the
-browser's Save as PDF, with backgrounds enabled. The print layout shows
-fragments together; it is not a substitute for the interactive presentation.
-No venue, internal organisation, event date or private distribution URL
-has been assumed.
+Each practical lesson uses a short explanation and worked demonstration,
+then a “Your turn” task. Four numbered section dividers and the agenda
+provide navigation. The opening uses the existing pedestrian pipeline as
+an example of data → analysis → report, without a forecasting lecture.
+There is no capstone. A tools-check slide after the agenda lists the
+required software, terminal checks and optional Docker daemon check.
 
-Generate `slides/_output/workshop.pdf` with
-`node tools/render_slides_pdf.cjs` after installing the pinned Playwright
-dependency (`npm ci --prefix tools`) and its Chromium browser.
-Generated HTML/PDF files are ignored by Git; the Quarto source and bundled
-assets are the versioned originals. The Pages workflow builds and
-publishes both the HTML and the generated PDF.
+## Instructor preparation
 
-Use plain lists, short comparisons, tables and simple flow diagrams rather
-than rows of cards. The exercise instruction block and its QR code remain
-together, but conceptual slides do not use multi-card grids.
+Use a separate instructor checkout of the prepared analytical project.
+Participants need Git, R, the restored project library, Air 0.12.0, Pandoc
+and OpenCode available before the session. The project root contains
+`run_pipeline.R`; it is not this website repository's root.
 
-The Git section explicitly contrasts `git diff` with `git diff --cached`
-(`--staged`) and follows a stage-then-edit example. The same explanation
-and expected diffs appear in the participant notes.
+1. Verify a clean baseline with `Rscript scripts/verify.R` and open its
+   generated report and metrics. Confirm the seed-review fixture applies.
+2. Rehearse reviewing the three-file fixture and retaining just its MAPE
+   test. The hook exercise adds a separate perfect-prediction test.
+3. Create the worktrees from the completed `practice-mape-test` branch,
+   preserving both practice tests. Tasks add a missing-count rejection
+   test and a two-observation MAPE test in different files.
+4. Prepare a clean clone of the source version used for the container
+   demonstration. Record its commit, run host verification and build the
+   Docker image there. Building uses current files, not automatically HEAD.
+5. Have the built image and actual run results ready before teaching.
+   The container runs the analysis and tests; it does not install Air or
+   execute the host's full verification command. Compare metrics at their
+   stored precision and record the source version alongside the image.
 
-The opening starts with a request for a reliable daily report, shows its
-actual rendered figure, a generated daily-count row and model metrics,
-then connects those outputs to the hourly observations. It explains familiar
-workflow failure modes and how agents amplify them before introducing
-the safeguards. The small MAPE-test task is explicitly a rehearsal for
-the larger client question, not the business deliverable itself.
+Participants do not need Docker. Their fallback is a clean-clone rerun
+and inspection of the Dockerfile. If package restoration takes too long,
+they explain the supplied recipe and record the rerun as incomplete.
+Do not claim a successful container run when only a host rerun occurred.
 
-Business-specific extension details are retained in the participant
-notes, not projected in the deck. Worktree names on the conceptual slides
-are explicitly illustrative; Exercise 4's linked instructions supply the
-actual names to use.
+Activity times are participant working time, included in the block budget.
+Speaker notes contain demonstration details, expected results and recovery
+advice. A worktree separates working files but is not a security sandbox.
 
-The baseline walkthrough first runs `source("run_pipeline.R")` in R and
-opens the generated report. It maps the entry point to the source files,
-traces a real sensor-day through aggregation, locates the model split,
-and inspects the CSV, metrics and HTML before finding `mape()` and its
-existing accuracy test. `Rscript scripts/verify.R` is a separate
-verification step. Participants do not need Make; the optional aliases
-remain in the analytical repository. Required new report renders belong
-in `run_pipeline.R` so verification and clean reruns regenerate them too.
-
-## Exercise handoffs and delivery URL
-
-The practice request explicitly names `mape()` in `R/train.R`, the target
-`tests/testthat/test-train.R`, and the zero-exclusion and percentage-unit
-checks. Exercise 1 specifies that request without editing code; Exercise 2
-reviews the supplied test; Exercise 3 adds a separate perfect-prediction
-test for the hook demonstration. The expected result is explained first
-for 100 versus 90, then with a zero-actual row included in the input.
-
-Exercises 1–5 and instructor-led Demo 1 have matching titles in the deck
-and participant notes. Each activity slide shows **Start here**, **Finish
-here**, **Expected outcome**, a direct online link and a locally generated
-QR code. The notes have stable start/finish anchors and an exercise index.
-Exercise 4 explicitly links Part A (worktrees) to Part B (permissions).
-
-`activities.json` is the single source for titles, checkpoints and the notes
-root URL. A shared Lua filter renders the same text in both projects, so
-editing an activity does not require maintaining duplicate handoff cards.
-The SVG QR assets are committed and embedded; ordinary rendering needs no
-QR package or external QR service.
-
-The public notes root is configured as
-`https://www.michaellydeamore.com/wombat-agents-workshop/`, with matching
-QR artwork. The public deck is at that root's `slides/` path. Pages
-publication assembles both builds and converts the local-build links into
-same-site notes links; it does not change the offline build layout.
-
-**Before delivery:** test a QR scan from a participant phone. For a
-different host, regenerate the QR assets and update the publication
-configuration. Setting `--notes-url` removes the delivery warning but
-does not itself publish files or verify network access.
-
-## Refresh the introductory output figure
-
-Run the baseline pipeline in the analytical project, then run
-`node tools/capture_report_output.cjs` from this repository root. This
-captures the real rendered report figure into
-`slides/assets/outputs/weekly-report.png`; it does not invent or redraw
-results. Review the figure and the adjacent numerical examples before
-committing them. The screenshot is a versioned teaching output from the
-frozen baseline, not a claim about later participant changes.
-
-In a Python virtual environment:
+## Rendering and validation
 
 ```sh
-python3 -m pip install -r tools/requirements-handoffs.txt
-python3 tools/generate_activity_qr.py --notes-url "https://your-internal-host/workshop/"
-quarto render site
 quarto render slides
+quarto render site
 python3 tools/check_activity_links.py
+node tools/render_slides_pdf.cjs
 ```
 
-Replace the example host with the real address, publish the rendered notes
-there, and test a scan from a participant device. An internal host may
-require the same network, VPN or sign-in on the phone. Changing the URL is
-configuration, not a publication command.
+The checker validates the self-contained slides separately from the
+legacy participant-note checkpoints. It checks slide navigation and
+rejects notes links and QR handoffs. The PDF renderer requires the pinned
+Playwright dependency in `tools/` and its Chromium browser. It writes
+`slides/_output/workshop.pdf`, with one page per slide.
 
-For offline desktop review, each activity also has **Open local notes
-build**. Render both projects and open `slides/_output/index.html` directly.
-Alternatively, serve the repository root and open the deck at its full path:
+Generated HTML, PDF and QA images are ignored by Git. The site publication
+workflow still publishes the rendered deck and PDF alongside the notes.
 
-```sh
-python3 -m http.server 8000 --bind 127.0.0.1
-```
+## Visual design
 
-Then visit `http://127.0.0.1:8000/slides/_output/index.html`. The relative
-local links work in that layout, not from Quarto's slides-only preview
-server or after moving the HTML away from its notes directory. This
-loopback server is for the presenter's desktop, not phone access.
+The existing Monash title artwork, blue dividers, Fira typography, sparse
+content layouts and four-part section footer are retained. Task instructions
+are authored directly in Quarto rather than generated from `activities.json`.
+That manifest continues to serve the separate written notes.
 
-The standard-library link checker verifies local anchors, matching
-checkpoints, the Part A/B handoff and QR destination metadata. CI runs it
-after rendering both projects. It does not assert that the host is live
-or replace testing the QR codes on the delivery network.
+The existing style references were Michael's local talks in
+`~/projects/slides`, including `workshop-r-pkg/r-pkg-workshop.qmd`,
+`talk-procrastination/index.qmd` and the ggplotbattles talks. The title
+artwork and font licences remain unchanged.
 
-## Style references
-
-The supplied `~/projects/talks` path was not present. The existing talk
-collection was found at `~/projects/slides` and was treated as read-only.
-
-References inspected:
-
-- `workshop-r-pkg/r-pkg-workshop.qmd`: practical question-led teaching,
-  short code examples, columns and progressive disclosure.
-- `talk-procrastination/index.qmd`: problem-first tooling explanations,
-  conversational headings and incremental reveals.
-- `talk-ggplotbattles/talk-anziam-ggplotbattles.qmd`: visual contrasts,
-  question prompts and sparse slides.
-- `ggplotbattles-icots/talk.qmd` and `monash-reveal.scss`: Fira typography,
-  Monash-blue accents, spacious layouts and substantial speaker notes.
-- The public slides index and the rendered
-  [ANZIAM 2024 deck](https://slides.michaellydeamore.com/anziam2024/):
-  checked title and content-slide appearance in a browser.
-
-Some newer links from the public slides index returned 404 during review;
-their local source was available. No publication/deployment fixes were made.
-
-`workshop.scss` is a small, standalone adaptation rather than a copy of
-the full older Monash extension. The title artwork is copied unchanged
-from the existing Monash extension's `_images/background/bg-02.png`.
-Monash artwork retains its existing branding; replace it if the customised
-delivery requires a different institutional template.
-
-Fira Sans Regular, Bold and Italic are bundled from Google Fonts under
-the SIL Open Font License; see `assets/OFL.txt`. System monospace fallbacks
-are used for code. No research data, participant data or unrelated talk
-images are included.
+The report image is an actual baseline output. To deliberately refresh it,
+run the analysis and then `node tools/capture_report_output.cjs` from this
+repository root. Review it against the current report before committing.

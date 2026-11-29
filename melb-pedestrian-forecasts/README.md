@@ -2,7 +2,7 @@
 
 ## Workshop quickstart
 
-Use the instructor-prepared `workshop-start` baseline. Open R in the project
+Use the instructor-prepared `workshop-start-v2` baseline. Open R in the project
 root, beside this file and `run_pipeline.R`. Restore recorded packages once:
 
 ```r
@@ -35,7 +35,7 @@ From a terminal, `Rscript run_pipeline.R` and
 
 No Make installation is required. The `Makefile` remains as optional
 convenience commands. Inspect `.githooks/` before enabling the hook with
-`sh scripts/install-hooks.sh`. See `AGENTS.md` and `evidence/TEMPLATE.md`.
+`git config --local core.hooksPath .githooks`. See `AGENTS.md` and `evidence/TEMPLATE.md`.
 
 The original regression remains in the history for optional bisection.
 The main workshop starts with a passing day-of-week baseline. Run

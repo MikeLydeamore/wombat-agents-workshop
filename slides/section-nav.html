@@ -22,6 +22,7 @@
         slide.classList.contains("section-slide"));
       navigation.hidden = !section || slide === section ||
         slide.classList.contains("pause-slide") ||
+        slide.classList.contains("debrief-slide") ||
         slide.classList.contains("closing-slide");
       if (navigation.hidden) return;
       const number = Number(section.dataset.sectionNumber);

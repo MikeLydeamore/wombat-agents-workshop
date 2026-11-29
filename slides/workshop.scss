@@ -179,33 +179,12 @@ $code-block-color: #111;
 .reveal .columns { gap: 1em; }
 .reveal .column { min-width: 0; }
 .reveal .controls { color: var(--workshop-blue); }
-.activity-handoff {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
-  gap: 28px;
-  align-items: start;
-}
-.activity-handoff .exercise { font-size: 0.78em; padding: 0.65em 0.85em; }
-.activity-handoff .exercise p { margin: 0.55em 0; }
-.activity-handoff .exercise .handoff-timing {
-  color: var(--workshop-blue);
-  font-size: 0.78em;
-  font-weight: 700;
-  margin: 0 0 0.85em;
-}
-.activity-access { text-align: center; font-size: 0.62em; }
-.reveal .activity-access .activity-qr {
-  width: 210px;
-  height: 210px;
-  max-width: 100%;
-  margin: 0;
-  background: #fff;
-}
-.activity-access p { margin: 0.5em 0; }
-.activity-path { color: var(--workshop-muted); font-size: 0.8em; overflow-wrap: anywhere; }
-.local-notes-link { font-size: 0.8em; }
-.activity-link-warning { color: #9b2c00; font-size: 0.78em; font-weight: 700; }
 @media print {
   .fragment { opacity: 1 !important; visibility: visible !important; }
   #workshop-section-nav { display: none; }
 }
+
+/* Task slides retain the existing typography with room for commands. */
+.reveal .your-turn { font-size: 0.86em; }
+.reveal .your-turn h2 { color: var(--workshop-blue); }
+.reveal .small-code pre { font-size: 0.62em; }

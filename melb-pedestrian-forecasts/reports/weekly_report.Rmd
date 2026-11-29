@@ -2,7 +2,8 @@
 title: "Weekly Foot Traffic Report"
 subtitle: "Prepared by Wombat Analytics"
 params:
-  sensor_id: 1
+  sensor_id: 2
+  end_date: "2026-08-20"
 output:
   html_document:
     theme: cosmo
@@ -13,7 +14,7 @@ knitr::opts_chunk$set(echo = FALSE, message = FALSE)
 library(dplyr)
 library(ggplot2)
 library(readr)
-source("../R/features.R", local = TRUE)
+source("../R/report.R", local = TRUE)
 ```
 
 ```{r data}
@@ -24,15 +25,17 @@ sensor <- locs |>
   filter(location_id == params$sensor_id) |>
   pull(sensor_description)
 
-recent <- daily |>
-  filter(location_id == params$sensor_id) |>
-  slice_max(sensing_date, n = 84)
+report_end <- as.Date(params$end_date)
+report_start <- report_end - 83L
+recent <- select_report_window(daily, params$sensor_id, report_end)
 ```
 
-## `r sensor` — last 12 weeks
+## `r sensor` — 12-week view
 
-Pedestrian counts for the 12 weeks to `r max(recent$sensing_date)`, with a
+Pedestrian counts from `r report_start` to `r report_end` (inclusive), with a
 7-day rolling average overlay.
+
+The selected window contains `r nrow(recent)` observed sensor-days.
 
 ```{r plot, fig.width = 9, fig.height = 4}
 ggplot(recent, aes(x = sensing_date)) +

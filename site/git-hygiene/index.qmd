@@ -147,7 +147,7 @@ git diff
 `git switch -c practice-mape-test` creates and checks out a **branch**:
 a name for a line of work starting at your current commit. It lets us keep
 the practice commits separate from `main`. If setup left you at the
-`workshop-start` tag rather than on a branch, this command also gives your
+`workshop-start-v2` tag rather than on a branch, this command also gives your
 new work a branch name.
 
 `seed-review.R` is a prepared teaching **fixture**: a script that creates

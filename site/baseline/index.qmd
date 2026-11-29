@@ -54,6 +54,7 @@ R package. Its main components are:
 | `R/train.R` | Fits and evaluates the baseline | What quantity does the accuracy metric measure? |
 | `tests/testthat/` | Executable checks | Which mistakes would we actually detect? |
 | `reports/` | Stakeholder-facing output | Do the words and figures match the calculation? |
+| `R/report.R` | Selects an explicit calendar window | Are dates being selected rather than a count of available rows? |
 | `renv.lock` | Recorded R package versions | Which package environment should we restore? |
 | `AGENTS.md` | Shared project instructions | What must a proposed change preserve? |
 | `run_pipeline.R` | Runs ingestion, model evaluation and report rendering | How can another person run the analysis? |
@@ -121,16 +122,16 @@ from the repository root:
 source("R/ingest.R")
 hourly <- read_hourly()
 one_day <- hourly[
-  hourly$location_id == 1 &
+  hourly$location_id == 2 &
     hourly$sensing_date == as.Date("2024-08-23"),
 ]
 nrow(one_day)                    # 24 hourly observations
-sum(one_day$pedestriancount)      # 22449
+sum(one_day$pedestriancount)      # 12346
 aggregate_daily(one_day)
 ```
 
-The result is one row: sensor `1`, date `2024-08-23`, pedestrian count
-`22449`. The hourly breakdown is no longer present in that row. In
+The result is one row: sensor `2`, date `2024-08-23`, pedestrian count
+`12346`. The hourly breakdown is no longer present in that row. In
 `aggregate_daily()`, identify the grouping columns and the `sum()` that
 produces this total.
 
@@ -151,7 +152,7 @@ example_features <- prepare_features(aggregate_daily(one_day))
 example_features[, c("location_id", "sensing_date", "dow", "month", "split")]
 ```
 
-Expect sensor `1`, date `2024-08-23`, weekday `Friday`, month `August` and
+Expect sensor `2`, date `2024-08-23`, weekday `Friday`, month `August` and
 split `train`. The existing cutoff is **31 May 2026**: observations up to
 and including that date train the model; later observations form the
 holdout. `train_main()` supplies that cutoff as `TRAIN_PERIOD`.
@@ -203,7 +204,7 @@ code you just inspected:
 
 | Output | What to inspect |
 |---|---|
-| `data/processed/daily_counts.csv` | One row per sensor/date; locate sensor `1`, `2024-08-23`, count `22449` |
+| `data/processed/daily_counts.csv` | One row per sensor/date; locate sensor `2`, `2024-08-23`, count `12346` |
 | `data/processed/metrics.json` | MAPE values and train/holdout row counts; not future predictions |
 | `reports/weekly_report.html` | The selected sensor's recent observed counts, plotted smoother and written claims |
 
@@ -213,18 +214,22 @@ From R, inspect the CSV example without editing the generated file:
 daily <- readr::read_csv(
   "data/processed/daily_counts.csv", show_col_types = FALSE
 )
-daily[daily$location_id == 1 &
+daily[daily$location_id == 2 &
         daily$sensing_date == as.Date("2024-08-23"), ]
 cat(readLines("data/processed/metrics.json"), sep = "\n")
 ```
 
-The unchanged baseline records Bourke Mall North MAPE `15.6283`,
+The baseline records Bourke Mall South MAPE `11.1685` and retains Bourke
+Mall North MAPE `15.6283`,
 `n_train` `4974` and `n_holdout` `627`. The latter two count rows in the
 full feature table's split, **not** the number of observations retained
 in the single-sensor MAPE calculation after exclusions.
 
-Open the HTML file using your file browser or IDE. It describes recent
-daily observations; it does not display the fitted model's future
+Open the HTML file using your file browser or IDE. It displays sensor `2`
+(Bourke Street Mall South) over the stated 84-day calendar window,
+29 May–20 August 2026. The report parameters specify the sensor and end
+date; `select_report_window()` in `R/report.R` applies the date boundaries.
+It describes observed daily counts, not the fitted model's future
 forecasts. A rendered descriptive plot and a model-evaluation statistic
 are different outputs. Check what each actually says before treating
 them as support for a conclusion.
@@ -257,7 +262,8 @@ report does not establish that the current source still works.
 
 You should see Air's check, an R source-check message, the three pipeline
 steps and a test summary with no failures. The supplied baseline currently
-has nine passing assertions. To run only the tests and their daily-input
+has 17 passing assertions, including report-window and coverage checks.
+To run only the tests and their daily-input
 rebuild later, use `Rscript scripts/test.R`.
 
 Package startup messages are not test failures; a stopped command, failed
@@ -311,12 +317,14 @@ In the metric function, locate these two choices:
 - `valid <- actual > 0` keeps positive actual counts.
 - The final `* 100` expresses the result in percentage units.
 
-The existing test file fits and evaluates the model, then requires
+The existing test file fits and evaluates the model for Bourke Mall
+North, then requires
 `mape_bourke` to be below the unchanged threshold `17`. This is an
 **accuracy guard**: it can catch a model regression, but it does not
 directly exercise the metric with a deliberately chosen zero and positive
 actual. The proposed unit test adds that small, controlled check; it
-does not replace the guard.
+does not replace the guard. Choosing the South sensor for the introductory
+report does not change that existing guard or its 17% threshold.
 
 At this point, you should be able to point to the input snapshot, the
 aggregation, the split, the model, the error function, the report and

@@ -12,7 +12,7 @@ test:
 	Rscript scripts/test.R
 
 report: data
-	Rscript -e "rmarkdown::render('reports/weekly_report.Rmd', params = list(sensor_id = 1), quiet = TRUE)"
+	Rscript -e "rmarkdown::render('reports/weekly_report.Rmd', quiet = TRUE)"
 
 format:
 	sh scripts/check-air.sh
@@ -26,7 +26,7 @@ lint:
 	Rscript --vanilla scripts/check-source.R
 
 hooks:
-	sh scripts/install-hooks.sh
+	git config --local core.hooksPath .githooks
 
 verify:
 	Rscript scripts/verify.R

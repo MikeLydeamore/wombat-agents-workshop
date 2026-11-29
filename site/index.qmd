@@ -16,29 +16,27 @@ The client now asks:
 
 The [opening slides](https://www.michaellydeamore.com/wombat-agents-workshop/slides/#what-the-existing-report-shows)
 show the actual figure from the rendered weekly report: observed daily
-counts at Bourke Street Mall (North), with a fitted smoother. It is a
+counts at Bourke Street Mall (South), with a fitted smoother. It is a
 concrete output to inspect, not a mock-up or a future forecast.
 
-The large gap is real **missingness in the supplied snapshot**: sensor
-`1` has no records from 11 November 2025 through 29 June 2026, inclusive
-(231 days), while the other sensors have records during that interval.
-This does not establish the cause or mean pedestrian counts were zero.
-The report selects the latest 84 available sensor-date rows, spanning
-315 calendar days, labels them “last 12 weeks” and draws a smoother
-across the gap. Those presentation choices need scrutiny; successful
-rendering does not make them a defensible description.
+The selected example is sensor `2`, from **29 May through 20 August
+2026**: 84 consecutive days, each with 24 distinct recorded hours.
+The snapshot's incomplete final day is outside this stated window.
+The report selects an explicit calendar interval; it does not pull in
+older observations to replace missing days or impute missing counts.
 
 The pipeline also writes a daily-count table. One checked row is:
 
 | Sensor | Date | Pedestrian count |
 |---|---|---:|
-| 1 | 2024-08-23 | 22,449 |
+| 2 | 2024-08-23 | 12,346 |
 
 Its model-evaluation file reports the following mean absolute percentage
 errors (MAPE), rounded to one decimal:
 
 | Sensor | Holdout MAPE |
 |---|---:|
+| Bourke Mall South | 11.2% |
 | Bourke Mall North | 15.6% |
 | Southbank | 40.0% |
 | Lygon | 37.2% |
@@ -173,7 +171,7 @@ You will be able to:
 Our working repository is [`melb-pedestrian-forecasts`](https://github.com/MikeLydeamore/melb-pedestrian-forecasts): an R project that ingests the [City of Melbourne Pedestrian Counting System](https://data.melbourne.vic.gov.au/explore/dataset/pedestrian-counting-system-monthly-counts-per-hour/information/) (CC BY 4.0), engineers features, fits forecast models, and renders a weekly foot traffic report.
 
 That link identifies the source project; it is **not the setup instruction**.
-Use the instructor-supplied prepared repository and `workshop-start` tag
+Use the instructor-supplied prepared repository and `workshop-start-v2` tag
 described in [Setup](setup/index.qmd#clone-the-workshop-repository).
 
 The repository retains a realistic history, including a planted regression
