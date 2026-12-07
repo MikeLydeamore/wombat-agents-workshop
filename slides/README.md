@@ -25,12 +25,8 @@ a separate reference and are not synchronised with the live slide sequence.
 | 1:05–1:35 | Hooks |
 | 1:35–1:45 | Break |
 | 1:45–2:25 | Worktrees and bounded agent tasks |
-| Timing to be set | Expanded Docker lecture and fresh-run comparison |
-| After Docker | Debrief |
-
-The Docker section now includes the postgraduate week 11 lecture. Its
-length and delivery time are left for Michael to manage; the earlier
-three-hour total is no longer assumed.
+| 2:25–2:50 | Containers: the project Dockerfile and fresh-run comparison |
+| 2:50–3:00 | Debrief |
 
 Each practical lesson uses a short explanation and worked demonstration,
 then a “Your turn” task. Four numbered section dividers and the agenda
@@ -121,29 +117,16 @@ The report image is an actual baseline output. To deliberately refresh it,
 run the analysis and then `node tools/capture_report_output.cjs` from this
 repository root. Review it against the current report before committing.
 
-## Expanded Docker lecture
+## Containers section
 
-Docker material was imported from `~/teaching/rcp/week11/index.qmd`, leaving
-the teaching repository unchanged. Its substantive sequence is retained:
-why Docker, running containers, images and Dockerfiles, storage and mounts,
-Compose, reproducible workflows, registries, a workshop worked example,
-and practical advice. The course cover, opening photo and assessment slide
-are omitted; the recap is adapted to this workshop. The analysis examples
-use the workshop project throughout: its R 4.6.1
-image, `renv.lock`, `run_pipeline.R` and R Markdown report. The penguins
-example and its Quarto installer/`targets` Dockerfiles are removed.
-
-The workshop Dockerfile is explained in short sections. The longer Compose
-example is divided across consecutive slides. Docker Desktop screenshots are copied into
-`assets/docker/`; they are embedded for offline use. The existing workshop
-fonts, colours and navigation remain in use. Docker topic dividers stay
-inside the fourth numbered lesson.
-
-The existing workshop Dockerfile is introduced in short pieces, then used
-for the worked example. The output example mounts only the existing
-`reports/` folder at `/work/reports`; the image's R library stays available
-under `/work/renv/library`. The metrics comparison and clean-clone exercise
-remain at the end.
+A short, demonstration-led section built around the project's own
+`Dockerfile`: what a clone leaves out, the Dockerfile → image → container
+model, the Dockerfile in three parts (pinned base image, `renv` restore
+before the code for layer caching, `COPY` and `CMD`), `.dockerignore`,
+build and run, mounting `reports/` to get the report out, the metrics
+comparison, and what Docker does not fix. Docker installation, Compose and
+multi-service material from the ETC5513 week 11 lecture are deliberately
+left out; point interested participants there.
 
 ## Revised Git teaching sequence
 

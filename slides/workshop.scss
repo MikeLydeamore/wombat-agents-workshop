@@ -213,7 +213,7 @@ $code-block-color: #111;
   }
 }
 
-/* Docker lecture material keeps the workshop theme and readable examples. */
+/* Container slides: denser code examples. */
 .reveal .docker-lecture { font-size: 0.86em; }
 .reveal .docker-lecture.docker-dense { font-size: 0.78em; }
 .reveal .docker-lecture.docker-code pre { font-size: 0.75em; }
@@ -223,15 +223,6 @@ $code-block-color: #111;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.reveal .docker-topic { padding-top: 150px; }
-.reveal .docker-topic h2 {
-  border: 0;
-  padding: 0;
-  color: var(--workshop-blue);
-  font-size: 1.9em;
-}
-.reveal .docker-screenshot img { max-height: 360px; width: auto; }
-.reveal .docker-screenshot pre { font-size: 0.58em; }
 
 .reveal .workspace-tips > ul { max-width: calc(100% - 1.3em); }
 .reveal .workspace-tips pre code {
