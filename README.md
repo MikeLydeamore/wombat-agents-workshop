@@ -82,7 +82,7 @@ remains the OpenCode release. Test the rules with
 
 The current participant release is [`workshop-start-v5`](https://github.com/MikeLydeamore/wombat-agents-workshop-exercises/releases/tag/workshop-start-v5),
 the Codex release with Air 0.13.0. Its baseline commit is
-`V5_BASELINE`. The OpenCode release
+`0317d288c21cba12e2e5d1d0df6c114880559e35`. The OpenCode release
 [`workshop-start-v4`](https://github.com/MikeLydeamore/wombat-agents-workshop-exercises/releases/tag/workshop-start-v4)
 (baseline `ed8ce95d262c924a4f04176d684772e3d4cd7fee`, Air 0.12.0) and the
 v3 baseline remain unchanged.
