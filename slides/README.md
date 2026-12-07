@@ -22,9 +22,9 @@ a separate reference and are not synchronised with the live slide sequence.
 | 0:00–0:05 | Overview |
 | 0:05–0:25 | Pipeline, output and motivating change |
 | 0:25–1:05 | Git review and hunks |
-| 1:05–1:35 | Hooks |
-| 1:35–1:45 | Break |
-| 1:45–2:25 | Worktrees and bounded agent tasks |
+| 1:05–1:30 | Hooks |
+| 1:30–1:40 | Break |
+| 1:40–2:25 | Worktrees: same-prompt comparison, then bounded agent tasks |
 | 2:25–2:50 | Containers: the project Dockerfile and fresh-run comparison |
 | 2:50–3:00 | Debrief |
 
@@ -117,6 +117,16 @@ The report image is an actual baseline output. To deliberately refresh it,
 run the analysis and then `node tools/capture_report_output.cjs` from this
 repository root. Review it against the current report before committing.
 
+## Interactive design
+
+Participants make the review decisions before the deck reveals them: the
+opening ends on the agent's "done" claim, participants review the prepared
+response, and the keep/reject table is the debrief. The staging exercise
+gives no `y`/`n` hints. A scratch-worktree exercise sends the same vague
+prompt to every agent so the room can compare the varied diffs before the
+tightly specified worktree tasks. The containers section includes a
+no-Docker, pairs prediction exercise on the project's Dockerfile.
+
 ## Containers section
 
 A short, demonstration-led section built around the project's own
@@ -132,8 +142,8 @@ left out; point interested participants there.
 
 Unit-test syntax and the project verification script are introduced before
 use. The review fixture adds a separate unrequested `17` → `25` threshold
-hunk in the same file as the requested MAPE test. Participants select `n`
-for the threshold and `y` for the new test, inspect the staged diff, restore
+hunk in the same file as the requested MAPE test. Participants decide
+which hunks to keep, stage them with `git add -p`, inspect the staged diff, restore
 rejected working edits from the index, verify and commit. Worktree and merge
 options are explained before their exercises; discussion prompts use
 concrete changes and expected outputs.

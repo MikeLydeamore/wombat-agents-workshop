@@ -211,27 +211,20 @@ change. It also makes the point that the conversation isn't the record;
 the commit is.
 :::
 
-## The response contains more than we asked for
+## The agent says it’s done {#agent-says-done}
 
-| Proposed change | Did we request it? |
-|---|---|
-| A new `mape()` test | Yes |
-| A weaker accuracy threshold: `17` → `25` | No |
-| A different forecasting formula | No |
-| A neural-network suggestion in the README | No |
+> Added a unit test for `mape()` covering zero actual counts.
+> All checks pass.
 
 ::: {.question}
-How do we keep the useful bit without accepting everything else?
+Is that enough to commit it? What would you look at first?
 :::
 
 ::: {.notes}
-Dwell on the threshold row. Loosening a check until it passes is the
-overreach you'll actually see from agents in practice. It's easy to miss
-because everything goes green.
+Take two or three answers. Don't say what's in the response; they find
+out for themselves in the first exercise.
 
-Agents edit several files quickly, so this happens more often. Next we
-inspect the diff, keep what belongs and check the result.
-
+The summary is the agent's claim. The next section is about checking it.
 The opening should finish around 25 minutes in.
 :::
 
@@ -246,11 +239,11 @@ One request. Several edits. One focused commit.
 :::
 
 ::: {.notes}
-40 minutes, finishing around 1:05.
-About 12 minutes demonstrating, 20 practising, 8 checking and discussing.
+40 minutes, finishing around 1:05: 3 framing, 7 reviewing, 5 debriefing,
+8 on staging concepts, 13 staging and committing, 4 wrap-up.
 
 Demo in a separate instructor checkout so you don't get ahead of anyone's
-repository. Keep the original request visible while judging each edit.
+repository. Keep the original request visible throughout.
 :::
 
 ## A summary is a starting point
@@ -260,24 +253,84 @@ git diff --stat
 git diff
 ```
 
-The prepared response changes the model:
+`git diff --stat` lists which files changed and by how much.
+`git diff` shows every changed line.
 
-```diff
-- lm(pedestriancount ~ dow + month + location_id, data = _)
-+ lm(pedestriancount ~ is_weekend + month + location_id, data = _)
-```
+**The agent’s summary is a claim. The diff is the evidence.**
 
-**Testing an error calculation does not require changing the model.**
+Read each change next to the request: did we ask for this line?
 
 ::: {.notes}
-Demo setup: `git switch -c practice-mape-test`, then
-`Rscript scripts/seed-review.R`. Show the three changed files.
+Show what a diff looks like in the instructor checkout, using any small
+edit. Don't open the prepared response yet; participants find its
+contents in the next exercise.
 
-The formula change lumps weekdays together instead of estimating each
-day separately. That's a real analytical change, not tidying.
+Gotcha: plain `git diff` doesn't show new untracked files. Agents create
+those, so check `git status` too.
+:::
 
-Neither the formula nor the threshold change was asked for. The checks
-could still pass, so the diff has to be read.
+## Your turn: review the response {#your-turn-git-inspect .your-turn}
+
+**Goal:** decide what to keep. **7 minutes.**
+
+**Start:** clean baseline checkout; no new test added yet.
+
+```sh
+git switch -c practice-mape-test
+Rscript scripts/seed-review.R
+git diff --stat
+git diff
+```
+
+`seed-review.R` creates the same prepared response for everyone.
+
+**Do:** for every changed hunk, write down **keep** or **reject** and one
+reason. Judge it against the request: *a `mape()` test, production code
+unchanged.*
+
+**Finished when:** you have a decision for every change in every file.
+Compare with a neighbour.
+
+::: {.notes}
+Walk the room and don't give answers. Ask "did we ask for that line?"
+instead.
+
+- `seed-review.R` refuses to run on a dirty tree, including untracked
+  files. It doesn't contact a model.
+- Don't run it twice: it appends.
+- `q` leaves the diff pager.
+- Branch already exists from an earlier try? Look at what's on it before
+  deleting anything.
+:::
+
+## What did you find? {#git-review-debrief}
+
+::: {.question}
+Which changes did you keep? Did you and your neighbour disagree anywhere?
+:::
+
+::: {.fragment}
+| Proposed change | Did we request it? |
+|---|---|
+| A new `mape()` test | Yes |
+| A weaker accuracy threshold: `17` → `25` | No |
+| A different forecasting formula | No |
+| A neural-network suggestion in the README | No |
+:::
+
+::: {.notes}
+5 minutes. Collect answers before revealing the table. Ask first whether
+anyone kept the threshold change or missed it.
+
+- The formula change (`dow` → `is_weekend`) lumps weekdays together
+  instead of estimating each day. That's a real analytical change, not
+  tidying.
+- The threshold change is the overreach you'll actually see from agents:
+  loosening a check until it passes. Everything still goes green, which
+  is why it's easy to miss.
+
+Agents edit several files quickly, so this happens more often. Next:
+how to keep only the test.
 :::
 
 ## Working files, staging area, commit
@@ -396,24 +449,50 @@ air format tests/testthat/test-train.R
 git add -p tests/testthat/test-train.R
 ```
 
-Git asks **`Stage this hunk [y,n,...]?`** for each change.
+Git shows each hunk and asks **`Stage this hunk [y,n,q,a,d,s,e,?]?`**
 
-* Threshold `17` → `25`: type **`n`**.
-* New zero-count test: type **`y`**.
+* **`y`** stages this hunk; **`n`** leaves it out.
+* **`q`** stops; **`?`** explains the other options.
 
 ```sh
 git diff --cached
 ```
 
-**Expect:** only the new test is staged. The rejected edits are still in
-the working files.
+**Expect:** the staged diff contains only what you decided to keep.
+Everything else stays in the working files.
 
 ::: {.notes}
+Don't demonstrate the answers. Go straight to the exercise and let them
+use their own review decisions.
+
 After formatting, the threshold is the first hunk and the new test the
-second. `-p` is "patch mode". `?` shows help; `q` quits.
+second. `-p` is "patch mode".
+:::
+
+## Your turn: stage what was requested {#your-turn-git-stage .your-turn}
+
+**Goal:** stage only what the request asked for. **6 minutes.**
+
+**Start:** `practice-mape-test` with the prepared response and your
+keep/reject decisions.
+
+```sh
+air format tests/testthat/test-train.R
+git add -p tests/testthat/test-train.R
+git diff --cached
+```
+
+**Do:** answer each hunk using your decisions from the review.
+
+**Finished when:** `git diff --cached` shows only the requested change,
+and you can say why every other hunk was left out.
+
+::: {.notes}
+Look at a few staged diffs. If someone staged the threshold change, ask
+them to explain it to their neighbour; it makes a good teaching moment.
 
 Wrong choice? `git restore --staged tests/testthat/test-train.R` unstages
-it without touching the file. Then try again.
+it without touching the file. Then run `git add -p` again.
 :::
 
 ## Remove the changes we rejected {#remove-rejected-edits}
@@ -472,59 +551,6 @@ first. Passing is evidence, not approval: we still compare the diff with
 the request.
 :::
 
-## Your turn: inspect the proposed change {#your-turn-git-inspect .your-turn}
-
-**Goal:** identify what to keep. **7 minutes.**
-
-**Start:** clean baseline checkout; no new test added yet.
-
-```sh
-git switch -c practice-mape-test
-Rscript scripts/seed-review.R
-git diff --stat
-git diff
-```
-
-`seed-review.R` creates the same prepared response for everyone.
-
-**Do:** find the requested test, the threshold change, the model change and
-the README suggestion.
-
-**Finished when:** you can explain your decision for all three files.
-
-::: {.notes}
-- `seed-review.R` refuses to run on a dirty tree, including untracked
-  files. It doesn't contact a model.
-- Don't run it twice: it appends.
-- `q` leaves the diff pager.
-- Branch already exists from an earlier try? Look at what's on it before
-  deleting anything.
-:::
-
-## Your turn: select the test hunk {#your-turn-git-stage .your-turn}
-
-**Goal:** stage the requested test and reject the threshold change.
-**6 minutes.**
-
-**Start:** `practice-mape-test` with the prepared response.
-
-```sh
-air format tests/testthat/test-train.R
-git add -p tests/testthat/test-train.R
-git diff --cached
-```
-
-**Do:** answer **`n`** for the threshold hunk, then **`y`** for the new test.
-
-**Finished when:** the staged diff contains only the new test, with no
-change to the accuracy threshold.
-
-::: {.notes}
-Most common problem: answering `y` to both. Fix with
-`git restore --staged tests/testthat/test-train.R` and run `git add -p`
-again.
-:::
-
 ## Your turn: clean up, check and commit {#your-turn-git-commit .your-turn}
 
 **Goal:** keep only the accepted change. **7 minutes.**
@@ -581,8 +607,8 @@ We keep making the same checks before a commit.
 :::
 
 ::: {.notes}
-30 minutes, finishing around 1:35: 10 explaining and demonstrating, 15 on
-the exercise, 5 discussing. Same branch; keep the test from the last
+25 minutes, finishing around 1:30: 10 explaining and demonstrating, 10 on
+the exercises, 5 discussing. Same branch; keep the test from the last
 section.
 :::
 
@@ -642,7 +668,7 @@ staged content. Not covered today.
 
 ## Your turn: make a commit fail {#your-turn-hook-fail .your-turn}
 
-**Goal:** see the hook reject poor formatting. **6 minutes.**
+**Goal:** see the hook reject poor formatting. **5 minutes.**
 
 **Start:** clean `practice-mape-test`; keep the earlier test.
 
@@ -670,7 +696,7 @@ editor formatted the file on save.
 
 ## Your turn: fix the formatting and commit {#your-turn-hook-fix .your-turn}
 
-**Goal:** get a successful commit after correcting the file. **9 minutes.**
+**Goal:** get a successful commit after correcting the file. **5 minutes.**
 
 **Start:** your failed commit attempt; the test is still in the file.
 
@@ -725,7 +751,7 @@ Before you step away: save a clean `practice-mape-test` branch.
 Next: two tasks that need separate working files.
 
 ::: {.notes}
-1:35 to 1:45. Check everyone has both commits; the worktrees start from
+1:30 to 1:40. Check everyone has both commits; the worktrees start from
 this branch.
 
 Start the instructor `docker build` now if the image isn't already built.
@@ -742,10 +768,11 @@ Two agents editing one folder can get in each other’s way.
 :::
 
 ::: {.notes}
-40 minutes, finishing around 2:25: 10 demonstrating, 25 on setup, the
-agent tasks and review, 5 on the merge demo.
+45 minutes, finishing around 2:25: 5 explaining, 10 on the same-prompt
+exercise and debrief, 8 on setup, 8 on the agent tasks, 9 on review, 5 on
+the merge demo.
 
-The two tasks are deliberately small: one test each, no changes to
+The two main tasks are deliberately small: one test each, no changes to
 production code.
 :::
 
@@ -773,31 +800,6 @@ Demo in separate terminals, showing `pwd` and the branch name in each.
 - It's not a sandbox. The hook setting is shared.
 :::
 
-## Two small requests
-
-| Worktree | Requested change | Known result |
-|---|---|---|
-| `check-inputs` | Test that `validate_hourly()` rejects a missing count | An error |
-| `check-metric` | Test `mape()` on two positive actuals | Mean error of **15%** |
-
-For the second test:
-
-```text
-Actual 100, predicted 90  → 10%
-Actual 200, predicted 160 → 20%
-Mean                     → 15%
-```
-
-::: {.notes}
-Both test behaviour that already exists. Don't show the solutions yet.
-
-For reference:
-
-- `check-inputs`: `make_fixture_hourly()`, set one `pedestriancount` to
-  `NA_integer_`, then `expect_error(validate_hourly(bad))`.
-- `check-metric`: `expect_equal(mape(c(100, 200), c(90, 160)), 15)`.
-:::
-
 ## What does this worktree command do? {#worktree-command}
 
 Run from the original checkout on `practice-mape-test`:
@@ -821,6 +823,99 @@ If you edit a file in `check-inputs`, does the copy in the original folder chang
 ::: {.notes}
 Answer: no. They're separate files. The change only reaches the original
 folder once it's committed and merged.
+:::
+
+## Your turn: one prompt, many answers {#your-turn-same-prompt .your-turn}
+
+**Goal:** see how much the same prompt varies. **6 minutes.**
+
+**Start:** original checkout on clean `practice-mape-test`.
+
+```sh
+git worktree add ../same-prompt -b same-prompt
+cd ../same-prompt
+opencode
+```
+
+Send **exactly** this:
+
+```markdown
+Read AGENTS.md. The weekly report should say how many days were
+left out of the accuracy calculation. Make that change.
+Do not run any commands. Do not stage or commit.
+```
+
+**Finished when:** you have run `git diff --stat` and compared it with a
+neighbour’s.
+
+::: {.notes}
+No agent access? Pair with someone who has it.
+
+The worktree is a scratch folder, so nothing here touches
+`practice-mape-test`. The agent is told not to run commands because the
+scratch worktree has no restored R library.
+:::
+
+## Same prompt, different changes {#same-prompt-debrief}
+
+::: {.question}
+Did your agent change the same files as your neighbour’s? Did any agent
+change *how* accuracy is calculated?
+:::
+
+Then throw the scratch worktree away:
+
+```sh
+cd ../melb-pedestrian-forecasts
+git worktree remove --force ../same-prompt
+git branch -D same-prompt
+```
+
+::: {.fragment}
+The prompt isn’t a record of what changed. **The commit is.**
+:::
+
+::: {.notes}
+4 minutes. Variations to look for:
+
+- the count added to `metrics.json` from `R/train.R`, or computed inside
+  the report;
+- tests added, changed or left alone;
+- the 1000 cut-off itself changed, or rewritten as a new constant;
+- an agent that stops to restate the task or ask a question, because
+  `AGENTS.md` tells it to.
+
+Takeaway: a vague request gets a different change every time. The next
+two prompts are much tighter (named file, known answer, what not to
+touch), and the result still gets reviewed.
+
+`--force` is needed because the worktree has uncommitted changes. This
+is the one time today we deliberately throw work away.
+:::
+
+## Two small requests
+
+| Worktree | Requested change | Known result |
+|---|---|---|
+| `check-inputs` | Test that `validate_hourly()` rejects a missing count | An error |
+| `check-metric` | Test `mape()` on two positive actuals | Mean error of **15%** |
+
+For the second test:
+
+```text
+Actual 100, predicted 90  → 10%
+Actual 200, predicted 160 → 20%
+Mean                     → 15%
+```
+
+::: {.notes}
+Both test behaviour that already exists. Don't show the solutions yet.
+
+For reference:
+
+- `check-inputs`: `make_fixture_hourly()`, set one `pedestriancount` to
+  `NA_integer_`, then `expect_error(validate_hourly(bad))`.
+- `check-metric`: `expect_equal(mape(c(100, 200), c(90, 160)), 15)`.
 :::
 
 ## Your turn: prepare two working folders {#your-turn-worktree-setup .your-turn}
@@ -1101,8 +1196,8 @@ Our Git commit records the code. What else did the run need?
 :::
 
 ::: {.notes}
-25 minutes, finishing around 2:50. Mostly demonstration; Docker is
-optional for participants, so anyone with it working can follow along.
+25 minutes, finishing around 2:50. About 6 of that is the prediction
+exercise, so keep the demos brisk. Docker is optional for participants.
 
 Build the image beforehand from a clean clone. Don't build it live.
 :::
@@ -1305,6 +1400,46 @@ contain *my* packages instead of the ones restored from the lockfile.
 
 Commit the Dockerfile, `.dockerignore` and `renv.lock`, but not the
 built image.
+:::
+
+## Your turn: predict what breaks {#your-turn-docker-predict .your-turn}
+
+**Goal:** read the recipe like a reviewer. **6 minutes, in pairs.** No
+Docker needed.
+
+**Start:** open `Dockerfile` and `.dockerignore` in your checkout.
+
+For each change, does the **build** fail, does the **run** fail, or does
+it quietly still work?
+
+1. Remove `pandoc` from the `apt-get install` line.
+2. Change the first line to `FROM rocker/r-ver:latest`.
+3. Run with `--mount type=bind,source="${PWD}",target=/work`.
+4. Edit `R/train.R` and rebuild. Which steps run again?
+
+::: {.small}
+Finished early? Ask your agent: *“Review this Dockerfile for
+reproducibility problems. Do not edit anything.”* Keep or reject each
+suggestion.
+:::
+
+::: {.notes}
+Answers:
+
+1. The build works, but the run fails when rendering the report:
+   `r-ver` doesn't include Pandoc. Some failures only appear at run
+   time, which is why the container runs the whole pipeline.
+2. It builds and probably runs today, and that's the problem. Later,
+   `latest` will be a different R from the lockfile's 4.6.1. renv warns
+   but carries on, so results can drift without anything failing.
+3. The run fails: the mount hides the R library installed at
+   `/work/renv/library`. The next slides show the safer mount.
+4. Only `COPY . .` onwards runs again. The package restore is cached.
+
+Agent extension: expect suggestions like a dated CRAN snapshot (good for
+reproducibility), a non-root user or a healthcheck (good practice, but
+not about reproducibility). Same routine as the Git section: keep what
+the goal needs.
 :::
 
 ## Build and run {#docker-build-and-run .docker-lecture}
