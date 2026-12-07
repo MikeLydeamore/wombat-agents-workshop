@@ -4,7 +4,7 @@ title: "Delegate safely: permissions and review"
 
 This chapter completes the 20-minute delegation segment. Use the prepared
 configuration rather than spending live time writing configuration files.
-The goal is to understand the boundary, not memorise OpenCode syntax.
+The goal is to understand the boundary, not memorise Codex syntax.
 
 **Starting point:** the two clean task worktrees from Part A.
 **Action:** inspect the supplied policy and make one read-only request.
@@ -35,46 +35,65 @@ We need all three, rather than one increasingly elaborate prompt.
 
 ## Inspect the prepared permissions
 
-Open `opencode.json` in the example repository. It uses OpenCode V2's
-ordered `permissions` rules: the last matching rule wins. For example:
+Codex combines two mechanisms. A **sandbox** limits what commands and
+edits can do on their own; an **approval policy** decides when Codex must
+stop and ask you before going beyond the sandbox. The example repository
+sets both in `.codex/config.toml`:
 
-```json
-{
-  "$schema": "https://opencode.ai/config.json",
-  "permissions": [
-    { "action": "*", "resource": "*", "effect": "ask" },
-    { "action": "read", "resource": "*", "effect": "allow" },
-    { "action": "shell", "resource": "git diff *", "effect": "allow" },
-    { "action": "shell", "resource": "git push *", "effect": "deny" }
-  ]
-}
+```toml
+sandbox_mode = "read-only"
+approval_policy = "on-request"
+web_search = "disabled"
 ```
 
-The full supplied configuration also permits exploration and named check
-commands, asks before edits and commits, and denies external-directory and
-web-tool access. Inspect it before trusting it. Other global or managed
-configuration can affect the effective policy.
+With this combination, Codex can read and search the project without
+asking. Editing a file, using the network or running a command outside
+the sandbox requires your approval first.
+
+Named commands get their own decisions in `.codex/rules/workshop.rules`.
+For example:
+
+```python
+prefix_rule(
+    pattern = ["Rscript", "scripts/verify.R"],
+    decision = "allow",
+)
+
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "forbidden",
+)
+```
+
+The full supplied file also allows the test script and the `make test` /
+`make verify` aliases, and asks before `git commit`. Inspect it before
+trusting it. Other user, managed or command-line configuration can affect
+the effective policy.
 
 ### Read one rule at a time
 
-Each rule has an **action** (the tool capability), a **resource** (the path,
-command or other value being matched) and an **effect**:
+Each rule has a **pattern** (the start of a command, as separate words)
+and a **decision**:
 
-- `allow`: proceed without an approval prompt for this match;
-- `ask`: wait for a decision;
-- `deny`: do not perform the action.
+- `allow`: run the matching command without an approval prompt;
+- `prompt`: wait for a decision every time;
+- `forbidden`: do not run the command.
 
-In the example, the first rule asks by default. A later rule permits
-reads, and another permits shell commands matching `git diff *`.
-The final rule denies matching pushes. The `*` is a wildcard; under these
-V2 shell rules, `git diff *` also covers `git diff` without arguments.
-Because the last matching rule wins, the broad default appears before
-the specific exceptions.
+A pattern matches any command that *starts* with those words, so
+`["git", "push"]` also covers `git push origin main`. When more than one
+rule matches, the most restrictive decision wins: `forbidden` over
+`prompt` over `allow`. Commands no rule names fall back to the sandbox
+and approval policy, so a read-only `git diff` simply runs in the sandbox.
 
-This snippet illustrates matching; the repository's actual file adds
-other rules, including caution around environment files. Do not replace
-the full file with a shorter teaching example. Permissions can also be
-affected by agent-specific rules and configuration outside the project.
+Note what `allow` means here: an allowed command runs **outside** the
+sandbox without asking. That is why the list is short and names specific
+project scripts rather than, say, every `Rscript` command.
+
+Codex loads project settings only from a folder you have chosen to
+**trust**. When Codex first starts in a new folder it asks; answer yes for
+the workshop checkouts. Type `/status` in a session to confirm the
+effective sandbox and approval settings rather than assuming the file
+was read.
 
 ## Exercise 4, Part B — Inspect agent permissions {#exercise-04b}
 
@@ -83,15 +102,19 @@ after creating both worktrees. Use one of those checkouts for the read-only
 request below. The preceding permission explanation is reference material
 for predicting the result.
 
-In one of the prepared task checkouts, open `opencode.json` and predict the
-result for reading `R/features.R`, editing it, running `Rscript scripts/verify.R`, and
-pushing the branch. Then launch OpenCode:
+In one of the prepared task checkouts, open `.codex/config.toml` and
+`.codex/rules/workshop.rules`, and predict the result for reading
+`R/features.R`, editing it, running `Rscript scripts/verify.R`, and
+pushing the branch. Then launch Codex:
 
 ```sh
-opencode
+codex
 ```
 
-**Prompt — read-only inspection (type this into OpenCode):**
+If Codex asks whether to trust this folder, answer yes, then type
+`/status` and check that the sandbox is read-only.
+
+**Prompt — read-only inspection (type this into Codex):**
 
 ```text
 Find where the train/holdout split is defined. Cite the file and explain
@@ -100,14 +123,16 @@ analysis. Before using a tool, explain what evidence you are looking for.
 ```
 
 Inspect the cited code yourself. The agent might use direct reads or
-searches, or request a shell command depending on its approach. A routine
-allowed read need not trigger an approval; an unlisted shell command may.
+searches, or run a shell command depending on its approach. Reads and
+searches run inside the read-only sandbox without an approval; anything
+that needs to write or leave the sandbox will ask.
 Compare what happens with the rules instead of expecting one fixed tool
 sequence.
 
-When an approval does appear, read the actual action and resource. “Allow
-once” is a narrower decision than a durable “always allow”, which can
-broaden future autonomy. Reject a proposed edit if you requested
+When an approval does appear, read the actual command or edit. Approving
+once is a narrower decision than approving that command for the rest of
+the session, or accepting a proposed rule that allows it permanently:
+each of those broadens future autonomy. Reject a proposed edit if you requested
 inspection only, and ask for an explanation of why it was needed. Do not
 approve bypassing a hook just to finish an exercise.
 
@@ -122,8 +147,9 @@ that same worktree, run `git status --short`; it should still print nothing.
 Do not make an edit or attempt a push simply to test the permission table.
 
 ::: {.callout-warning}
-Permissions are an approval policy, not an operating-system sandbox.
-Even `Rscript scripts/test.R` runs repository-controlled code with your account's
+The sandbox covers commands Codex runs on its own, but an `allow` rule or
+an approval lets a command run outside it. Allowed commands such as
+`Rscript scripts/test.R` run repository-controlled code with your account's
 authority. Inspect commands, hooks and dependencies before executing them.
 Shell filesystem and network effects require stronger controls than a
 prompt instruction or a command-name allowlist.
@@ -178,12 +204,13 @@ honest incomplete check; “the notebook should render” is not a render result
 An explorer is optional, not a required extra agent:
 
 ```text
-@explore Locate the existing split and sensor-outage conventions. Cite
-files and identify assumptions the task leaves open. Do not edit files.
+Use the explorer agent to locate the existing split and sensor-outage
+conventions. Cite files and identify assumptions the task leaves open.
+Do not edit files.
 ```
 
 A **subagent** is a separate agent session delegated a piece of work.
-An explorer can return a concise map of relevant code while keeping the
+Codex's built-in `explorer` agent can return a concise map of relevant code while keeping the
 implementer's task focused. That separation has costs too: another
 session takes time, can miss context and may return an incorrect summary.
 For a tiny, obvious change, the primary agent may inspect the code itself.
@@ -198,11 +225,13 @@ reasoning develop. A separate reviewer can approach the final diff from
 the acceptance criteria instead. This is **separation of roles**, similar
 to asking a colleague who did not write the code to review it.
 
-The supplied `.opencode/agents/stats-reviewer.md` defines a reviewer with
-edits denied and a narrow inspection-command allowlist. Ask:
+The supplied `.codex/agents/stats-reviewer.toml` defines a reviewer role
+whose instructions limit it to reading, searching and Git inspection.
+Start a **fresh** Codex session in the task worktree so the review does
+not share the implementer's conversation, then ask:
 
 ```text
-@stats-reviewer Review this branch against main. Do not edit files.
+Use the stats-reviewer agent to review this branch against main. Do not edit files.
 Assess the acceptance criteria, leakage, split, outage handling,
 denominators and unsupported claims. Cite files and distinguish observed
 evidence from assumptions. State checks not performed.
@@ -214,12 +243,11 @@ does not include unstaged or staged-but-uncommitted edits. If you want
 those reviewed instead, explicitly ask for the current working and staged
 diffs.
 
-The reviewer has its own configured permissions; do not assume it is
-automatically restricted to a subset of the implementer's tools. In our
-supplied reviewer definition, the broad denial is followed by narrow read,
-search and Git-inspection exceptions. It cannot run arbitrary shell
-commands or repair the branch. Keeping repair separate makes its findings
-easier to evaluate.
+The reviewer runs under the session's sandbox and approval settings; its
+role file describes the job but does not add its own permission
+boundary. With the supplied read-only sandbox it cannot edit without
+asking, so **decline** any edit or commit it requests. Keeping repair
+separate makes its findings easier to evaluate.
 
 For example, a useful finding would identify that ingestion calculates
 an extension's new count but drops it in the final column selection, citing the
@@ -231,8 +259,9 @@ The review is not an approval token. A fresh context separates roles, but
 the reviewer may share the implementer's model and blind spots. Humans
 evaluate the findings, resolve material issues and rerun checks.
 
-The existing `verify-analytics-change` skill is a supplied checklist.
-Participants may use it, but authoring skills is an optional extension.
+The existing `verify-analytics-change` skill (in `.agents/skills/`) is a
+supplied checklist. Participants may invoke it with
+`$verify-analytics-change`, but authoring skills is an optional extension.
 Do not compare agent opinions by majority vote: return to the diff,
 executable evidence and analytical assumptions.
 
@@ -279,6 +308,5 @@ change a split, which controls an edit request, and which checks whether
 the split actually changed? Apply that distinction to one sensitive
 operation in your own project.
 
-The [OpenCode permissions](https://opencode.ai/docs/permissions) and
-[agents](https://opencode.ai/docs/agents) guides provide the full V2
-reference. They are background reading, not syntax to memorise live.
+The Codex documentation on sandboxing and approvals, rules and subagents
+provides the full reference. They are background reading, not syntax to memorise live.

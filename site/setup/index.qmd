@@ -30,7 +30,7 @@ can focus on the workflow rather than waiting for downloads.
 | renv | Restores the project's recorded R package versions | Yes |
 | Air | Applies and checks consistent R source formatting | Yes |
 | Pandoc | Converts the rendered report to its output format | Yes, discoverable by R |
-| OpenCode and model access | Proposes and reviews bounded code changes | Yes |
+| Codex CLI and model access | Proposes and reviews bounded code changes | Yes |
 | Container runtime | Runs the prepared environment demonstration | Instructor; optional for participants |
 
 An editor or R IDE is useful for inspecting files, but no particular editor
@@ -136,7 +136,7 @@ workshop repo.
 
 The workshop runs the analysis through R scripts; **Make is not required**.
 Use Git Bash or WSL for the terminal examples on Windows. If using WSL,
-R, Git, Air, Pandoc and OpenCode must all be available **inside WSL**;
+R, Git, Air, Pandoc and Codex must all be available **inside WSL**;
 Windows installations alone do not establish that environment.
 
 Restoring R packages may still require platform build tools if a package
@@ -149,17 +149,17 @@ in a new R process, without objects left in an interactive workspace.
 
 ## Air formatter
 
-Install **Air 0.12.0**, the separate R source formatter used by the hook
+Install **Air 0.13.0**, the separate R source formatter used by the hook
 and CI. It is not an R package. Download the matching binary from the
-[versioned release](https://github.com/posit-dev/air/releases/tag/0.12.0)
+[versioned release](https://github.com/posit-dev/air/releases/tag/0.13.0)
 and place `air` on your `PATH`. On macOS/Linux you can instead download,
 inspect and run the versioned installer:
 
 ```sh
-curl -fsSL -o air-installer.sh https://github.com/posit-dev/air/releases/download/0.12.0/air-installer.sh
+curl -fsSL -o air-installer.sh https://github.com/posit-dev/air/releases/download/0.13.0/air-installer.sh
 less air-installer.sh
 sh air-installer.sh
-air --version  # air 0.12.0; open a new shell if needed
+air --version  # air 0.13.0; open a new shell if needed
 ```
 
 Windows users can download and unpack the release's x64 or ARM64 ZIP,
@@ -203,26 +203,26 @@ docker version        # or: podman version
 docker run --rm hello-world
 ```
 
-## OpenCode
+## Codex CLI
 
-OpenCode is the coding-agent interface used for the exercises. It can
-invoke tools as well as return text, so we will inspect its permissions
-before delegating edits. Installing the client is separate from obtaining
-access to a model.
+Codex is the coding-agent interface used for the exercises. It can
+invoke tools as well as return text, so we will inspect its sandbox and
+approval settings before delegating edits. Installing the client is
+separate from signing in to a model.
 
 ::: {.panel-tabset}
 ### macOS / Linux
 
 ```sh
-curl -fsSL https://opencode.ai/install | bash
+npm install -g @openai/codex
 ```
 
-(Or `brew install anomalyco/tap/opencode`.)
+(Or `brew install --cask codex`.)
 
 ### Windows
 
 ```sh
-npm i -g opencode-ai@latest
+npm install -g @openai/codex
 ```
 
 or use WSL and follow the macOS/Linux steps.
@@ -231,83 +231,50 @@ or use WSL and follow the macOS/Linux steps.
 Verify:
 
 ```sh
-opencode --version
+codex --version
 ```
 
 ## Model access
 
-OpenCode supports many model providers. ChatGPT and GitHub Copilot
-subscriptions can be connected directly; Anthropic currently requires API
-access. Provider policies change, so test the route you plan to use before
-the workshop.
-
-Use a model/provider approved for this workshop and your organisation's
-data policy. The supplied public snapshot is the only data needed here.
-Never paste an API key into a workshop evidence record or commit it.
+Codex needs a signed-in account before it can reach a model. Use the
+account and sign-in method your organisation has approved; the supplied
+public snapshot is the only data needed here. Never paste an API key into
+a workshop evidence record or commit it.
 
 ::: {.panel-tabset}
-### ChatGPT Plus / Pro
+### ChatGPT account
 
-1. In an OpenCode session, run:
+1. Run:
 
+   ```sh
+   codex login
    ```
-   /connect
-   ```
 
-2. Select **OpenAI**, then choose the **ChatGPT Plus/Pro** auth method.
-3. Your browser opens; sign in and authorise.
-4. `/models` to pick a model. Done.
+2. Your browser opens; sign in with your approved ChatGPT account
+   (including a company workspace) and authorise.
+3. Check the result with `codex login status`.
+4. In a Codex session, `/model` chooses the model.
 
-### Anthropic API
+On a machine without a browser, use `codex login --device-auth`.
 
-1. Create an API key in the Anthropic Console.
-2. Run `/connect`, select **Anthropic**, and enter the key when prompted.
-3. Use `/models` to pick a model.
+### API key
 
-Claude Pro and Max consumer subscriptions are not API subscriptions and
-cannot currently be connected directly to OpenCode.
-
-### GitHub Copilot
-
-Run `/connect`, search for Copilot, and authorise via the device code at
-[github.com/login/device](https://github.com/login/device). Some models
-need a Copilot Pro+ plan.
-
-### API keys (alternative)
-
-If you prefer pay-per-token API access instead of your subscription,
-create a key and export it before launching OpenCode:
+If your organisation provides an OpenAI API key instead:
 
 ```sh
-export ANTHROPIC_API_KEY="sk-ant-..."   # console.anthropic.com
-# or
-export OPENAI_API_KEY="sk-..."          # platform.openai.com/api-keys
+printenv OPENAI_API_KEY | codex login --with-api-key
 ```
 
-### Local (Ollama) — demo option
-
-If you're on Apple Silicon and want to try fully-local models:
-
-1. Install [Ollama](https://ollama.com/download).
-2. Pull a coding model:
-
-```sh
-ollama pull qwen3-coder:30b
-```
-
-Local inference can keep model requests on your machine, but speed
-depends on hardware and model size. Web tools, plugins and logging may
-still contact other services. This is an optional extension, not part of
-the live core.
+Export `OPENAI_API_KEY` first, in the way your organisation recommends.
 :::
 
 ::: {.callout-important}
 ## Check this before the day
 
-Authentication happens inside OpenCode on workshop machines — do one test
-connection beforehand so browser redirects, API access or organisational
-proxies do not surprise you on the day. Confirm `opencode.ai` and your
-chosen model provider are reachable.
+Sign in once beforehand so browser redirects, single sign-on or
+organisational proxies do not surprise you on the day. Then start
+`codex` in any folder and ask it to “Say ready without using tools” to
+confirm model access.
 :::
 
 ## Clone the workshop repository
@@ -315,7 +282,7 @@ chosen model provider are reachable.
 The **prepared participant repository** contains the analytical project,
 history and exercise tools. It is separate from the repository containing
 this website. A **clone** creates a local checkout and its Git history.
-The `workshop-start-v4` **tag** names the prepared starting snapshot; a tag is
+The `workshop-start-v5` **tag** names the prepared starting snapshot; a tag is
 a reference to a version, not a request to update to whatever `main`
 happens to contain later.
 
@@ -324,7 +291,7 @@ The final argument gives the local directory a consistent name:
 
 ```sh
 WORKSHOP_URL="https://github.com/MikeLydeamore/wombat-agents-workshop-exercises.git"
-git clone --branch workshop-start-v4 "$WORKSHOP_URL" melb-pedestrian-forecasts
+git clone --branch workshop-start-v5 "$WORKSHOP_URL" melb-pedestrian-forecasts
 cd melb-pedestrian-forecasts
 Rscript -e 'renv::restore(prompt = FALSE)'
 Rscript scripts/verify.R
@@ -352,11 +319,12 @@ Run these commands from the repo directory; expected results in
 brackets:
 
 ```sh
-git describe --tags --exact-match  # workshop-start-v4
-air --version                     # air 0.12.0
+git describe --tags --exact-match  # workshop-start-v5
+air --version                     # air 0.13.0
 Rscript -e 'stopifnot(rmarkdown::pandoc_available())'
 Rscript scripts/verify.R           # all checks pass; report renders
-opencode --version                # prints a version
+codex --version                   # prints a version
+codex login status                # shows you are signed in
 ```
 
 If all pass you are ready. If one fails, revisit the matching
@@ -371,7 +339,7 @@ if a check fails and ask for help before the workshop.
 ## The setup script
 
 If you would rather automate the mechanical parts, inspect
-[`setup.sh`](setup.sh) before running it. The script installs OpenCode,
+[`setup.sh`](setup.sh) before running it. The script installs the Codex CLI,
 checks for R, Git, Air and an optional container runtime, and reports which items still require
 manual attention:
 

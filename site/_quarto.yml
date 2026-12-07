@@ -58,7 +58,7 @@ book:
     - git-hygiene/index.qmd
     - quality-gates/index.qmd
     - git-worktrees/index.qmd
-    - opencode/index.qmd
+    - codex/index.qmd
     - containers/index.qmd
     - capstone/index.qmd
     - optional/index.qmd

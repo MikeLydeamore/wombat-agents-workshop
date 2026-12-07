@@ -147,13 +147,12 @@ A review finding may send us back to the specification; a clean-rerun
 failure may reveal a missing dependency. Agents can help at several stages,
 but they do not decide on our behalf what constitutes sufficient evidence.
 
-## Why OpenCode {.unnumbered}
+## Why Codex {.unnumbered}
 
-The exercises use [OpenCode](https://opencode.ai), an open-source and
-model-provider-neutral coding agent. Its permissions, agent definitions and
-skills are configured through inspectable files, allowing the configuration
-to be reviewed with the analysis. Although the commands are specific to
-OpenCode, the underlying questions—what context to provide, what actions to
+The exercises use the Codex CLI, a terminal coding agent. Its sandbox,
+approval rules, agent roles and skills are configured through inspectable
+files in the repository, allowing the configuration to be reviewed with
+the analysis. Although the commands are specific to Codex, the underlying questions—what context to provide, what actions to
 allow and what evidence to require—apply more broadly.
 
 ## By the end {.unnumbered}
@@ -171,7 +170,7 @@ You will be able to:
 Our working repository is [`melb-pedestrian-forecasts`](https://github.com/MikeLydeamore/melb-pedestrian-forecasts): an R project that ingests the [City of Melbourne Pedestrian Counting System](https://data.melbourne.vic.gov.au/explore/dataset/pedestrian-counting-system-monthly-counts-per-hour/information/) (CC BY 4.0), engineers features, fits forecast models, and renders a weekly foot traffic report.
 
 That link identifies the source project; it is **not the setup instruction**.
-Use the instructor-supplied prepared repository and `workshop-start-v4` tag
+Use the instructor-supplied prepared repository and `workshop-start-v5` tag
 described in [Setup](setup/index.qmd#clone-the-workshop-repository).
 
 The repository retains a realistic history, including a planted regression
@@ -274,7 +273,7 @@ there for later independent use.
   subfolders of that repository. Before changing files, check `pwd` and
   `git branch --show-current` if you are unsure which terminal you are in.
 - **What to type into an agent:** blocks labelled **Prompt** are requests
-  to OpenCode, not terminal commands. Prepared-response examples are
+  to Codex, not terminal commands. Prepared-response examples are
   teaching fixtures; they are not claims about a live model run.
 - **When something differs:** inspect the discrepancy and use the
   troubleshooting guidance. A deliberate failing example is labelled;

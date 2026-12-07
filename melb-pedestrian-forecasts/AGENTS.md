@@ -34,7 +34,7 @@ required analysis output (such as the capstone notebook render) to
 - `make model` — fit baseline and write `data/processed/metrics.json`
 - `make test` — run the full test suite (`testthat`)
 - `make report` — render `reports/weekly_report.Rmd`
-- `make format` / `make style` — apply / check Air 0.12.0 formatting
+- `make format` / `make style` — apply / check Air 0.13.0 formatting
 - `make lint` — parse R source and check native-pipe use (not general static analysis)
 - `make hooks` — enable the inspected repository-local pre-commit hook
 - `make verify` — calls `Rscript scripts/verify.R`

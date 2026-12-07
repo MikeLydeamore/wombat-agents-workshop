@@ -26,10 +26,11 @@ a separate reference and are not synchronised with the live slide sequence.
 | 1:30–1:40 | Break |
 | 1:40–2:25 | Worktrees: same-prompt comparison, then bounded agent tasks |
 | 2:25–2:50 | Containers: the project Dockerfile and fresh-run comparison |
-| 2:50–3:00 | Debrief |
+| 2:50–2:55 | Assistant: browser AI output through the same routine (demo) |
+| 2:55–3:00 | Debrief |
 
 Each practical lesson uses a short explanation and worked demonstration,
-then a “Your turn” task. Four numbered section dividers and the agenda
+then a “Your turn” task. Five numbered section dividers and the agenda
 provide navigation. The opening uses the existing pedestrian pipeline as
 an example of data → analysis → report, without a forecasting lecture.
 There is no capstone. After the agenda, a setup slide gives the exact
@@ -44,15 +45,15 @@ The PDF shows both prompts side by side.
 A following slide supplies an alternative route using the two patches in
 `../fallbacks/`. Its download link supplies `worktree-fallbacks.zip`;
 participants extract `fallbacks/` beside their checkout, outside Git. This
-works with the v3 baseline and the prepared v4 source and needs no model
+works with the v3 baseline and the prepared v5 source and needs no model
 account. The
 patch route uses the same eight-minute task period, not extra session time.
 
 ## Instructor preparation
 
 Use a separate instructor checkout of the prepared analytical project.
-Participants need Git, R, the restored project library, Air 0.12.0, Pandoc
-and OpenCode available before the session. The project root contains
+Participants need Git, R, the restored project library, Air 0.13.0, Pandoc
+and Codex available before the session. The project root contains
 `run_pipeline.R`; it is not this website repository's root.
 
 1. Verify a clean baseline with `Rscript scripts/verify.R` and open its
@@ -148,5 +149,6 @@ rejected working edits from the index, verify and commit. Worktree and merge
 options are explained before their exercises; discussion prompts use
 concrete changes and expected outputs.
 
-The v4 clone instructions use the published `workshop-start-v4` participant
-release. The existing published v3 tag is unchanged.
+The clone instructions use the `workshop-start-v5` participant release,
+built from the `codex-cohort` branch. The published v3 and v4 tags are
+unchanged; v4 remains the OpenCode release.

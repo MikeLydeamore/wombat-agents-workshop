@@ -16,8 +16,8 @@ jobs:
       - uses: r-lib/actions/setup-renv@v2
       - name: Install pinned Air
         run: |
-          curl -fsSL -o air.tar.gz https://github.com/posit-dev/air/releases/download/0.12.0/air-x86_64-unknown-linux-gnu.tar.gz
-          echo "d2b9452bfc44d55f0e61c2d8906ca3fbaac5e63f40726017acf8bad6bfd3ba37  air.tar.gz" | sha256sum -c -
+          curl -fsSL -o air.tar.gz https://github.com/posit-dev/air/releases/download/0.13.0/air-x86_64-unknown-linux-gnu.tar.gz
+          echo "3909b12870df0b6a44e3f40376cd59aca373791c0abedd02dcbda7b136e4573c  air.tar.gz" | sha256sum -c -
           tar -xzf air.tar.gz
           echo "$PWD/air-x86_64-unknown-linux-gnu" >> "$GITHUB_PATH"
           rm air.tar.gz

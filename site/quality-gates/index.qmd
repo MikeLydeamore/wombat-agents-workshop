@@ -90,7 +90,7 @@ more expensive reconstruction can run before integration.
 
 | Layer | Workshop implementation | What it does not decide |
 |---|---|---|
-| Layout | Air 0.12.0, checked by `scripts/verify.R` | Whether the code is useful or correct |
+| Layout | Air 0.13.0, checked by `scripts/verify.R` | Whether the code is useful or correct |
 | Source conventions | Parsing and native-pipe check, `scripts/check-source.R` | General code quality or statistical validity |
 | Proposed changes in CI | Whitespace, frozen-input and large-file checks in `scripts/check-diff.sh` | Whether data are confidential or conclusions are defensible |
 | Computational checks | `scripts/verify.R`: analysis rebuild, report rendering and tests | Properties that no test or comparison examines |

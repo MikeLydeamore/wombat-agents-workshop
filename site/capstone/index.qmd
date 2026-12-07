@@ -151,9 +151,10 @@ git worktree add ../task-a -b task-a
 git worktree add ../task-b -b task-b
 ```
 
-Launch OpenCode in a separate terminal for each worktree. In both
-sessions, confirm that `AGENTS.md` loaded and that you are using the bounded
-permission configuration from the OpenCode chapter.
+Launch Codex in a separate terminal for each worktree, trusting the
+folder when asked. In both sessions, use `/status` to confirm that
+`AGENTS.md` loaded and that you are using the read-only sandbox and
+approval settings from the delegation chapter.
 
 Restore the recorded R library in each worktree and confirm the hook is
 enabled. Copy `evidence/TEMPLATE.md` to a task-specific record and write
@@ -167,8 +168,8 @@ worktree, `git branch --show-current` should name that stream's branch.
 In `../task-a` (exploration is optional):
 
 ```text
-@explore Map the code and tests affected by the Stream A acceptance
-criteria. Identify existing functions to reuse and any ambiguity; do not
+Use the explorer agent to map the code and tests affected by the Stream A
+acceptance criteria. Identify existing functions to reuse and any ambiguity; do not
 edit files.
 ```
 
@@ -195,8 +196,8 @@ Do not stage or commit; I will inspect and select the changes first.
 In `../task-b`, exploration is also optional:
 
 ```text
-@explore Find the existing train/holdout and sensor-outage conventions
-needed for the Stream B acceptance criteria. Do not edit files.
+Use the explorer agent to find the existing train/holdout and
+sensor-outage conventions needed for the Stream B acceptance criteria. Do not edit files.
 ```
 
 The implementation must add the new notebook's non-interactive render
@@ -273,7 +274,8 @@ analytical review. The reusable skill is an optional checklist, not a
 second mandatory agent approval:
 
 ```text
-@stats-reviewer Review this committed branch against main. Do not edit.
+Use the stats-reviewer agent to review this committed branch against main.
+Do not edit.
 Read the task's evidence record and assess its acceptance criteria.
 Focus on leakage, the holdout definition, outage handling, denominators
 and unsupported claims. Cite files and distinguish observed evidence
@@ -286,7 +288,7 @@ from assumptions. State checks not performed.
 If a reusable checklist would help, ask:
 
 ```text
-Use the verify-analytics-change skill to assess this branch against main.
+$verify-analytics-change Assess this branch against main.
 Do not edit anything. Tie evidence to every acceptance criterion.
 ```
 
@@ -444,10 +446,10 @@ presenter for the debrief.
 |----------|---------------------|----------------------|
 | Explicit specification | acceptance criteria + `AGENTS.md` | observable definition of done |
 | Parallel isolation | Git worktrees | separate working directories, indexes and task branches; shared repository history |
-| Bounded execution | OpenCode permissions + container | declared capability boundaries |
+| Bounded execution | Codex sandbox, approvals and rules + container | declared capability boundaries |
 | Focused change review | diff + selective staging + commits | inspectable scope and history |
 | Automated feedback | hook + CI + `scripts/verify.R` | repeatable mechanical and computational checks |
-| Independent challenge | `@stats-reviewer` | findings separated from implementation |
+| Independent challenge | `stats-reviewer` agent | findings separated from implementation |
 | Reusable verification | project skill | consistent evidence checklist |
 | Clean reconstruction | frozen inputs + renv + fresh clone | evidence the committed analysis reruns |
 | Environment capture | recorded R + lockfile + prepared container demo | explicit environment assumptions |

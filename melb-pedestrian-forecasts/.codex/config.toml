@@ -1,0 +1,15 @@
+# Project settings for Codex. Codex loads this file only after you trust
+# the project folder. Use /status in a session to check the effective
+# values: user, managed and command-line settings can also apply.
+
+# Reads run inside a read-only sandbox. Edits, network use and other
+# actions outside the sandbox ask first.
+sandbox_mode = "read-only"
+approval_policy = "on-request"
+
+# No web search tool. This does not disconnect Codex from its model.
+web_search = "disabled"
+
+[sandbox_workspace_write]
+# Applies only if a session is switched to workspace-write.
+network_access = false

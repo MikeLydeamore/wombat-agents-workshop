@@ -71,20 +71,32 @@ uncommitted source/configuration changes.
 
 ## Prepare the participant repository
 
-The current participant release is [`workshop-start-v4`](https://github.com/MikeLydeamore/wombat-agents-workshop-exercises/releases/tag/workshop-start-v4),
-including the two-hunk review fixture. Its baseline commit is
-`ed8ce95d262c924a4f04176d684772e3d4cd7fee`. The published v3 baseline remains unchanged.
+**Codex cohorts (`codex-cohort` branch).** This branch replaces the
+OpenCode configuration with Codex equivalents: `.codex/config.toml`
+(read-only sandbox, ask on request, no web search),
+`.codex/rules/workshop.rules`, `.codex/agents/stats-reviewer.toml` and the
+skill in `.agents/skills/`. Its participant pages and slides expect a
+`workshop-start-v5` release built from this branch; `workshop-start-v4`
+remains the OpenCode release. Test the rules with
+`codex execpolicy check --rules melb-pedestrian-forecasts/.codex/rules/workshop.rules -- git push`.
+
+The current participant release is [`workshop-start-v5`](https://github.com/MikeLydeamore/wombat-agents-workshop-exercises/releases/tag/workshop-start-v5),
+the Codex release with Air 0.13.0. Its baseline commit is
+`V5_BASELINE`. The OpenCode release
+[`workshop-start-v4`](https://github.com/MikeLydeamore/wombat-agents-workshop-exercises/releases/tag/workshop-start-v4)
+(baseline `ed8ce95d262c924a4f04176d684772e3d4cd7fee`, Air 0.12.0) and the
+v3 baseline remain unchanged.
 
 Commit the workshop source changes first, then choose a **new** destination:
 
 ```sh
-bash tools/prepare_workshop.sh ../wombat-participant workshop-start-v4
+bash tools/prepare_workshop.sh ../wombat-participant workshop-start-v5
 git -C ../wombat-participant log --oneline -3
 ```
 
 The script clones the historical bundle, replaces its tracked files with
 the example snapshot from the outer commit, commits the baseline on `main`
-and tags it `workshop-start-v4`. Removing the previous tracked snapshot
+and tags it `workshop-start-v5`. Removing the previous tracked snapshot
 ensures deleted helpers do not remain in the export. It never rewrites
 the nested development repository and does not publish anything.
 
@@ -93,7 +105,7 @@ third argument and a new tag as the second. This preserves published
 history and allows a normal fast-forward update to `main`:
 
 ```sh
-bash tools/prepare_workshop.sh ../wombat-release workshop-start-v4 \
+bash tools/prepare_workshop.sh ../wombat-release workshop-start-v6 \
   https://github.com/MikeLydeamore/wombat-agents-workshop-exercises.git
 ```
 
@@ -121,8 +133,8 @@ required checks and reviewer approval on the host, and test the setup on
 the teaching machines. Action versions use release-major tags; pin them
 to reviewed full commit SHAs for a hardened deployment.
 
-Participants use the versioned `workshop-start-v4` baseline. The earlier
-`workshop-start`, `workshop-start-v2` and `workshop-start-v3` tags remain available for their
+Participants use the versioned `workshop-start-v5` baseline. The earlier
+`workshop-start`, `workshop-start-v2`, `workshop-start-v3` and `workshop-start-v4` tags remain available for their
 materials. Website deployment does **not** update the exercise repository. Test each new
 prepared release before publishing it; never move an existing release tag.
 
@@ -150,7 +162,7 @@ self-contained deck embeds its assets and can also be presented offline.
 
 ### Instructor preparation
 
-- Follow `site/setup/index.qmd` in a fresh public clone at `workshop-start-v4`.
+- Follow `site/setup/index.qmd` in a fresh public clone at `workshop-start-v5`.
 - Rehearse the slide sequence: baseline, selective Git review, hook failure
   and correction, then two bounded test changes in separate worktrees.
 - Build the container before teaching and record its source commit and

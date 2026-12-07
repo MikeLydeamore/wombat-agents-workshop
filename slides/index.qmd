@@ -17,6 +17,7 @@ We have an analysis that works. We want to change it with an agent.
 2. [**Hooks:** run the routine checks automatically](#hooks).
 3. [**Worktrees:** give separate tasks separate working files](#worktrees).
 4. [**Containers:** run the analysis in a recorded environment](#containers).
+5. [**Assistant:** bring browser AI output through the same routine](#assistant).
 
 ::: {.takeaway}
 I’ll show a small example, then it’s your turn.
@@ -37,7 +38,7 @@ are explained from scratch.
 In a **terminal**, start in the folder where you keep your projects:
 
 ```sh
-git clone --branch workshop-start-v4 \
+git clone --branch workshop-start-v5 \
   https://github.com/MikeLydeamore/wombat-agents-workshop-exercises.git \
   melb-pedestrian-forecasts
 cd melb-pedestrian-forecasts
@@ -46,7 +47,7 @@ git describe --tags --exact-match
 ```
 
 **Ready when:** package restoration completes and the last command prints
-`workshop-start-v4`.
+`workshop-start-v5`.
 
 ::: {.notes}
 Have this up while people arrive.
@@ -68,21 +69,21 @@ Run these in a **terminal at the analysis project root**.
 |---|---|
 | Git | `git --version` |
 | R 4.6.1 | `Rscript --version` |
-| Air 0.12.0 | `air --version` |
-| OpenCode | `opencode --version` |
+| Air 0.13.0 | `air --version` |
+| Codex | `codex --version` |
 | R packages / renv | `Rscript -e 'renv::status()'` |
 | Pandoc, available to R | `Rscript -e 'rmarkdown::pandoc_available()'` |
 | Docker **(optional)** | `docker info` |
 
 ::: {.small}
 Expect version numbers, no renv issues and Pandoc `TRUE`. Use any editor
-and browser. Launch `opencode` and ask “Say ready without using tools”
+and browser. Launch `codex` and ask “Say ready without using tools”
 to check model access.
 :::
 
 ::: {.notes}
-- `opencode --version` only proves it is installed. The "say ready"
-  prompt checks the model login.
+- `codex --version` only proves it is installed. The "say ready"
+  prompt checks sign-in and model access.
 - `docker info` also checks the daemon is running. Docker is optional:
   the container section is a demo.
 - Pandoc has to be visible to R, not just to an editor.
@@ -115,11 +116,47 @@ They only need the flow, not the model, so don't tour every helper.
 
 ## This is what we want to keep producing {#what-the-existing-report-shows}
 
-![](assets/outputs/weekly-report.png){width=900px fig-alt="The existing report’s chart of observed daily pedestrian counts with a fitted smoother."}
+:::: {.columns .keep-producing}
+::: {.column width="60%"}
+::: {.report-frame}
+[reports/weekly_report.html]{.browser-bar}
 
+::: {.report-shot}
+![](assets/outputs/weekly-report.png){fig-alt="The rendered Weekly Foot Traffic Report for Bourke Street Mall (South): a title, the 12-week date range, a chart of daily pedestrian counts with a fitted smoother, and notes for stakeholders."}
+
+[← sensor and dates from `params`]{.pin style="left: 59%; top: 16.5%;"}
+[← 84 days in the window]{.pin style="left: 46%; top: 27%;"}
+[← points to the numbers]{.pin style="left: 36%; top: 83.5%;"}
+:::
+:::
+:::
+::: {.column width="40%"}
+### The numbers behind it
+
+```json
+{
+  "mape_bourke_mall_north": 15.6283,
+  "mape_bourke_mall_south": 11.1685,
+  "mape_southbank": 39.9879,
+  "mape_lygon": 37.1865,
+  "n_train": 4974.0000,
+  "n_holdout": 627.0000
+}
+```
+
+[`data/processed/metrics.json`]{.small}
+
+::: {.takeaway}
+After every agent change: the same report and the same numbers, unless
+we meant to change them.
+:::
+:::
+::::
 
 ::: {.notes}
-Show the screenshot, then the live HTML.
+Show the screenshot, then the live HTML. Two outputs: the report a
+stakeholder reads, and metrics.json, which is easier for an agent to
+change without anyone noticing.
 
 The line is a fitted smoother, not a forecast. Counts are passes at a
 sensor, not unique people.
@@ -133,23 +170,26 @@ without breaking it.
 **Goal:** find the output you will be protecting. **5 minutes.**
 
 **Start:** terminal in your `melb-pedestrian-forecasts` checkout, after
-cloning `workshop-start-v4` and restoring its packages.
+cloning `workshop-start-v5` and restoring its packages.
 
 ```sh
 git status --short
 Rscript run_pipeline.R
+cp data/processed/metrics.json ../baseline-metrics.json
 ```
 
 Open `reports/weekly_report.html` and `data/processed/metrics.json`.
 
-**Finished when:** you can show the report and metrics, and your working
-tree is still clean.
+**Finished when:** you can show the report and metrics, your working tree
+is still clean and `../baseline-metrics.json` exists.
 
 ::: {.notes}
 - Empty `git status` is expected. Generated outputs are gitignored.
 - If status is dirty, sort it out now: the review exercise refuses to
   run on a dirty tree.
 - If the pipeline fails, it's a setup problem. Fix it before going on.
+- The copy goes beside the checkout, outside Git. It's the "same numbers"
+  from the last slide, saved so we can compare after the first change.
 
 Worth saying: the command finishing without an error doesn't mean the
 results are right. That's what the rest of the session is about.
@@ -231,7 +271,7 @@ The opening should finish around 25 minutes in.
 # Git: which bits do we keep? {#git-review .section-slide data-background-color="#006dae" data-section-number="01" data-section-label="Git review"}
 
 ::: {.section-number}
-01 / 04
+01 / 05
 :::
 
 ::: {.lede}
@@ -562,17 +602,25 @@ git restore R/train.R README.md
 git restore tests/testthat/test-train.R
 git diff
 Rscript scripts/verify.R
+git diff --no-index ../baseline-metrics.json data/processed/metrics.json
 git commit -m "Test zero-count handling in MAPE"
 ```
 
-**Finished when:** verification passes, the commit contains only the new
-test, the threshold is still `17`, and `git status --short` is empty.
+**Finished when:** verification passes, the metrics comparison prints
+nothing, the commit contains only the new test and `git status --short`
+is empty.
 
 ::: {.notes}
 Check `git diff --cached` before the restores. Afterwards, `git diff`
 should be empty.
 
 If verification needs a fix, review and stage it before committing.
+
+The metrics comparison closes the loop from the opening: same numbers.
+`git diff --no-index` compares any two files, tracked or not. If it
+prints changed MAPE values, the `is_weekend` formula is still in
+`R/train.R`: ask what they restored. No `../baseline-metrics.json`?
+Compare with a neighbour's numbers instead.
 
 To debrief, run `git show` on someone's commit.
 :::
@@ -599,7 +647,7 @@ Everyone stays on `practice-mape-test` for the next section.
 # Hooks: what can we check automatically? {#hooks .section-slide data-background-color="#006dae" data-section-number="02" data-section-label="Hooks"}
 
 ::: {.section-number}
-02 / 04
+02 / 05
 :::
 
 ::: {.lede}
@@ -760,7 +808,7 @@ Start the instructor `docker build` now if the image isn't already built.
 # Worktrees: where does each task happen? {#worktrees .section-slide data-background-color="#006dae" data-section-number="03" data-section-label="Worktrees"}
 
 ::: {.section-number}
-03 / 04
+03 / 05
 :::
 
 ::: {.lede}
@@ -834,7 +882,7 @@ folder once it's committed and merged.
 ```sh
 git worktree add ../same-prompt -b same-prompt
 cd ../same-prompt
-opencode
+codex
 ```
 
 Send **exactly** this:
@@ -982,7 +1030,7 @@ you have no agent access.
 
 ### Input validation
 
-**Start:** launch `opencode` inside `../check-inputs`. Send:
+**Start:** launch `codex` inside `../check-inputs` (trust the folder if asked). Send:
 
 ```markdown
 Read AGENTS.md. Add one test in tests/testthat/test-ingest.R
@@ -996,7 +1044,7 @@ what passed or failed. Do not stage or commit.
 
 ### Metric calculation
 
-**Start:** launch a separate `opencode` inside `../check-metric`. Send:
+**Start:** launch a separate `codex` inside `../check-metric`. Send:
 
 ```markdown
 Read AGENTS.md. Add one test in tests/testthat/test-train.R
@@ -1018,9 +1066,9 @@ These are agent prompts, not shell commands. Start the first task, then
 start the second while the first is running. 8 minutes covers both.
 
 Notice how the prompts are written: what to change, a known answer, what
-not to touch, and stop before committing. `AGENTS.md` and `opencode.json`
+not to touch, and stop before committing. `AGENTS.md` and `.codex/config.toml`
 are committed files, so the agent's instructions and permissions are part
-of the project too. Show `opencode.json` briefly.
+of the project too. Show `.codex/config.toml` briefly.
 
 When the agent asks permission to edit, compare the request with the
 prompt. If the input agent tries to change production code, point out
@@ -1180,15 +1228,15 @@ but this is how people are starting to highly parallelise their work.
 Answer: yes, if its permissions allow it. A worktree is a separate folder
 of files, not a security boundary.
 
-The supplied `opencode.json` lets the agent read source freely, asks
-before edits and refuses push. Global settings can override it. Writing
+The supplied `.codex/config.toml` lets the agent read source freely, asks
+before edits and forbids push. Global settings can override it. Writing
 "only edit X" in a prompt is a request, not a restriction.
 :::
 
 # Containers: will it run elsewhere? {#containers .section-slide data-background-color="#006dae" data-section-number="04" data-section-label="Containers"}
 
 ::: {.section-number}
-04 / 04
+04 / 05
 :::
 
 ::: {.lede}
@@ -1417,6 +1465,9 @@ it quietly still work?
 3. Run with `--mount type=bind,source="${PWD}",target=/work`.
 4. Edit `R/train.R` and rebuild. Which steps run again?
 
+**Finished when:** you and your partner have an answer and a reason for
+all four.
+
 ::: {.small}
 Finished early? Ask your agent: *“Review this Dockerfile for
 reproducibility problems. Do not edit anything.”* Keep or reject each
@@ -1539,6 +1590,147 @@ the same job as today: read the diff, build from a clean clone, compare
 the numbers.
 :::
 
+# Assistant: what about work outside the repo? {#assistant .section-slide data-background-color="#006dae" data-section-number="05" data-section-label="Assistant"}
+
+::: {.section-number}
+05 / 05
+:::
+
+::: {.lede}
+Monash has its own AI workbench. Its output still has to earn its place in
+the repo.
+:::
+
+::: {.notes}
+5 minutes, 2:50 to 2:55: 1 to introduce, 3 for the demo, 1 for the
+routine. Demo only; participants don't need an account. Have the reply
+ready in a second tab in case the model is slow.
+
+Sign in to Assistant before the session, in a clean browser profile so
+your own conversation tabs aren't on the projector. Only one Assistant tab
+can be open at a time; a second says "active in another tab".
+:::
+
+## What is Assistant? {#assistant-what}
+
+**assistant.sodalabs.io**: a browser workbench built by SoDa Labs, Monash
+Business School. Sign in with your Monash account.
+
+::: {.columns}
+::: {.column width="50%"}
+### Reach for Assistant to
+
+* think, draft, summarise or explain
+* compare models on the same question
+* ask questions of a set of documents
+* try a snippet, a notebook or a figure
+:::
+::: {.column width="50%"}
+### Reach for Codex to
+
+* change files inside a project
+* run the project’s tests and checks
+* work on a branch or in a worktree
+* leave a diff you review before committing
+:::
+:::
+
+::: {.takeaway}
+Assistant can’t see your repo. Anything it writes reaches the project
+through you.
+:::
+
+::: {.notes}
+Assistant offers many models side by side, including free models hosted by
+Monash in Australia. There's also a document Library, notebooks and
+saved agents. A2, the robot icon, explains any feature. Don't tour it all.
+
+The distinction that matters today: Codex works in your files, so its
+output arrives as a diff. Assistant works in a browser tab, so its output
+arrives as text you copy. That copy step is where review gets skipped.
+:::
+
+## Demo: one test from Assistant {#assistant-demo}
+
+Model: **Qwen 3.8 Flash Next** (free, hosted in Australia). Paste
+`add_public_holidays()` from `R/features.R`, then send:
+
+```markdown
+Write one testthat test for this R function. Check that Anzac Day is
+flagged and an ordinary weekday is not. Reply with only the R code.
+```
+
+Branch **before** saving the reply as `tests/testthat/test-holidays.R`:
+
+```sh
+git switch -c holiday-test
+air format tests/testthat/test-holidays.R
+Rscript scripts/verify.R
+git status --short
+```
+
+::: {.notes}
+Rehearsed on the free default model: a short question came back in about
+5 seconds.
+
+Expect something like:
+
+```r
+test_that("add_public_holidays flags Anzac Day", {
+  dates <- as.Date(c("2026-04-25", "2026-08-19"))
+  expect_equal(add_public_holidays(dates)$is_public_holiday, c(TRUE, FALSE))
+})
+```
+
+Points to make while it runs:
+
+- It may offer to "fix" the function by adding Easter or the King's
+  Birthday. That's not what we asked for. Same decision as the Git
+  section: keep what was requested.
+- Check that the reply calls the real function and column names. It can't
+  see the repo, so a guessed name is the usual failure.
+- `git status --short` shows one new, untracked file (`??`): the paste
+  landed where we meant it and nothing else changed. `git diff` won't show
+  it until it's staged.
+
+If the network is down, type the test above in yourself and say that's
+what you did.
+:::
+
+## Same routine, wherever the code came from {#assistant-routine}
+
+| Step | Today’s tool |
+|---|---|
+| Put it on a branch or in a worktree | `git switch -c`, `git worktree add` |
+| Run the checks | `Rscript scripts/verify.R` |
+| Read it as a diff | `git diff`, `git diff --staged` |
+| Let the hook catch formatting | `git commit` |
+| Say where it came from | the commit message |
+
+```sh
+git add tests/testthat/test-holidays.R
+git diff --staged
+git commit -m "Test Anzac Day holiday flag (drafted in Assistant, Qwen 3.8)"
+```
+
+::: {.small}
+No personal, student or protected data in Assistant: its own privacy page
+says not to.
+:::
+
+::: {.notes}
+Finish the demo: stage the file, read the staged diff, commit. The branch
+already exists because we made it before pasting. A new file only appears
+in `git diff` once it's staged. The pre-commit hook runs Air's check; it
+passes because we formatted it.
+
+The point to land: a pasted answer skips the diff that an agent edit gives
+you for free, so make the diff yourself. Naming the tool and model in the
+commit message is cheap provenance for later.
+
+Then go to the reflection.
+:::
+
 ## Your turn: take one practice home {#your-turn-reflect .your-turn .debrief-slide}
 
 **Goal:** choose a change to your own workflow. **3 minutes.**
@@ -1552,11 +1744,11 @@ the numbers.
 **Finished when:** you can tell a partner one concrete next step.
 
 ::: {.notes}
-Debrief: 10 minutes to finish at 3:00.
+Debrief: 5 minutes, 2:55 to 3:00, then the closing slide.
 
 Take a few answers. Push for something concrete ("a formatting hook on my
 thesis repo"), not "be more careful". Connect each answer back to one of
-the four sections.
+the five sections.
 :::
 
 ## The next time an agent says “done” {.closing-slide}

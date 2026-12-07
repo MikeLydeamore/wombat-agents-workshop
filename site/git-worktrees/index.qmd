@@ -131,7 +131,7 @@ not implementing the tasks during this short segment.
 
 Keep both task worktrees. Do not implement the capstone or remove the
 directories yet. Continue directly to
-[Exercise 4, Part B — Inspect agent permissions](../opencode/index.qmd#exercise-04b).
+[Exercise 4, Part B — Inspect agent permissions](../codex/index.qmd#exercise-04b).
 The remaining sections here are background and troubleshooting.
 
 ## Separate responsibility, not just filenames
@@ -228,6 +228,6 @@ Which files would you expect a new worktree to lack? Give one example of
 two changes that merge cleanly but disagree analytically.
 
 Worktrees provide mechanical isolation, not statistical independence or
-security isolation. The [next chapter](../opencode/index.qmd) bounds the
+security isolation. The [next chapter](../codex/index.qmd) bounds the
 agent's actions; the capstone tests the integrated result. Advanced Git
 techniques are in [Further exercises](../optional/index.qmd).

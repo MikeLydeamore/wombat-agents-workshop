@@ -2,7 +2,6 @@
 name: verify-analytics-change
 description: Verify an analytics code change against explicit criteria, tests, statistical risks, and reproducibility evidence without editing files
 license: CC-BY-4.0
-compatibility: opencode
 metadata:
   audience: analytics teams
 ---

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke-test hooks in a new disposable repo. Requires Git, R and Air 0.12.0.
+"""Smoke-test hooks in a new disposable repo. Requires Git, R and Air 0.13.0.
 
 Run after committing the outer workshop source. Does not restore R packages
 or change the development example's Git configuration.

@@ -94,7 +94,7 @@ def main():
     dividers = [node for node in slides.nodes if node.tag == "section"
                 and node.attrs.get("data-section-number")]
     require([node.attrs["data-section-number"] for node in dividers]
-            == ["01", "02", "03", "04"], "Expected four numbered lessons.")
+            == ["01", "02", "03", "04", "05"], "Expected five numbered lessons.")
     for node in slides.nodes:
         require(not node.has_class("activity-handoff"), "Remove slide notes handoffs.")
         require(not node.has_class("activity-qr"), "Remove slide activity QR codes.")
@@ -105,7 +105,7 @@ def main():
                 and "site/_site" not in href, "Slides must not link to participant notes.")
         if href.startswith("#") and len(href) > 1:
             require(href[1:].lstrip("/") in slides.ids, "Missing slide target: " + href)
-    print(f"PASS: {len(tasks)} self-contained tasks and four slide lessons; no notes handoffs.")
+    print(f"PASS: {len(tasks)} self-contained tasks and five slide lessons; no notes handoffs.")
     notes_root = ROOT / "site/_site"
     index = Document(notes_root / "index.html")
     require("exercises" in index.ids, "Notes exercise index is missing.")

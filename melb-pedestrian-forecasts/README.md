@@ -2,7 +2,7 @@
 
 ## Workshop quickstart
 
-Use the instructor-prepared `workshop-start-v4` baseline. Open R in the project
+Use the instructor-prepared `workshop-start-v5` baseline. Open R in the project
 root, beside this file and `run_pipeline.R`. Restore recorded packages once:
 
 ```r
@@ -21,7 +21,7 @@ This reads the frozen hourly snapshot, writes
 Open that HTML file in your browser. This runs the existing daily analysis;
 worked extensions are described separately in the participant notes.
 
-To verify a proposed change, install Air 0.12.0 and run:
+To verify a proposed change, install Air 0.13.0 and run:
 
 ```r
 source("scripts/verify.R")

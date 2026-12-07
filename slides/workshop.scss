@@ -229,3 +229,58 @@ $code-block-color: #111;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Slide 6: the report and metrics we want to keep producing. */
+.reveal .keep-producing { align-items: flex-start; }
+.reveal .keep-producing h3 { margin-top: 0; }
+.reveal .keep-producing pre { font-size: 0.5em; margin: 0.3em 0 0.2em; }
+.reveal .keep-producing .small { color: var(--workshop-muted); font-size: 0.55em; }
+.reveal .keep-producing .takeaway { font-size: 0.72em; }
+.reveal .report-frame {
+  border: 1px solid #c9d2da;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+.reveal .report-frame .browser-bar {
+  display: block;
+  background: #eef1f4;
+  border-bottom: 1px solid #c9d2da;
+  color: var(--workshop-muted);
+  font-family: $font-family-monospace;
+  font-size: 0.42em;
+  padding: 0.35em 0.8em 0.35em 4.2em;
+  position: relative;
+}
+.reveal .report-frame .browser-bar::before {
+  content: "";
+  position: absolute;
+  left: 0.9em;
+  top: 50%;
+  width: 0.75em;
+  height: 0.75em;
+  margin-top: -0.375em;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow: 1.1em 0 0 #febc2e, 2.2em 0 0 #28c840;
+}
+.reveal .report-shot { position: relative; line-height: 0; }
+.reveal .report-shot p { margin: 0; }
+.reveal .report-shot img { display: block; width: 100%; margin: 0; }
+.reveal .report-shot .pin {
+  position: absolute;
+  background: var(--workshop-ruby);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.4em;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 0.25em 0.7em;
+  white-space: nowrap;
+}
+.reveal .report-shot .pin code { color: #fff; font-size: 0.95em; }
+
+/* Keep the Assistant comparison and its takeaway above the section bar. */
+.reveal #assistant-what .columns { font-size: 0.82em; }
+.reveal #assistant-what h3 { margin-top: 0.3em; }
+.reveal #assistant-what .takeaway { margin-top: 0.4em; }

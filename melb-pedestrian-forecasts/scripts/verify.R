@@ -7,12 +7,12 @@ local({
   }
   air <- Sys.which("air")
   if (!nzchar(air)) {
-    stop("Install Air 0.12.0 and put it on PATH; see the workshop setup page.")
+    stop("Install Air 0.13.0 and put it on PATH; see the workshop setup page.")
   }
   version <- system2(air, "--version", stdout = TRUE)
-  if (!identical(version, "air 0.12.0")) {
+  if (!identical(version, "air 0.13.0")) {
     stop(
-      "This workshop requires Air 0.12.0; found: ",
+      "This workshop requires Air 0.13.0; found: ",
       paste(version, collapse = " ")
     )
   }

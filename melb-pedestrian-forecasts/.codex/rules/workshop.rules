@@ -1,0 +1,34 @@
+# Command rules for this project. When more than one rule matches, the
+# most restrictive decision wins: forbidden > prompt > allow.
+# An "allow" rule runs the command outside the sandbox without asking,
+# so keep this list short and named.
+
+prefix_rule(
+    pattern = ["Rscript", "scripts/verify.R"],
+    decision = "allow",
+    justification = "Named project verification: format check, analysis and tests",
+)
+
+prefix_rule(
+    pattern = ["Rscript", "scripts/test.R"],
+    decision = "allow",
+    justification = "Named project test suite",
+)
+
+prefix_rule(
+    pattern = ["make", ["test", "verify"]],
+    decision = "allow",
+    justification = "Make aliases for the named checks",
+)
+
+prefix_rule(
+    pattern = ["git", "commit"],
+    decision = "prompt",
+    justification = "Commit only after a person has inspected the staged diff",
+)
+
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "forbidden",
+    justification = "Publishing is a human decision; do not push from an agent session",
+)

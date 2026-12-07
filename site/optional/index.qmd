@@ -71,7 +71,7 @@ boundaries, not just fluency. Local inference does not prevent disclosure
 through plugins, web tools, logs or other services.
 
 To practise skill authoring, inspect
-`.opencode/skills/verify-analytics-change/SKILL.md`, then adapt its evidence
+`.agents/skills/verify-analytics-change/SKILL.md`, then adapt its evidence
 checklist to another analytical task. Keep executable gates separate from
 model instructions; a skill is not enforcement.
 

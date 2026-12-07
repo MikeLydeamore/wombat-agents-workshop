@@ -192,7 +192,7 @@ question. Agent workloads cross several boundaries:
 | Network and credentials | Which external systems can it reach or change? |
 | Review gates | What evidence is required before accepting the result? |
 
-OpenCode permissions address the first boundary. A worktree separates
+Codex approvals and rules address the first boundary. A worktree separates
 concurrent edits but is not a security sandbox. A container strengthens
 filesystem and process isolation, provided that you also control mounts,
 network access, credentials and access to the container runtime itself.

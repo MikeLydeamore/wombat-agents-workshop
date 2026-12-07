@@ -2,7 +2,7 @@
 #
 # Wombat Agents Workshop — pre-flight checker/installer.
 #
-# Deliberately conservative: installs only OpenCode (with a
+# Deliberately conservative: installs only the Codex CLI (with a
 # prompt), verifies everything else, and tells you what to fix by hand.
 # Read it before running it. That's the point of the workshop.
 
@@ -41,10 +41,10 @@ fi
 
 # --- container runtime ----------------------------------------------
 hdr "Air formatter"
-if command -v air >/dev/null && [ "$(air --version)" = "air 0.12.0" ]; then
-  ok "air 0.12.0"
+if command -v air >/dev/null && [ "$(air --version)" = "air 0.13.0" ]; then
+  ok "air 0.13.0"
 else
-  fail "Install Air 0.12.0; see the versioned release linked on the setup page"
+  fail "Install Air 0.13.0; see the versioned release linked on the setup page"
 fi
 
 hdr "container runtime"
@@ -56,31 +56,33 @@ else
   echo "  optional: no running docker/podman; instructor supplies the demo"
 fi
 
-# --- opencode ---------------------------------------------------------
-hdr "opencode"
-if command -v opencode >/dev/null; then
-  ok "$(opencode --version 2>/dev/null | head -1)"
+# --- codex ----------------------------------------------------------
+hdr "codex"
+if command -v codex >/dev/null; then
+  ok "$(codex --version 2>/dev/null | head -1)"
 else
-  printf "opencode not found. Install now? [y/N] "
+  printf "codex not found. Install now with npm? [y/N] "
   read -r reply
   if [ "${reply:-n}" = "y" ]; then
-    curl -fsSL https://opencode.ai/install | bash \
-      && ok "installed — restart your shell if 'opencode' is not found" \
-      || fail "installer failed — see https://opencode.ai/docs"
+    if command -v npm >/dev/null; then
+      npm install -g @openai/codex \
+        && ok "installed — restart your shell if 'codex' is not found" \
+        || fail "npm install failed — see the setup page"
+    else
+      fail "npm not found — use 'brew install --cask codex' or see the setup page"
+    fi
   else
-    warn "skipped — curl -fsSL https://opencode.ai/install | bash"
+    warn "skipped — npm install -g @openai/codex"
   fi
 fi
 
 # --- model access ------------------------------------------------------
 hdr "model access"
-echo "  (/connect supports ChatGPT Plus/Pro and GitHub Copilot subscriptions;"
-echo "   Anthropic currently requires API access)"
-[ -n "${ANTHROPIC_API_KEY:-}" ] && ok "ANTHROPIC_API_KEY set" \
-  || echo "  - ANTHROPIC_API_KEY not set (needed only for Anthropic API models)"
-[ -n "${OPENAI_API_KEY:-}" ] && ok "OPENAI_API_KEY set" \
-  || echo "  - OPENAI_API_KEY not set (fine if using a subscription)"
-echo "  Local-model comparisons are optional; Ollama is not required."
+if command -v codex >/dev/null && codex login status >/dev/null 2>&1; then
+  ok "codex is signed in ($(codex login status 2>&1 | head -1))"
+else
+  warn "not signed in — run 'codex login' with your approved account"
+fi
 
 # --- repo -------------------------------------------------------------
 hdr "workshop repo"
