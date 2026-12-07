@@ -10,11 +10,11 @@ Three-hour workshop: **specify → change → inspect → check → reproduce**.
 - Prepared exercises: <https://github.com/MikeLydeamore/wombat-agents-workshop-exercises>
 
 `.github/workflows/publish.yml` renders and publishes the notes, slides and
-PDF on pushes to `reproducibility-redesign`. GitHub Pages inherits the
+PDF on pushes to `main`. GitHub Pages inherits the
 account's existing website domain; this does not replace the main website.
 The workflow can also be run manually from GitHub Actions.
-The `github-pages` environment permits deployment only from
-`reproducibility-redesign`; keep that rule and the workflow branch trigger
+The `github-pages` environment permits deployment from `main` (and the
+former `reproducibility-redesign`); keep that rule and the workflow branch trigger
 aligned if the publishing branch changes.
 
 ## Preview
@@ -53,9 +53,11 @@ discarding your current work:
 git worktree add ../wombat-before pre-reproducibility-redesign
 ```
 
-The redesign and publication workflow are on `reproducibility-redesign`,
-the website repository's default branch; `main` remains the original
-checkpoint. Do not deploy the original `main` by mistake.
+The publication workflow is on `main`, the website repository's default
+branch. It now holds the Codex release; the OpenCode version is the
+final `reproducibility-redesign` commit and the `workshop-start-v4`
+exercises tag. The original pre-redesign checkpoint is the
+`pre-reproducibility-redesign` tag.
 
 The outer repository tracks the example project's source files as ordinary
 files, **not** a submodule. The pre-existing

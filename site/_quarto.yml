@@ -14,7 +14,7 @@ book:
   search: true
   site-url: https://www.michaellydeamore.com/wombat-agents-workshop/
   repo-url: https://github.com/MikeLydeamore/wombat-agents-workshop
-  repo-branch: reproducibility-redesign
+  repo-branch: main
   repo-subdir: site
   repo-actions: [source]
   navbar:
