@@ -1,5 +1,5 @@
 Package: wombat.pedestrian.forecasts
-Type: Project
+Type: Package
 Title: Melbourne CBD Pedestrian Forecasts
 Version: 0.1.0
 Authors@R: person("Wombat", "Analytics", email = "analytics@wombatanalytics.example")
