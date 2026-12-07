@@ -58,16 +58,20 @@ and Codex available before the session. The project root contains
 
 1. Verify a clean baseline with `Rscript scripts/verify.R` and open its
    generated report and metrics. Confirm the seed-review fixture applies.
-2. Rehearse reviewing the three-file fixture and retaining just its MAPE
+2. Send the Git-section request to Codex in a scratch checkout, then
+   discard it with `git restore .` and `git clean -f`. Confirm the
+   read-only sandbox asks before editing, and that the fixture then
+   applies.
+3. Rehearse reviewing the three-file fixture and retaining just its MAPE
    test. The hook exercise adds a separate perfect-prediction test and demonstrates
    a formatting failure followed by a successful commit.
-3. Create the worktrees from the completed `practice-mape-test` branch,
+4. Create the worktrees from the completed `practice-mape-test` branch,
    preserving both practice tests. Tasks add a missing-count rejection
    test and a two-observation MAPE test in different files.
-4. Prepare a clean clone for the container demonstration.
+5. Prepare a clean clone for the container demonstration.
    Run host verification and build the
    Docker image there. Building uses current files, not automatically HEAD.
-5. Have the built image and actual run results ready before teaching.
+6. Have the built image and actual run results ready before teaching.
    The container runs the analysis and tests; it does not install Air or
    execute the host's full verification command. Compare metrics at their
    stored precision, using the same clean source checkout for both runs.

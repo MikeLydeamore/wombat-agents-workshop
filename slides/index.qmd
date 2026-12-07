@@ -220,6 +220,50 @@ from calling `mape()` again. This is just to show the syntax; nobody adds
 this test to the repository.
 :::
 
+
+## Test the pipeline, not the conclusion {#test-pipeline-not-conclusion}
+
+An agent works in a loop: change something, run the checks, repeat
+until they pass.
+
+| Check | Known answer? | OK to retry until it passes? |
+|---|---|---|
+| A join keeps every row and adds no `NA` counts | Yes | Yes |
+| `mape()` gives 15% on two values worked out by hand | Yes | Yes |
+| The model recovers an effect we simulated | Yes, because we made the data | Yes |
+| The new forecast beats last year's MAPE | No | **No** |
+
+::: {.fragment}
+Would you be happy if the agent made 50 attempts to get it to pass? If
+not, it's a decision for you, not a test.
+:::
+
+::: {.notes}
+3 minutes. Bridge from the same-prompt exercise: agents iterate, and in
+statistics we can't keep trying until we get the answer we want. That's
+the garden of forking paths, automated.
+
+- Checks on code and data (row counts, keys, units, `NA`s) have a right
+  answer. Retrying until they pass just means fixing the code.
+- Checks on the method: simulate data with a known answer and check that
+  the pipeline recovers it. This is the statistician's unit test.
+- Checks on the result ("significant", "beats the baseline") are
+  conclusions written as assertions. Retrying until they pass is
+  p-hacking.
+
+If asked:
+
+- Write tests before seeing results, then don't let the agent edit them.
+  This is pre-registration you can run.
+- Held-out data is a budget. Every check run against it uses some up.
+- Tolerances for stochastic code come from a seed or Monte Carlo error,
+  not from widening them until the test passes.
+- Snapshot tests show that a number changed, not which number is right.
+
+The next two requests both have answers worked out by hand. That's
+deliberate.
+:::
+
 ## Now we ask for a small change
 
 > Add a unit test for `mape()` in `tests/testthat/test-train.R`.
@@ -235,7 +279,8 @@ expect_equal(mape(c(0, 100), c(999, 90)), 10)
 The zero row is excluded. The remaining row gives **10**.
 
 ::: {.fragment}
-We will review a prepared response to this request in the next exercise.
+You will send this to your agent soon. Then everyone reviews one
+prepared response to the same request.
 :::
 
 
@@ -245,10 +290,11 @@ Show `mape()` in `R/train.R` and the existing test beside it.
 Excluding zero actuals is what this function already does. It's not a
 general recommendation.
 
-Why a prepared response? Run the same prompt twice and an agent gives
-two different diffs. A fixed response means everyone reviews the same
-change. It also makes the point that the conversation isn't the record;
-the commit is.
+Why both? Everyone first sees what their own agent does with this
+request. Run the same prompt twice and an agent gives two different
+diffs, so the detailed review then uses a prepared response: everyone
+reviews the same change. It also makes the point that the conversation
+isn't the record; the commit is.
 :::
 
 ## The agent says it’s done {#agent-says-done}
@@ -279,8 +325,9 @@ One request. Several edits. One focused commit.
 :::
 
 ::: {.notes}
-40 minutes, finishing around 1:05: 3 framing, 7 reviewing, 5 debriefing,
-8 on staging concepts, 13 staging and committing, 4 wrap-up.
+40 minutes, finishing around 1:05: 2 framing, 5 running the agent,
+6 reviewing, 5 debriefing, 7 on staging concepts, 13 staging and
+committing, 2 wrap-up.
 
 Demo in a separate instructor checkout so you don't get ahead of anyone's
 repository. Keep the original request visible throughout.
@@ -309,20 +356,69 @@ Gotcha: plain `git diff` doesn't show new untracked files. Agents create
 those, so check `git status` too.
 :::
 
-## Your turn: review the response {#your-turn-git-inspect .your-turn}
+## Your turn: ask your agent {#your-turn-agent-response .your-turn}
 
-**Goal:** decide what to keep. **7 minutes.**
+**Goal:** see what your agent does with the request. **5 minutes.**
 
-**Start:** clean baseline checkout; no new test added yet.
+**Start:** clean baseline checkout at the project root.
 
 ```sh
 git switch -c practice-mape-test
+codex
+```
+
+Send this, then quit Codex and run `git status --short` and `git diff --stat`:
+
+```markdown
+Add a unit test for `mape()` in `tests/testthat/test-train.R`.
+Check that zero actual counts are excluded and that the answer is a
+percentage. Leave production code unchanged.
+Do not run the tests or the pipeline. Do not stage or commit.
+```
+
+**Finished when:** you have compared your diff with a neighbour's, then
+thrown it away:
+
+```sh
+git restore .
+git clean -n
+git clean -f
+git status --short
+```
+
+::: {.notes}
+Codex already ran once in the tools check, so the folder should be
+trusted. The project sandbox is read-only, so Codex asks before each
+edit. Approving or refusing an edit is already a review decision; say so.
+
+Don't review the agent's diff in detail. Ask: did it stay in the test
+file? Did anyone's agent touch `R/train.R`? Did it say "done" anyway?
+A clean, in-scope test is a fine outcome. It's still a claim we checked.
+
+- Still working at 5 minutes? Interrupt it (`Esc`), quit and discard.
+- `git restore .` throws away tracked edits. `git clean -n` lists new
+  files; `git clean -f` deletes them. Read the `-n` list first.
+- Why discard? The prepared response needs a clean tree, and everyone
+  should review the same change next.
+- No agent access? Watch a neighbour's session.
+- Branch already exists from an earlier try? Look at what's on it before
+  deleting anything.
+:::
+
+## Your turn: review the response {#your-turn-git-inspect .your-turn}
+
+**Goal:** decide what to keep. **6 minutes.**
+
+**Start:** `practice-mape-test`; `git status --short` prints nothing.
+
+```sh
 Rscript scripts/seed-review.R
 git diff --stat
 git diff
 ```
 
-`seed-review.R` creates the same prepared response for everyone.
+`seed-review.R` creates the same prepared response for everyone. It
+doesn't contact a model.
 
 **Do:** for every changed hunk, write down **keep** or **reject** and one
 reason. Judge it against the request: *a `mape()` test, production code
@@ -336,17 +432,19 @@ Walk the room and don't give answers. Ask "did we ask for that line?"
 instead.
 
 - `seed-review.R` refuses to run on a dirty tree, including untracked
-  files. It doesn't contact a model.
+  files. That usually means the agent's changes weren't fully discarded:
+  check `git status --short`.
 - Don't run it twice: it appends.
 - `q` leaves the diff pager.
-- Branch already exists from an earlier try? Look at what's on it before
-  deleting anything.
+- Did your agent do any of these too? Keep that question for the
+  debrief.
 :::
 
 ## What did you find? {#git-review-debrief}
 
 ::: {.question}
 Which changes did you keep? Did you and your neighbour disagree anywhere?
+Did your own agent do anything similar?
 :::
 
 ::: {.fragment}
@@ -636,7 +734,7 @@ Suppose the checks pass, but the model changed too. Would you keep that edit?
 :::
 
 ::: {.notes}
-8 minutes of discussion and catch-up.
+2 minutes, plus any catch-up time the room needs.
 
 The answer we're after: passing tests tell you about the behaviour they
 check. They don't make an unrequested model change acceptable.
@@ -937,9 +1035,11 @@ Takeaway: a vague request gets a different change every time. The next
 two prompts are much tighter (named file, known answer, what not to
 touch), and the result still gets reviewed.
 
-`--force` is needed because the worktree has uncommitted changes. This
-is the one time today we deliberately throw work away.
+`--force` is needed because the worktree has uncommitted changes. As
+with the agent's first response in the Git section, we deliberately
+throw this work away.
 :::
+
 
 ## Two small requests
 
