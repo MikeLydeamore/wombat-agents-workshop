@@ -9,6 +9,32 @@ title-slide-attributes:
   data-background-position: center
 ---
 
+## About me {#about-me}
+
+:::: {.columns}
+::: {.column width="58%"}
+**Michael Lydeamore**, Monash University
+
+Manager, **Open & Reproducible Analytics (ORA) hub**
+
+- Open-source tools and reproducible workflows
+- Hands-on training for teams
+- Analytics that are auditable and rerunnable
+:::
+::: {.column width="42%"}
+![](assets/ora-hub-logo.png){style="mix-blend-mode: multiply;" fig-alt="EBS Open Reproducible Analytics Hub logo: a stylised banksia flower drawn as a network of blue nodes, with line-chart leaves."}
+:::
+::::
+
+::: {.takeaway}
+Want to work with us? [numbats.github.io/ORAhub](https://numbats.github.io/ORAhub/)
+:::
+
+::: {.notes}
+1 minute. This group may want to work with the hub, so make the offer
+concrete. Return to it at the end if there is time for questions.
+:::
+
 ## Today’s workshop {#workshop-outline}
 
 We have an analysis that works. We want to change it with an agent.
